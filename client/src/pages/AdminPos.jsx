@@ -697,75 +697,111 @@ function Customers({ manager, openInvoice }) {
 
 // ============================ birthdays ============================
 
-// ============================ delivery & GST settings ============================
-// Delivery charge rules for the online store, priced by WEIGHT (same model as Shalistone): delivery regions, each with weight tiers
-// (from grams, up to grams or no limit, charge). The bag's total weight picks the tier. Also the free-delivery threshold and the delivery copy
-// shown to customers (shipping note, landing-page line, product-page lines).
+// Delivery & Shipping Rules (laid out like Dhanya's): delivery regions, each with weight brackets and their fee, saved to
+// /admin/pos/delivery-rules in Mahana's format (regions -> tiers of minGrams / maxGrams / fee in cents), plus the other delivery settings.
+const DLV_SAMPLE = () => [
+  { name: 'Singapore', active: true, tiers: [['0', '1000', '5'], ['1000', '3000', '8'], ['3000', '5000', '12'], ['5000', '', '18']] },
+].map(g => ({ ...g, id: 'region-' + Math.random().toString(36).slice(2, 7), tiers: g.tiers.map(([minGrams, maxGrams, fee]) => ({ minGrams, maxGrams, fee })) }));
 function DeliveryRulesCard() {
-  const { toast } = useApp();
-  const [r, setR] = useState(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState();
+  const [r, setR] = useState(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState(); const [ok, setOk] = useState('');
+  const [open, setOpen] = useState({ 0: true }); const [edit, setEdit] = useState(null); const [more, setMore] = useState(false);
   useEffect(() => {
     api('/admin/pos/delivery-rules').then(x => setR({
       ...x, freeOver: rupees(x.freeOver || 0), defaultWeightGrams: String(x.defaultWeightGrams ?? 500), productLines: (x.productLines || []).join('\n'),
       regions: x.regions.map(g => ({ ...g, tiers: g.tiers.map(t => ({ minGrams: String(t.minGrams), maxGrams: t.maxGrams == null ? '' : String(t.maxGrams), fee: rupees(t.fee) })) })),
     })).catch(e => setErr(e.message));
   }, []);
-  if (!r) return err ? <p className="dpos-err" role="alert">{err}</p> : null;
-  const region = (i, p) => setR({ ...r, regions: r.regions.map((g, n) => n === i ? { ...g, ...p } : g) });
-  const tier = (i, j, p) => region(i, { tiers: r.regions[i].tiers.map((t, n) => n === j ? { ...t, ...p } : t) });
-  const addRegion = () => setR({ ...r, regions: [...r.regions, { id: 'region-' + Math.random().toString(36).slice(2, 7), name: '', active: true, tiers: [{ minGrams: '0', maxGrams: '', fee: '' }] }] });
-  const save = async e => {
-    e.preventDefault(); setBusy(true); setErr();
+  if (!r) return err ? <p className="dpos-err" role="alert">{err}</p> : <p className="muted">Loading…</p>;
+  const up = p => { setR(x => ({ ...x, ...p })); setOk('') };
+  const save = async (next = r, msg = 'Saved ✓') => {
+    setBusy(true); setErr(); setOk('');
     try {
       const body = {
-        enabled: r.enabled, note: (r.note || '').trim(), landingText: (r.landingText || '').trim(), freeOver: toPaise(r.freeOver), defaultWeightGrams: Math.max(0, parseInt(r.defaultWeightGrams, 10) || 0),
-        productLines: r.productLines.split('\n').map(l => l.trim()).filter(Boolean),
-        regions: r.regions.map(g => ({ id: g.id, name: g.name.trim(), active: g.active, tiers: g.tiers.map(t => ({ minGrams: Math.max(0, parseInt(t.minGrams, 10) || 0), maxGrams: t.maxGrams.trim() === '' ? null : parseInt(t.maxGrams, 10) || 0, fee: toPaise(t.fee) })) })),
+        enabled: next.enabled, note: (next.note || '').trim(), landingText: (next.landingText || '').trim(), freeOver: toPaise(next.freeOver), defaultWeightGrams: Math.max(0, parseInt(next.defaultWeightGrams, 10) || 0),
+        productLines: String(next.productLines || '').split('\n').map(l => l.trim()).filter(Boolean),
+        regions: next.regions.map(g => ({ id: g.id, name: g.name.trim(), active: g.active, tiers: g.tiers.map(t => ({ minGrams: Math.max(0, parseInt(t.minGrams, 10) || 0), maxGrams: String(t.maxGrams).trim() === '' ? null : parseInt(t.maxGrams, 10) || 0, fee: toPaise(t.fee) })) })),
       };
-      await api('/admin/pos/delivery-rules', { method: 'PUT', body }); toast('Delivery rules saved.');
+      await api('/admin/pos/delivery-rules', { method: 'PUT', body }); setOk(msg);
     } catch (x) { setErr(x.issues?.[0]?.message || x.message) } finally { setBusy(false) }
   };
+  const setRegions = (regions, msg) => { const next = { ...r, regions }; setR(next); save(next, msg) }; // enable / disable, rename, add, delete: saved straight away
   return (
-    <form className="dpos-card dl-rules" onSubmit={save}>
-      <h2><Icon n="truck" />Delivery charge (by weight)</h2>
-      <p className="sub dl-intro">The delivery charge is picked from the bag's total weight (each size's weight × quantity). Set each product's weight in Inventory → Edit product; a product with no weight counts as the default below.</p>
-      <div className="dl-box">
-        <label className="dl-check"><input type="checkbox" checked={r.enabled} onChange={e => setR({ ...r, enabled: e.target.checked })} /><span><b>Charge for delivery</b><em>Untick to deliver every online order free.</em></span></label>
-        <div className="dl-row2">
-          <label className="f">Free delivery when the order is at least ($, 0 = never)<input inputMode="decimal" value={r.freeOver} onChange={e => setR({ ...r, freeOver: e.target.value })} /></label>
-          <label className="f">Weight counted for a product with none (grams)<input inputMode="numeric" value={r.defaultWeightGrams} onChange={e => setR({ ...r, defaultWeightGrams: e.target.value.replace(/\D/g, '') })} /></label>
-        </div>
+    <div className="dlv2">
+      <div className="dlv2-top">
+        <button type="button" className="dlv2-sample" disabled={busy} onClick={() => { if (r.regions.length && !confirm('Replace your regions with the sample region and tiers?')) return; setOpen({ 0: true }); setRegions(DLV_SAMPLE(), 'Sample region loaded ✓') }}>Load Sample Regions &amp; Tiers</button>
+        <button type="button" className="dpos-btn" onClick={() => setEdit({ i: 'new', name: '' })}><Icon n="plus" size={15} />Add Delivery Region</button>
       </div>
-      <p className="dl-h dl-sec">Delivery regions &amp; weight tiers</p>
-      {r.regions.map((g, i) => (
-        <div key={g.id} className="dl-box dl-region">
-          <div className="dl-rhead">
-            <input aria-label="Region name" placeholder="Region name, e.g. Singapore" value={g.name} onChange={e => region(i, { name: e.target.value })} />
-            <label className="dl-active"><input type="checkbox" checked={g.active} onChange={e => region(i, { active: e.target.checked })} /><span>Active</span></label>
-            <button type="button" className="dpos-btn ghost sm" disabled={r.regions.length < 2} onClick={() => setR({ ...r, regions: r.regions.filter((_, n) => n !== i) })}>Remove region</button>
+      {err && <p className="dpos-err" role="alert">{err}</p>}
+      {ok && <p className="dlv2-ok" role="status">{ok}</p>}
+      {!r.regions.length && <div className="dlv2-empty">No delivery regions yet. Add a region or load the sample region and tiers.</div>}
+      {r.regions.map((g, gi) => {
+        const setG = p => up({ regions: r.regions.map((x, k) => k === gi ? { ...x, ...p } : x) });
+        const setT = (ti, p) => setG({ tiers: g.tiers.map((x, k) => k === ti ? { ...x, ...p } : x) });
+        const isOpen = !!open[gi]; const n = g.tiers.length;
+        return (
+          <section className={`dlv2-card ${g.active ? '' : 'off'}`} key={g.id || gi}>
+            <button type="button" className="dlv2-head" aria-expanded={isOpen} onClick={() => setOpen(o => ({ ...o, [gi]: !o[gi] }))}>
+              <span className="dlv2-ic"><Icon n="truck" size={18} /></span>
+              <span className="dlv2-t"><span><b>{g.name || 'Unnamed region'}</b><i className={g.active ? 'on' : ''}>{g.active ? 'ACTIVE' : 'DISABLED'}</i></span>
+                <small className={n ? 'ok' : 'warn'}>{n ? `✓ ${n} weight ${n === 1 ? 'tier' : 'tiers'} configured` : '⚠ No weight tiers configured (free delivery)'}<em> · {r.regions.length > 1 ? `Region ${gi + 1}` : 'Everywhere'}</em></small></span>
+              <span className="dlv2-chev" aria-hidden="true"><Icon n="chevron" size={16} /></span>
+            </button>
+            <div className="dlv2-bar">
+              <button type="button" className="warn" onClick={() => setRegions(r.regions.map((x, k) => k === gi ? { ...x, active: !x.active } : x), g.active ? `${g.name} disabled ✓` : `${g.name} enabled ✓`)}>{g.active ? 'Disable' : 'Enable'}</button>
+              <button type="button" onClick={() => setEdit({ i: gi, name: g.name })}><Icon n="edit" size={14} />Edit</button>
+              <button type="button" className="bad" disabled={r.regions.length < 2} title={r.regions.length < 2 ? 'Keep at least one region' : undefined} onClick={() => { if (confirm(`Delete the region “${g.name}”?`)) setRegions(r.regions.filter((_, k) => k !== gi), 'Region deleted ✓') }}><Icon n="trash" size={14} />Delete</button>
+            </div>
+            {isOpen && <div className="dlv2-body">
+              <div className="dlv2-bh"><div><p>WEIGHT TIERS &amp; DELIVERY CHARGES</p><small>Set weight brackets in grams (g) and their delivery fee ($). Leave “max” empty for no limit.</small></div>
+                <button type="button" className="dpos-btn ghost" onClick={() => setG({ tiers: [...g.tiers, { minGrams: g.tiers.length ? (g.tiers[g.tiers.length - 1].maxGrams || '') : '0', maxGrams: '', fee: '' }] })}><Icon n="plus" size={14} />Add Weight Bracket</button></div>
+              {n > 0 && <div className="dlv2-tw"><table>
+                <thead><tr><th>#</th><th>MIN WEIGHT (G)</th><th>MAX WEIGHT (G)</th><th>DELIVERY FEE ($)</th><th className="r">ACTION</th></tr></thead>
+                <tbody>{g.tiers.map((t, ti) => (
+                  <tr key={ti}><td className="n">{ti + 1}</td>
+                    <td><span className="dlv2-in"><input aria-label="Minimum grams" inputMode="numeric" value={t.minGrams} onChange={e => setT(ti, { minGrams: e.target.value.replace(/\D/g, '') })} /><em>g</em></span></td>
+                    <td><span className="dlv2-in"><input aria-label="Maximum grams (empty = no limit)" inputMode="numeric" placeholder="No limit" value={t.maxGrams} onChange={e => setT(ti, { maxGrams: e.target.value.replace(/\D/g, '') })} /><em>{t.maxGrams === '' ? '(Unlimited)' : 'g'}</em></span></td>
+                    <td><span className="dlv2-in fee"><em>$</em><input aria-label="Delivery fee in dollars" inputMode="decimal" value={t.fee} onChange={e => setT(ti, { fee: e.target.value.replace(/[^\d.]/g, '') })} /></span></td>
+                    <td className="r"><button type="button" className="dlv2-del" aria-label="Remove bracket" disabled={n < 2} onClick={() => setG({ tiers: g.tiers.filter((_, k) => k !== ti) })}><Icon n="trash" size={16} /></button></td></tr>))}</tbody>
+              </table></div>}
+              <div className="dlv2-save"><button type="button" className="dpos-btn" disabled={busy} onClick={() => save(r, 'Weight tiers saved ✓')}><Icon n="save" size={15} />{busy ? 'Saving…' : 'Save Weight Tiers'}</button></div>
+            </div>}
+          </section>);
+      })}
+
+      <section className="dlv2-card more">
+        <button type="button" className="dlv2-head" aria-expanded={more} onClick={() => setMore(m => !m)}>
+          <span className="dlv2-ic"><Icon n="gear" size={18} /></span>
+          <span className="dlv2-t"><span><b>More delivery settings</b><i className={r.enabled ? 'on' : ''}>{r.enabled ? 'RULES ON' : 'RULES OFF'}</i></span><small>Charge for delivery, free delivery amount, default product weight and the delivery notes customers see</small></span>
+          <span className="dlv2-chev" aria-hidden="true"><Icon n="chevron" size={16} /></span>
+        </button>
+        {more && <div className="dlv2-body">
+          <label className="dlv2-sw"><input type="checkbox" checked={r.enabled} onChange={e => up({ enabled: e.target.checked })} /><span><b>Charge for delivery</b><small>Off: every online order is delivered free.</small></span></label>
+          <div className="dlv2-two">
+            <label className="f">Free delivery when the order is at least ($, 0 = never)<input inputMode="decimal" value={r.freeOver} onChange={e => up({ freeOver: e.target.value })} /></label>
+            <label className="f">Weight counted for a product with none (grams)<input inputMode="numeric" value={r.defaultWeightGrams} onChange={e => up({ defaultWeightGrams: e.target.value.replace(/\D/g, '') })} /></label>
           </div>
-          <div className="dl-tiers">
-            <div className="dl-tier dl-th" aria-hidden="true"><span>From (g)</span><span>Up to (g)</span><span>Charge ($)</span><span /></div>
-            {g.tiers.map((t, j) => (
-              <div key={j} className="dl-tier">
-                <input aria-label="From grams" inputMode="numeric" value={t.minGrams} onChange={e => tier(i, j, { minGrams: e.target.value.replace(/\D/g, '') })} />
-                <input aria-label="Up to grams (blank = no limit)" inputMode="numeric" placeholder="no limit" value={t.maxGrams} onChange={e => tier(i, j, { maxGrams: e.target.value.replace(/\D/g, '') })} />
-                <input aria-label="Charge in dollars" inputMode="decimal" value={t.fee} onChange={e => tier(i, j, { fee: e.target.value })} />
-                <button type="button" className="dpos-btn ghost sm" aria-label="Remove tier" disabled={g.tiers.length < 2} onClick={() => region(i, { tiers: g.tiers.filter((_, n) => n !== j) })}>✕</button>
-              </div>))}
+          <div className="dlv2-two">
+            <label className="f">Shipping note (bag and checkout)<textarea rows={3} maxLength={300} value={r.note || ''} onChange={e => up({ note: e.target.value })} placeholder="e.g. Delivered within 3 to 5 working days across Singapore." /></label>
+            <label className="f">Landing page delivery line<textarea rows={3} maxLength={500} value={r.landingText || ''} onChange={e => up({ landingText: e.target.value })} placeholder="e.g. Fast delivery: get your order within 3 to 5 days." /></label>
           </div>
-          <button type="button" className="dpos-btn ghost sm" onClick={() => region(i, { tiers: [...g.tiers, { minGrams: g.tiers.length ? (g.tiers[g.tiers.length - 1].maxGrams || '') : '0', maxGrams: '', fee: '' }] })}>+ Add tier</button>
-        </div>))}
-      <div><button type="button" className="dpos-btn ghost sm" onClick={addRegion}>+ Add region</button></div>
-      <p className="dl-h dl-sec">What customers see</p>
-      <div className="dl-box dl-copy">
-        <label className="f">Shipping note (bag and checkout)<textarea rows={3} maxLength={300} value={r.note || ''} onChange={e => setR({ ...r, note: e.target.value })} placeholder="e.g. Delivered within 3 to 5 working days across Singapore." /></label>
-        <label className="f">Landing page delivery line<textarea rows={3} maxLength={500} value={r.landingText || ''} onChange={e => setR({ ...r, landingText: e.target.value })} placeholder="e.g. Fast delivery: get your order within 3 to 5 days." /></label>
-        <label className="f dl-wide">Product page delivery lines (one per line)<textarea rows={3} value={r.productLines} onChange={e => setR({ ...r, productLines: e.target.value })} placeholder={'Standard delivery: 3 to 5 working days\nFree delivery over $150'} /></label>
-      </div>
-      <Err>{err}</Err>
-      <div className="dl-save"><button className="dpos-btn" disabled={busy}>{busy ? 'Saving…' : 'Save delivery rules'}</button></div>
-    </form>
+          <label className="f">Product page delivery lines (one per line)<textarea rows={3} value={r.productLines} onChange={e => up({ productLines: e.target.value })} placeholder={'Standard delivery: 3 to 5 working days\nFree delivery over $150'} /></label>
+          <div className="dlv2-save"><button type="button" className="dpos-btn" disabled={busy} onClick={() => save()}><Icon n="save" size={15} />{busy ? 'Saving…' : 'Save Delivery Settings'}</button></div>
+        </div>}
+      </section>
+
+      {edit && <div className="dpos-modal" role="dialog" aria-modal="true" aria-label={edit.i === 'new' ? 'Add delivery region' : 'Edit delivery region'} onMouseDown={e => e.target === e.currentTarget && setEdit(null)}>
+        <form className="dpos-sheet dlv2-modal" onSubmit={e => {
+          e.preventDefault(); if (!edit.name.trim()) return;
+          if (edit.i === 'new') { const i = r.regions.length; setOpen(o => ({ ...o, [i]: true })); setRegions([...r.regions, { id: 'region-' + Math.random().toString(36).slice(2, 7), name: edit.name.trim(), active: true, tiers: [{ minGrams: '0', maxGrams: '', fee: '' }] }], 'Region added ✓') }
+          else setRegions(r.regions.map((x, k) => k === edit.i ? { ...x, name: edit.name.trim() } : x), 'Region saved ✓');
+          setEdit(null);
+        }}>
+          <div className="dlv2-mh"><b>{edit.i === 'new' ? 'Add New Delivery Region' : 'Edit Delivery Region'}</b><button type="button" aria-label="Close" onClick={() => setEdit(null)}>✕</button></div>
+          <label className="f">REGION NAME<input autoFocus required maxLength={60} value={edit.name} onChange={e => setEdit({ ...edit, name: e.target.value })} placeholder="e.g. Singapore, East Malaysia" /></label>
+          <div className="dlv2-mf"><button type="button" className="dpos-btn ghost" onClick={() => setEdit(null)}>Cancel</button><button className="dpos-btn">{edit.i === 'new' ? 'Create Region' : 'Save Region'}</button></div>
+        </form>
+      </div>}
+    </div>
   );
 }
 
@@ -899,15 +935,15 @@ export default function AdminPos() {
     'stitching-designs': <StitchingDesigns />,
     orders: <OrderHistory manager={manager} tick={tick} openInvoice={openInvoice} onChanged={() => setTick(t => t + 1)} />,
     inventory: <PosInventory manager={manager} stocker={stocker} />, customers: <Customers manager={manager} openInvoice={openInvoice} />, coupons: <PosCoupons />,
-    expenses: <PosExpenses />, delivery: <div className="dl-page"><EasyParcelCard /><DeliveryRulesCard /></div>, settings: <Settings onSaved={loadShop} />,
+    expenses: <PosExpenses />, delivery: <div className="dl-page"><DeliveryRulesCard /><EasyParcelCard /></div>, settings: <Settings onSaved={loadShop} />,
   }[tab];
   const sub = {
     stitching: 'Stitching work at a glance: what is due, what is late and what it earned', 'stitching-orders': 'Every bill with stitching and every open advance order, with due dates and status', 'stitching-reports': 'Stitching revenue by garment and by day', 'stitching-designs': 'Add your own front and back neck designs; they appear when measurements are taken',
     billing: 'Quick invoice generator · stock synced with the online store · for in-store (offline) and online-order billing', analytics: 'Real-time store & channel insights', advance: 'Orders booked with a deposit, billed when the customer collects', orders: 'Manage and track past invoices',
     inventory: 'Manage products and stock — add, edit and adjust', customers: 'Customer details', coupons: 'Create discount codes and send them to customers on WhatsApp. Applies to the product subtotal only.',
-    expenses: 'Record spending by category and see your real net profit', delivery: 'Delivery charges for the online store by weight and region, the free-delivery amount and the delivery notes customers see', settings: 'POS logo, shop details on bills, GST number and delivery quick picks',
+    expenses: 'Record spending by category and see your real net profit', delivery: 'Configure delivery regions and weight-bracket shipping charges (0–1 kg, 1–3 kg, etc.)', settings: 'POS logo, shop details on bills, GST number and delivery quick picks',
   }[tab];
-  const title = { billing: 'POS Billing Panel', analytics: 'POS Analytics', orders: 'Order History', measurements: 'Measurements', stitching: 'Stitching Dashboard', 'stitching-orders': 'Stitching Orders', 'stitching-reports': 'Stitching Reports', 'stitching-designs': 'Stitching Designs', inventory: 'Inventory', advance: 'Advance Orders', customers: 'Customers', coupons: 'Coupon Management', birthdays: 'Date of Birth', expenses: 'Expense Tracker', delivery: 'Delivery', settings: 'Settings' }[tab];
+  const title = { billing: 'POS Billing Panel', analytics: 'POS Analytics', orders: 'Order History', measurements: 'Measurements', stitching: 'Stitching Dashboard', 'stitching-orders': 'Stitching Orders', 'stitching-reports': 'Stitching Reports', 'stitching-designs': 'Stitching Designs', inventory: 'Inventory', advance: 'Advance Orders', customers: 'Customers', coupons: 'Coupon Management', birthdays: 'Date of Birth', expenses: 'Expense Tracker', delivery: 'Delivery & Shipping Rules', settings: 'Settings' }[tab];
   return (
     <AdminShell title={title} sub={sub}>
       <Err>{err}</Err>
