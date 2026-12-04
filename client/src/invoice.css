@@ -125,3 +125,46 @@
 /* a customer opening the link sees only the invoice: the staff / share bar stays hidden (Ctrl+P still prints) */
 .inv-bar.inv-cust { display: none }
 .inv-tmsr span { white-space: normal; font-size: .85em; line-height: 1.35 }
+
+/* ======== Thermal receipt: one row style for every label / amount line, solid black bold print ======== */
+.inv-th { color: #000; font-weight: 600; font-variant-numeric: tabular-nums; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+.inv-th, .inv-th * { color: #000 !important; opacity: 1 !important; text-shadow: none !important }
+.inv-th .inv-tr { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 1px 0; line-height: 1.45 }
+.inv-th .inv-tr > span:first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere }
+.inv-th .inv-tr > span:last-child:not(:first-child) { flex: none; text-align: right; white-space: nowrap }
+.inv-th .inv-tr.sub { padding-left: 2ch; font-size: 1em }
+/* item table: Item flexible, Qty centred in a fixed column, Amt right-aligned in a fixed column (same widths in the header) */
+.inv-th .inv-tr .q { flex: none; width: 4ch; text-align: center }
+.inv-th .inv-ti .inv-tr > span:last-child:not(:first-child), .inv-th .inv-thd > span:last-child { width: 11ch }
+.inv-th.w58 .inv-ti .inv-tr > span:last-child:not(:first-child), .inv-th.w58 .inv-thd > span:last-child { width: 10ch }
+.inv-th h1, .inv-th .b, .inv-th .inv-tr.b, .inv-th .inv-tr.cb span:last-child, .inv-th .thanks { font-weight: 800 }
+.inv-th .inv-tr.tot { font-weight: 800 }
+.inv-th hr, .inv-th hr.soft { border: 0; border-top: 1px solid #000 }
+.inv-th hr { border-top-width: 1.5px }
+.inv-th .inv-th-void { color: #000 !important }
+
+/* ======== A4 / A5 sheet: dark, readable text (layout unchanged) ======== */
+.inv-doc { color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+.inv-doc .inv-brand p, .inv-doc .inv-sm, .inv-doc .inv-terms, .inv-doc .inv-recv, .inv-doc .inv-var, .inv-doc .inv-items .muted, .inv-doc .inv-none { color: #111; font-weight: 500 }
+.inv-doc .inv-brand .inv-addr { color: #111; font-weight: 500 }
+.inv-doc .inv-no { color: #111; font-weight: 600 }
+.inv-doc .inv-meta dt { color: #111; font-weight: 600 } .inv-doc .inv-meta dd { color: #000; font-weight: 700 }
+.inv-doc .inv-l, .inv-doc .inv-items th { color: #111; font-weight: 700 }
+.inv-doc .inv-items td { color: #000; font-weight: 500 } .inv-doc .inv-items td.mono { font-weight: 600 } .inv-doc .inv-items .muted { opacity: 1 } .inv-doc .inv-items .n { color: #111; font-weight: 600 } .inv-doc .inv-items td b { font-weight: 700 }
+.inv-doc .inv-recv span { opacity: 1 } .inv-doc .inv-terms b { font-weight: 700 }
+.inv-doc .inv-end { color: #111; font-weight: 500 }
+.inv-doc .inv-sign small { color: #111 }
+/* totals block: every row one line, label left, amount right in one column; sub-rows only indented */
+.inv-doc .inv-sum { font-variant-numeric: tabular-nums; font-weight: 500 }
+.inv-doc .inv-sum > div { align-items: baseline; color: #000 }
+.inv-doc .inv-sum > div > b { flex: none; text-align: right; white-space: nowrap; color: #000; font-weight: 700 }
+.inv-doc .inv-sum small { opacity: 1; color: #111; font-weight: 600 }
+.inv-doc .inv-sum > .inv-k-muted { opacity: 1; color: #111; font-weight: 700 }
+.inv-doc .inv-k-tax, .inv-doc .inv-k-paysub { color: #111 !important; font-weight: 500 } .inv-doc .inv-k-tax b, .inv-doc .inv-k-paysub b { font-weight: 600; color: #000 }
+.inv-doc .inv-sum > .inv-k-pay { font-weight: 700 } .inv-doc .inv-sum > .inv-k-strong { font-weight: 800 }
+.inv-doc .inv-total span { color: #000 }
+.inv-doc .inv-wd { color: #000 }
+
+/* the "Skip to content" link never shows on invoices or on paper (it stays on the rest of the website) */
+body:has(.inv-page) .skip-link { display: none !important }
+@media print { .skip-link { display: none !important } }

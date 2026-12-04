@@ -129,7 +129,7 @@ function Billing({ channel, shop, onSale, onAdvance }) {
   const [coupon, setCoupon] = useState(null); const [couponIn, setCouponIn] = useState(''); const [couponMsg, setCouponMsg] = useState();
   const [delivery, setDelivery] = useState('');
   const [mode, setMode] = useState('cash'); const [tendered, setTendered] = useState('');
-  const [split, setSplit] = useState({ cash: '', upi: '', card: '' }); const [splitOn, setSplitOn] = useState({ cash: true, upi: true, card: false }); const [ref, setRef] = useState(''); const [notes, setNotes] = useState('');
+  const [split, setSplit] = useState({ cash: '', upi: '', card: '' }); const [splitOn, setSplitOn] = useState({ cash: true, upi: true, card: false }); const [ref, setRef] = useState('');
   const [busy, setBusy] = useState(false); const [err, setErr] = useState();
   const key = useRef(null); const [advOpen, setAdvOpen] = useState(false);
 
@@ -173,9 +173,9 @@ function Billing({ channel, shop, onSale, onAdvance }) {
     isGst, ...(flat != null ? { gstRate: flat } : {}), ...(coupon ? { couponCode: coupon.code } : { discountType: disc.type, discountValue }), deliveryFee,
     paymentMode: mode, ...(mode === 'cash' ? { cashTendered: tenderedP } : {}),
     ...(mode === 'split' ? { payments: splitNet } : {}),
-    ...(ref.trim() ? { paymentRef: ref.trim() } : {}), ...(notes.trim() ? { notes: notes.trim() } : {}),
+    ...(ref.trim() ? { paymentRef: ref.trim() } : {}),
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [channel, ws, source, billDate, priced, cust, isGst, flat, coupon, disc.type, discountValue, deliveryFee, mode, tenderedP, splitNet.cash, splitNet.upi, splitNet.card, ref, notes]);
+  }), [channel, ws, source, billDate, priced, cust, isGst, flat, coupon, disc.type, discountValue, deliveryFee, mode, tenderedP, splitNet.cash, splitNet.upi, splitNet.card, ref]);
   // A new idempotency key is used whenever the bill changes; an unchanged retry (e.g. after a network drop) reuses it, so it can never double-bill.
   useEffect(() => { key.current = null }, [body]);
 
@@ -229,7 +229,7 @@ function Billing({ channel, shop, onSale, onAdvance }) {
   };
   const clearOrder = () => {
     setLines(ws ? [blankCustom()] : []); setCust({ name: '', phone: '' }); setBillDate(todayStr()); setSource('offline'); setDisc({ type: 'fixed', value: '' }); setCoupon(null); setCouponIn(''); setCouponMsg();
-    setDelivery(''); setTendered(''); setSplit({ cash: '', upi: '', card: '' }); touched.current.clear(); setRef(''); setNotes(''); key.current = null; setErr();
+    setDelivery(''); setTendered(''); setSplit({ cash: '', upi: '', card: '' }); touched.current.clear(); setRef(''); key.current = null; setErr();
   };
 
   const problem = !priced.length ? 'Add at least one item.' : mode === 'split' && !splitOk ? (splitSum < bill.total ? `Received ${inr(splitSum)}; the bill is ${inr(bill.total)}.` : 'The extra can only be returned out of the cash amount.')
@@ -254,7 +254,7 @@ function Billing({ channel, shop, onSale, onAdvance }) {
 
   // Save as advance order: books the items at today's prices with a deposit; stock is taken and the bill is made when the customer collects.
   const saveAdvance = async ({ deposit, depositMode, depositSplit, deliveryDate, notes: n }) => {
-    const note = [n, notes.trim()].filter(Boolean).join(' · ');
+    const note = n?.trim();
     const adv = await api('/admin/pos/advances', { method: 'POST', body: { items: body.items, customerName: body.customerName, customerPhone: body.customerPhone,
       isGst, ...(flat != null ? { gstRate: flat } : {}), discountType, discountValue, deliveryFee, deposit, depositMode, ...(depositSplit ? { depositSplit } : {}), ...(deliveryDate ? { deliveryDate } : {}), ...(note ? { notes: note } : {}) } });
     setAdvOpen(false); clearOrder(); onAdvance(adv);
@@ -342,7 +342,6 @@ function Billing({ channel, shop, onSale, onAdvance }) {
               {coupon ? <button className="dpos-btn ghost sm" onClick={() => { setCoupon(null); setCouponMsg(); setCouponIn('') }}>Remove</button> : <button className="dpos-btn sm" disabled={!couponIn.trim()} onClick={applyCoupon}>Apply</button>}</div>
             {couponMsg && <p className={couponMsg.ok ? 'dpos-ok' : 'dpos-err'} style={{ marginTop: 8 }}>{couponMsg.t}</p>}
           </div>}
-          <label className="f" style={{ marginBottom: 16 }}>Note (optional)<input value={notes} onChange={e => setNotes(e.target.value)} maxLength={500} placeholder="Shown on the bill" /></label>
           <div className="dpos-ledger">
             <div className="dpos-lrow"><span>Subtotal ({priced.reduce((t, l) => t + l.qty, 0)} items) <small className="dpos-excl">EXCL. GST</small></span><b>{inr(bill.subtotal)}</b></div>
             {bill.discount > 0 && <div className="dpos-lrow"><span>Discount</span><span>− {inr(bill.discount)}</span></div>}

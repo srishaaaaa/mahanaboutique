@@ -1001,3 +1001,51 @@ div.dpos .ao-ib:disabled { opacity: .35; cursor: not-allowed } div.dpos .ao-ib s
 div.dpos .ao-ib.wa { background: #dcfce7; color: #16a34a } div.dpos .ao-ib.doc { background: #fef3c7; color: #a16207 } div.dpos .ao-ib.print { background: #f3f4f6; color: #111 }
 div.dpos .ao-ib.eye { background: #f3f4f6; color: #111 } div.dpos .ao-ib.pay { background: #d1fae5; color: #059669; font-size: 15px } div.dpos .ao-ib.del { background: #fee2e2; color: #dc2626 }
 @media (max-width: 900px) { div.dpos .ao-kpis { grid-template-columns: 1fr } div.dpos .ao-filters { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+
+/* ---- "Bill generated" popup: the whole bill on one screen. Header, receipt and buttons stay put; only the items / split-up area
+   can scroll on a very short screen. Items Sold and Bill Split-up sit side by side when there is room. Spacing and sizes only. ---- */
+.dpos-modal:has(> .bill-done) { place-items: center; padding: 12px; overflow: hidden }
+.dpos-sheet.bill-done { width: min(880px, 100%); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); padding: 16px 20px; display: flex; flex-direction: column; overflow: hidden }
+.bill-done .dpos-done-head { padding-bottom: 10px; margin-bottom: 10px; flex: none } .bill-done .dpos-done-head h2 { font-size: 22px; line-height: 1.15 } .bill-done .dpos-done-head .oid { margin-top: 2px }
+.bill-done .dpos-done-head .dpos-btn { padding-top: 8px; padding-bottom: 8px }
+.bill-done .dpos-done-card { padding: 10px 16px; margin-bottom: 10px; border-radius: 14px; flex: none }
+.bill-done .dpos-done-top { padding-bottom: 6px; margin-bottom: 2px }
+.bill-done .dpos-done-row { padding: 3px 0; line-height: 1.3 } .bill-done .dpos-done-row .big { font-size: 22px }
+.bill-done .dpos-done-bal { padding: 8px 16px; margin-top: 4px; border-radius: 12px } .bill-done .dpos-done-bal b { font-size: 20px }
+.bill-done .dpos-done-act { grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; flex: none } .bill-done .dpos-done-act .dpos-btn { padding: 10px 8px }
+.bill-done .dpos-done-act .dpos-btn:last-child { grid-column: auto }
+.bill-done .dpos-done-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; min-height: 0; overflow: auto; overscroll-behavior: contain }
+.bill-done .dpos-done-cols .dpos-done-card { margin-bottom: 0 }
+.bill-done .dpos-done-l { margin-bottom: 4px; padding-bottom: 6px }
+.bill-done .dpos-done-item { padding: 3px 0; line-height: 1.3 }
+.bill-done .bsum > div { padding: 2px 0; line-height: 1.3 } .bill-done .bsum-total { padding: 6px 0 !important; margin: 4px 0 2px }
+.bill-done .dpos-done-rot { display: none }
+/* desktop admin is drawn at 90% (zoom: var(--z)), so the screen height in its own units is 100dvh / --z */
+@media (min-width: 900px) { .dpos-sheet.bill-done { max-height: calc((100vh - 24px) / var(--z, 1)); max-height: calc((100dvh - 24px) / var(--z, 1)) } }
+/* phones */
+@media (max-width: 699px) {
+  .dpos-modal:has(> .bill-done) { padding: 8px }
+  .dpos-sheet.bill-done { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); padding: 12px 14px !important }
+  .bill-done .dpos-done-head h2 { font-size: 19px } .bill-done .dpos-done-row .big { font-size: 19px } .bill-done .dpos-done-bal b { font-size: 18px }
+  .bill-done .dpos-done-act { grid-template-columns: 1fr 1fr } .bill-done .dpos-done-act .dpos-btn:last-child { grid-column: auto }
+  .bill-done .dpos-done-cols { grid-template-columns: 1fr }
+  .bill-done .dpos-done-card { padding: 8px 12px; margin-bottom: 8px } .bill-done .dpos-done-head { padding-bottom: 8px; margin-bottom: 8px }
+  .bill-done .dpos-done-act { gap: 6px; margin-bottom: 8px } .bill-done .dpos-done-act .dpos-btn { padding: 8px 6px; min-height: 0 }
+  .bill-done .dpos-done-cols { gap: 8px }
+}
+/* portrait phones: suggest turning the phone; the split-up area scrolls if it still does not fit */
+@media (max-width: 599px) and (orientation: portrait) {
+  .bill-done .dpos-done-rot { display: block; margin: -4px 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--d-mut); text-align: center; flex: none }
+}
+/* landscape phones (short screens): receipt and buttons on the left, items and split-up on the right */
+@media (orientation: landscape) and (max-height: 560px) {
+  .dpos-sheet.bill-done { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); grid-template-rows: auto auto 1fr; column-gap: 12px; width: min(980px, 100%); padding: 10px 14px !important }
+  .bill-done .dpos-done-head { grid-column: 1 / -1 }
+  .bill-done .dpos-done-act { grid-template-columns: 1fr 1fr; align-self: start }
+  .bill-done .dpos-done-cols { grid-column: 2; grid-row: 2 / 4; grid-template-columns: 1fr; max-height: 100%; align-self: stretch }
+  .bill-done .dpos-done-head h2 { font-size: 17px } .bill-done .dpos-done-row .big { font-size: 18px }
+  .bill-done .dpos-done-cols .bsum { display: block; columns: 2; column-gap: 18px; font-size: 13px }
+  .bill-done .dpos-done-cols .bsum > div { break-inside: avoid } .bill-done .dpos-done-cols .bsum > div > span { white-space: nowrap }
+  .bill-done .dpos-done-head { padding-bottom: 6px; margin-bottom: 8px } .bill-done .dpos-done-card { padding: 6px 12px }
+  .bill-done .dpos-done-l { margin-bottom: 2px; padding-bottom: 4px }
+}

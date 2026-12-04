@@ -100,7 +100,7 @@ function Thermal({ sale, shop, paper }) {
       {row('Date:', `${longDate(sale.billDate)} ${clock(sale.createdAt)}`)}
       {row('Customer:', sale.customerName || 'Guest', 'cb')}
       <hr />
-      <div className="inv-tr b"><span>Item</span><span className="q">Qty</span><span>Amt</span></div>
+      <div className="inv-tr b inv-thd"><span className="nm">Item</span><span className="q">Qty</span><span>Amt</span></div>
       <hr className="soft" />
       {sale.items.map((i, n) => (
         <div key={n} className="inv-ti"><div className="inv-tr"><span className="nm">{i.name}</span><span className="q">{i.quantity}</span><span>{num2(i.lineTotal)}</span></div>{i.variant?.measure && <div className="inv-tr sub inv-tmsr"><span>{measureSummary(i.variant.measure)}</span></div>}{i.returnedQty > 0 && <div className="inv-tr sub"><span>  returned {i.returnedQty} of {i.quantity}</span></div>}<hr className="soft" /></div>))}

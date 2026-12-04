@@ -355,11 +355,12 @@ export function BillDone({ sale, shop, onClose }) {
   useEffect(() => { const k = e => e.key === 'Escape' && !ps && onClose(); document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k) }, [onClose, ps]);
   return (
     <div className="dpos-modal" role="dialog" aria-modal="true" aria-label="Bill generated" onMouseDown={e => e.target === e.currentTarget && onClose()}>
-      <div className="dpos-sheet dpos-done">
+      <div className="dpos-sheet dpos-done bill-done">
         <div className="dpos-done-head">
           <div><h2>Bill Generated <span className="dpos-tag solid">{sale.isGst ? 'GST' : 'NON-GST'}</span></h2><p className="oid">#{sale.invoiceNo}</p></div>
           <button className="dpos-btn" onClick={onClose}><Icon n="plus" size={14} />New sale</button>
         </div>
+        <p className="dpos-done-rot">Rotate your phone for the full bill</p>
         <section className="dpos-done-card">
           <div className="dpos-done-top"><span>PAYMENT RECEIPT</span><span className="dpos-tag">{(MODE[sale.paymentMode] || '').toUpperCase()}</span></div>
           <div className="dpos-done-row"><span>Grand Total</span><b className="big">{money(sale.total)}</b></div>
@@ -372,11 +373,13 @@ export function BillDone({ sale, shop, onClose }) {
           <a className="dpos-btn wa" href={waLink(sale.customerPhone, `Hello${sale.customerName ? ' ' + sale.customerName : ''}, here is your invoice ${sale.invoiceNo} from ${shop?.name || 'us'} for ${money(sale.total)}: ${link}`)} target="_blank" rel="noopener noreferrer"><WaIcon />WhatsApp invoice</a>
           <button className="dpos-btn" onClick={onClose}><Icon n="plus" size={14} />New sale</button>
         </div>
+        <div className="dpos-done-cols">
         <section className="dpos-done-card items">
           <p className="dpos-done-l">ITEMS SOLD</p>
           {sale.items.map((i, n) => <div key={n} className="dpos-done-item"><span><b>{i.name}</b> <small className="muted">× {i.quantity} piece{i.quantity > 1 ? 's' : ''}</small></span><span>{money(i.lineTotal)}</span></div>)}
         </section>
         <section className="dpos-done-card items"><p className="dpos-done-l">BILL SPLIT-UP</p><BillSummary bill={sale} /></section>
+        </div>
       </div>
       {ps && <PrintSettings onClose={() => setPs(false)} onPrint={({ type, paper }) => { setPs(false); window.open(`/invoice/${sale.shareToken}?fmt=${type === 'thermal' ? 'thermal' : 'a4'}&size=${paper}&print=1`, '_blank') }} />}
     </div>
