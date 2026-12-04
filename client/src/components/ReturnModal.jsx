@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import Modal from './Modal';
+import WholeNumberInput from './WholeNumberInput';
 import { useApp } from '../context/App';
 import { money } from '../lib/invoiceFormat';
 
@@ -39,7 +40,7 @@ export default function ReturnModal({ sale: given, invoiceNo, onClose, onDone })
           <tbody>{lines.map(i => { const left = i.quantity - i.returnedQty; return (
             <tr key={i.id}><td><b>{i.name}</b>{i.variant?.size ? <span className="muted small"> ({i.variant.size}{i.variant.color && i.variant.color !== 'Default' ? `, ${i.variant.color}` : ''})</span> : null}<div className="muted small">{money(i.unitPrice)} each</div></td>
               <td className="r">{i.quantity}</td><td className="r">{i.returnedQty}</td>
-              <td className="r"><input aria-label={`Quantity of ${i.name} to return`} style={{ width: 80, textAlign: 'right' }} type="number" min="0" max={left} value={qty[i.id] ?? ''} placeholder="0" onChange={e => setQty({ ...qty, [i.id]: Math.max(0, Math.min(left, Math.floor(+e.target.value) || 0)) })} /> <button type="button" className="dpos-btn ghost sm" onClick={() => setQty({ ...qty, [i.id]: left })}>All</button></td>
+              <td className="r"><WholeNumberInput aria-label={`Quantity of ${i.name} to return`} style={{ width: 80, textAlign: 'right' }} min={0} max={left} value={qty[i.id]} placeholder="0" onChange={n => setQty(q => ({ ...q, [i.id]: n }))} /> <button type="button" className="dpos-btn ghost sm" onClick={() => setQty(q => ({ ...q, [i.id]: left }))}>All</button></td>
               <td className="r">{i.stocked ? <input type="checkbox" aria-label={`Put ${i.name} back into stock`} checked={restock(i)} onChange={e => setStock({ ...stock, [i.id]: e.target.checked })} /> : <span className="muted small">manual · no stock</span>}</td></tr>) })}</tbody></table></div>}
         <label className="f">Reason<input value={reason} maxLength={300} onChange={e => setReason(e.target.value)} placeholder="e.g. Wrong size, defect, changed mind" /></label>
         <div><p className="muted small" style={{ fontWeight: 800, letterSpacing: '.1em', margin: '0 0 8px' }}>REFUND PAID BY</p>

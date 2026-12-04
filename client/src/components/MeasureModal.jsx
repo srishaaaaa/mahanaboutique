@@ -87,7 +87,7 @@ export default function MeasureModal({ value, onSave, onClose, charge = '', item
                 <button type="button" role="radio" aria-checked={extra === 'free'} className={extra === 'free' ? 'on' : ''} onClick={() => setExtra('free')}>No extra charge</button>
                 <button type="button" role="radio" aria-checked={extra === 'extra'} className={extra === 'extra' ? 'on' : ''} onClick={() => setExtra('extra')}>Extra charge</button>
               </div>
-              {extra === 'extra' && <span className="msr-cm msr-amt"><em>$</em><input autoFocus inputMode="decimal" aria-label="Extra charge in dollars" placeholder="0" value={amt} onChange={e => setAmt(e.target.value.replace(/[^\d.]/g, '').slice(0, 8))} /></span>}
+              {extra === 'extra' && <span className="msr-cm msr-amt"><em>S$</em><input autoFocus inputMode="decimal" aria-label="Extra charge in dollars" placeholder="0" value={amt} onChange={e => setAmt(e.target.value.replace(/[^\d.]/g, '').slice(0, 8))} /></span>}
             </div>
             {extra === 'extra' && <small className="msr-note">Added to the bill and the invoice as a separate “Modification charge” line.</small>}
           </div>

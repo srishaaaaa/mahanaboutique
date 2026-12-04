@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import PrintSettings, { readPrintPrefs } from '../components/PrintSettings';
 import { useApp } from '../context/App';
 import { api } from '../lib/api';
+import { formatMoney } from '../lib/format';
 import ExportCsv from '../components/ExportCsv';
 import { chipValue } from '../components/PeriodFilter';
 import { BACK_NECKS, FRONT_NECKS } from '../components/NeckPicker';
@@ -14,7 +15,7 @@ import { StitchingDesigns } from './PosStitching';
 const PERIODS = [['all', 'All Time'], ['today', 'Today'], ['week', 'This Week'], ['month', 'This Month'], ['year', 'This Year']];
 const STATUS = { pending: 'Pending', completed: 'Completed', cancelled: 'Cancelled' };
 const fmt = d => d ? new Date(String(d).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '-';
-const cash = c => '$' + (Number(c || 0) / 100).toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const cash = c => formatMoney(Number(c || 0));
 const iconOf = (list, v) => list.find(([l]) => l === v)?.[1];
 
 const I = ({ d, size = 16, children }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d ? <path d={d} /> : children}</svg>;
@@ -72,7 +73,7 @@ export default function PosMeasurements() {
     if (!confirm(`Delete the measurements of ${b.invoiceNo}? The ${b.kind === 'advance' ? 'advance order' : 'bill'} itself is kept.`)) return;
     try { await api(`/admin/pos/measurements/${b.kind === 'advance' ? 'advance' : 'bill'}/${encodeURIComponent(b.invoiceNo)}`, { method: 'DELETE' }); setN(x => x + 1) } catch (e) { setErr(e.message) }
   };
-  const xlsHeader = ['Order ID', 'Bill Type', 'Date', 'Customer', 'Phone', 'Status', 'Item', 'Qty', 'Price ($)', 'Due Date', 'Front Neck', 'Back Neck', 'Sleeve Type', 'Sleeve Length', ...CM_FIELDS.map(([, l]) => `${l} (cm)`), 'Remarks'];
+  const xlsHeader = ['Order ID', 'Bill Type', 'Date', 'Customer', 'Phone', 'Status', 'Item', 'Qty', 'Price (S$)', 'Due Date', 'Front Neck', 'Back Neck', 'Sleeve Type', 'Sleeve Length', ...CM_FIELDS.map(([, l]) => `${l} (cm)`), 'Remarks'];
   const xlsRows = bills.flatMap(b => b.items.map(i => { const m = i.measure || {}; return [b.invoiceNo, b.kind === 'advance' ? 'Advance' : 'Invoice', b.billDate, b.customerName, b.customerPhone, STATUS[b.status], i.name, i.quantity || 1, ((i.unitPrice || 0) / 100).toFixed(2), m.dueDate || '', m.frontNeck || '', m.backNeck || '', m.sleeveType || '', m.sleeveLength || '', ...CM_FIELDS.map(([k]) => m.cm?.[k] ?? ''), (m.remarks || []).map((r, x) => `${x + 1}. ${r}`).join(' ')] }));
   const tiles = [['all', 'Total Bills', c?.all, ''], ['pending', 'Pending', c?.pending, 'warn'], ['completed', 'Completed', c?.completed, 'ok'], ['cancelled', 'Cancelled', c?.cancelled, 'bad']];
 

@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { rows, one } from '../db/index.js';
 import { HttpError } from './http.js';
+import { sgd } from './money.js';
 import { hasCostColumns, hasDepositSplit, hasVariantCost, hasVariantBarcode, hasWeightColumns } from './cost.js';
 import { audit } from './orders.js';
 import { returnedByItem, returnsForSale } from './returns.js';
@@ -48,7 +49,7 @@ export function couponProblem(c, subtotal) {
   if (!c || !c.active) return 'That coupon code is not valid';
   if (c.expires_on && String(c.expires_on).slice(0, 10) < istDate()) return 'That coupon has expired';
   if (c.usage_limit != null && c.used_count >= c.usage_limit) return 'That coupon has reached its usage limit';
-  if (subtotal < c.min_order) return `This coupon needs a minimum bill of $${(c.min_order / 100).toLocaleString('en-SG')}`;
+  if (subtotal < c.min_order) return `This coupon needs a minimum bill of ${sgd(c.min_order)}`;
   return null;
 }
 
@@ -99,7 +100,7 @@ export async function getSaleByToken(q, token) {
 function splitOf(mode, amount, split, what) {
   if (mode === 'split') {
     const s = { cash: split?.cash ?? 0, upi: split?.upi ?? 0, card: split?.card ?? 0 };
-    if (s.cash + s.upi + s.card !== amount) throw new HttpError(400, `The split ${what} must add up exactly to ${(amount / 100).toLocaleString('en-SG')}`, 'bad_split');
+    if (s.cash + s.upi + s.card !== amount) throw new HttpError(400, `The split ${what} must add up exactly to ${sgd(amount)}`, 'bad_split');
     return s;
   }
   return { cash: 0, upi: 0, card: 0, [mode]: amount };
@@ -264,7 +265,7 @@ export async function editSale(db, user, invoice, d) {
       if (!p) throw new HttpError(400, 'The total changed: choose how the new total was paid', 'payment');
       if (p.mode === 'split') {
         const sp = { cash: p.split?.cash ?? 0, upi: p.split?.upi ?? 0, card: p.split?.card ?? 0 };
-        if (sp.cash + sp.upi + sp.card !== bill.total) throw new HttpError(400, `The split must add up exactly to ${(bill.total / 100).toLocaleString('en-SG')}`, 'bad_split');
+        if (sp.cash + sp.upi + sp.card !== bill.total) throw new HttpError(400, `The split must add up exactly to ${sgd(bill.total)}`, 'bad_split');
         pay = { ...sp, mode: 'split', tendered: 0, change: 0 };
       } else pay = { cash: p.mode === 'cash' ? bill.total : 0, upi: p.mode === 'upi' ? bill.total : 0, card: p.mode === 'card' ? bill.total : 0, mode: p.mode, tendered: p.mode === 'cash' ? bill.total : 0, change: 0 };
     }

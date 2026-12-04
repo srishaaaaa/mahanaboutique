@@ -77,7 +77,7 @@ export function ShipModal({ order, onClose, onDone }) {
           <>
             {!q.quotes.length ? <p className="muted">EasyParcel returned no couriers for this parcel.</p> : (
               <div className="ep-quotes" role="radiogroup" aria-label="Courier">{q.quotes.map(x => (
-                <label key={x.serviceId} className={`ep-q ${pick === x.serviceId ? 'on' : ''}`}><input type="radio" name="courier" checked={pick === x.serviceId} onChange={() => setPick(x.serviceId)} /><b>{x.courier}</b><span>{x.currency === 'SGD' ? '$' : x.currency + ' '}{x.price.toFixed(2)}</span></label>))}</div>)}
+                <label key={x.serviceId} className={`ep-q ${pick === x.serviceId ? 'on' : ''}`}><input type="radio" name="courier" checked={pick === x.serviceId} onChange={() => setPick(x.serviceId)} /><b>{x.courier}</b><span>{x.currency === 'SGD' ? 'S$' : x.currency + ' '}{x.price.toFixed(2)}</span></label>))}</div>)}
             <label className="f">Collection date<input type="date" min={tomorrow()} value={date} onChange={e => setDate(e.target.value)} /></label>
             <p className="muted small">The price is taken from your EasyParcel wallet when you book.</p>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><button type="button" className="dpos-btn ghost" onClick={onClose}>Cancel</button><button type="button" className="dpos-btn" disabled={busy || !pick} onClick={book}>{busy ? 'Booking…' : 'Book courier'}</button></div>

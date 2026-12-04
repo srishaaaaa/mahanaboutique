@@ -100,7 +100,7 @@ export function OrderHistory({ tick, manager, openInvoice, onChanged }) {
   const page = sorted && sorted.slice(0, shown);
   const exportCsv = () => {
     const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const lines = [['Order ID', 'Date', 'Time', 'Customer', 'Mobile', 'Source', 'Type', 'Payment', 'Cash ($)', 'QR / PayNow ($)', 'Card ($)', 'Total ($)', 'Status'].map(esc).join(',')]
+    const lines = [['Order ID', 'Date', 'Time', 'Customer', 'Mobile', 'Source', 'Type', 'Payment', 'Cash (S$)', 'QR / PayNow (S$)', 'Card (S$)', 'Total (S$)', 'Status'].map(esc).join(',')]
       .concat((rows || []).map(r => [r.invoiceNo, r.billDate, clock(r.createdAt), r.customerName || 'Guest', r.customerPhone, r.source, r.isGst ? 'GST' : 'NON-GST', r.paymentMode === 'split' ? SPLIT_L.filter(([k]) => r['pay' + k[0].toUpperCase() + k.slice(1)] > 0).map(([, l]) => l).join(' + ') : MODE[r.paymentMode], ((r.payCash || 0) / 100).toFixed(2), ((r.payUpi || 0) / 100).toFixed(2), ((r.payCard || 0) / 100).toFixed(2), (r.total / 100).toFixed(2), r.status].map(esc).join(',')));
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' })); a.download = `order-history-${todayStr()}.csv`; a.click(); URL.revokeObjectURL(a.href);
   };
@@ -179,7 +179,7 @@ export function AdvanceModal({ total, onClose, onSave }) {
     <Modal className="adv" title="Save as Advance Order" sub="Not counted as revenue until fully paid" onClose={onClose}>
       <form onSubmit={submit} className="adv-form">
         <div className="adv-total"><span>ORDER TOTAL</span><b>{inr(total)}</b></div>
-        <label className="adv-l">DEPOSIT AMOUNT ($) *<input autoFocus inputMode="decimal" value={dep} onChange={e => setDep(e.target.value)} placeholder="0.00" /></label>
+        <label className="adv-l">DEPOSIT AMOUNT (S$) *<input autoFocus inputMode="decimal" value={dep} onChange={e => setDep(e.target.value)} placeholder="0.00" /></label>
         {deposit > 0 && deposit <= total && <p className="adv-due">Balance due: {inr(total - deposit)}</p>}
         <div><p className="adv-l">DEPOSIT PAYMENT MODE</p>
           <PayPicker value={pay} onChange={setPay} amount={deposit} label="Deposit payment mode" /></div>
@@ -299,11 +299,11 @@ export function AdvanceOrders({ manager, tick, onBilled, initialCode, openInvoic
       <div className="hmm-top">
         <div className="hmm-period"><span>Period:</span>{ADV_PERIODS.map(([p, l]) => <button key={p} type="button" className={activePeriod === p ? 'on' : ''} onClick={() => { const v = chipValue(p); setRange({ from: v.from, to: v.to }) }}>{l}</button>)}</div>
         <div className="hmm-dates">From:<input type="date" aria-label="From date" value={range.from} onChange={e => setRange({ ...range, from: e.target.value })} />To:<input type="date" aria-label="To date" value={range.to} onChange={e => setRange({ ...range, to: e.target.value })} /></div>
-        <ExportCsv name="advance-orders" label="Export CSV" className="hmm-btn accent" header={['Deposit ID', 'Date', 'Customer', 'Mobile', 'Status', 'Delivery date', 'Total ($)', 'Paid ($)', 'Balance ($)']}
+        <ExportCsv name="advance-orders" label="Export CSV" className="hmm-btn accent" header={['Deposit ID', 'Date', 'Customer', 'Mobile', 'Status', 'Delivery date', 'Total (S$)', 'Paid (S$)', 'Balance (S$)']}
           rows={shown.map(a => [a.code, dayOf(a), a.customerName, a.customerPhone, a.status, a.deliveryDate || '', (a.total / 100).toFixed(2), (a.deposit / 100).toFixed(2), (a.balance / 100).toFixed(2)])} />
       </div>
       <div className="ao-kpis">
-        <div className="ao-k"><div><span>OUTSTANDING BALANCE</span><b>{rows ? money(openP.reduce((t, r) => t + (r.balance || 0), 0)) : '…'}</b></div><i className="red"><b>$</b></i></div>
+        <div className="ao-k"><div><span>OUTSTANDING BALANCE</span><b>{rows ? money(openP.reduce((t, r) => t + (r.balance || 0), 0)) : '…'}</b></div><i className="red"><b>S$</b></i></div>
         <div className="ao-k"><div><span>READY FOR COLLECTION</span><b>{rows ? inP.filter(r => r.status === 'ready').length : '…'}</b></div><i className="blue"><Ico size={20}><path d="M21 8 12 3 3 8v8l9 5 9-5Z" /><path d="m3 8 9 5 9-5M12 13v8" /></Ico></i></div>
         <div className="ao-k"><div><span>COMPLETED DEPOSITS</span><b>{rows ? inP.filter(r => r.status === 'completed').length : '…'}</b></div><i className="green"><Ico size={20}><circle cx="12" cy="12" r="9" /><path d="m8 12.5 3 3 5-6" /></Ico></i></div>
       </div>
@@ -334,7 +334,7 @@ export function AdvanceOrders({ manager, tick, onBilled, initialCode, openInvoic
                     <button type="button" className="ao-ib doc" title={r.invoiceNo ? 'Open the invoice' : 'The invoice is made when the order is collected and billed'} aria-label="Open the invoice" disabled={!(r.invoiceNo && r.shareToken)} onClick={() => openInvoice?.(r.invoiceNo, r)}><DocIcon /></button>
                     <button type="button" className="ao-ib print" title={r.invoiceNo ? 'Print the invoice' : 'Print the deposit receipt'} aria-label="Print" onClick={() => printRow(r)}><Ico size={16}><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" /><rect x="7" y="14" width="10" height="7" rx="1" /></Ico></button>
                     <button type="button" className="ao-ib eye" title="Open the order" aria-label="Open the order" onClick={() => setSel(r.code)}><EyeIcon /></button>
-                    <button type="button" className="ao-ib pay" title={open ? 'Collect the balance and bill' : 'Already billed or cancelled'} aria-label="Collect balance" disabled={!open} onClick={() => setSel(r.code)}><b>$</b></button>
+                    <button type="button" className="ao-ib pay" title={open ? 'Collect the balance and bill' : 'Already billed or cancelled'} aria-label="Collect balance" disabled={!open} onClick={() => setSel(r.code)}><b>S$</b></button>
                     <button type="button" className="ao-ib del" title={open ? 'Cancel this advance order' : 'Only open orders can be cancelled'} aria-label="Cancel advance order" disabled={!manager || !open} onClick={() => cancelAdv(r)}><TrashIcon /></button>
                   </div>
                 </div></td></tr>) })}</tbody></table></div>)}

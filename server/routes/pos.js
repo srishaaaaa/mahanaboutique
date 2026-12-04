@@ -216,7 +216,7 @@ export default function pos({ db, auth }) {
   r.get('/pos/coupons/export', manager, wrap(async (_req, res) => {
     const list = await rows(db, `SELECT code, discount_type, discount_value, min_order, expires_on::text AS expires, usage_limit, used_count, active, sent_only FROM pos_coupons ORDER BY id DESC`);
     const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const csv = ['Code,Discount,Minimum order,Expires,Usage limit,Used,Status,Only sent customers',
+    const csv = ['Code,Discount,Minimum order (S$),Expires,Usage limit,Used,Status,Only sent customers',
       ...list.map(c => [c.code, c.discount_type === 'percent' ? `${c.discount_value}%` : (c.discount_value / 100).toFixed(2), (c.min_order / 100).toFixed(2), c.expires || 'No expiry', c.usage_limit ?? 'Unlimited', c.used_count, c.active ? 'Active' : 'Inactive', c.sent_only ? 'Yes' : 'No'].map(q).join(','))].join('\r\n');
     res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="coupons.csv"' }).send('\ufeff' + csv);
   }));

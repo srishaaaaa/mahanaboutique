@@ -1,10 +1,11 @@
+import { formatMoney } from './format';
 // The tailor's MEASUREMENT SHEET (as on HM Boutique): one page per measured item, with the bill, the customer, neck and
 // sleeve styles, sizes in big boxes, remarks, space for tailor notes and a signature line. Sheet (A4 / A5) or thermal roll (58 / 80 mm).
 import { CM_FIELDS } from '../components/MeasureModal';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const dmy = d => d ? new Date(String(d).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
-const cash = c => '$' + (Number(c || 0) / 100).toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const cash = c => formatMoney(Number(c || 0));
 const STATUS = { pending: 'Pending', completed: 'Completed', cancelled: 'Cancelled' };
 const ref = b => (b.kind === 'advance' ? 'Advance ' : '') + '#' + b.invoiceNo;
 

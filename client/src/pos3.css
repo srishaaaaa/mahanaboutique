@@ -1049,3 +1049,25 @@ div.dpos .ao-ib.eye { background: #f3f4f6; color: #111 } div.dpos .ao-ib.pay { b
   .bill-done .dpos-done-head { padding-bottom: 6px; margin-bottom: 8px } .bill-done .dpos-done-card { padding: 6px 12px }
   .bill-done .dpos-done-l { margin-bottom: 2px; padding-bottom: 4px }
 }
+
+/* ---- admin sidebar: hide / show. Hidden, the sidebar column closes to nothing and the page uses the full width; a ☰ button
+   (fixed top-left) brings it back. The sidebar's own items and styles are unchanged. ---- */
+.dpos { transition: grid-template-columns .25s ease, column-gap .25s ease, max-width .25s ease }
+.dpos-side { position: sticky }
+.dpos-side-x { position: absolute; top: 10px; right: 10px; z-index: 2; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 10px; background: var(--d-acc, #1c284f); color: #fff; cursor: pointer; box-shadow: 0 4px 12px -4px rgba(28, 40, 79, .5) }
+.dpos-side-x:hover, .dpos-side-open:hover { filter: brightness(1.15) }
+.dpos-side-x:focus-visible, .dpos-side-open:focus-visible { outline: 2px solid var(--d-acc, #1c284f); outline-offset: 2px }
+.dpos-side-open { position: fixed; top: 14px; left: 14px; z-index: 350; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 12px; background: var(--d-acc, #1c284f); color: #fff; cursor: pointer; box-shadow: 0 8px 20px -6px rgba(28, 40, 79, .55) }
+.dpos.side-off .dpos-head { padding-left: 52px; transition: padding-left .25s ease }
+@media (min-width: 900px) {
+  .dpos-side { transition: opacity .2s ease, visibility .25s }
+  .dpos.side-off { grid-template-columns: 0px minmax(0, 1fr); column-gap: 0; max-width: calc(100vw / var(--z, 1)) }
+  .dpos.side-off .dpos-side { opacity: 0; visibility: hidden; overflow: hidden; padding-left: 0; padding-right: 0 }
+}
+/* phones: the sidebar is a scrolling row of sections above the page; hidden, the row goes away */
+@media (max-width: 899px) {
+  .dpos-side-x { position: sticky; left: 0; top: auto; right: auto; flex: none; align-self: center; width: 34px; height: 34px; margin-right: 2px; box-shadow: 6px 0 10px -2px #fff }
+  .dpos.side-off .dpos-side { display: none }
+  .dpos-side-open { top: 10px; left: 10px; width: 40px; height: 40px }
+}
+@media print { .dpos-side-open, .dpos-side-x { display: none !important } }

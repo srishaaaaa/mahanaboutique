@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, useLocation } from 'react-router-dom';
 import { useApp } from '../context/App';
 import { useAccess } from '../lib/access';
@@ -50,6 +50,8 @@ const ICONS = {
   printer: <><path d="M7 8V3h10v5M7 17H4v-7h16v7h-3" /><path d="M7 14h10v7H7z" /></>,
   barcode: <path d="M4 5v14M7 5v14M11 5v14M14 5v14M18 5v14M20 5v14" />,
   save: <><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" /></>,
+  chevL: <path d="m15 6-6 6 6 6" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
 };
 export const Icon = ({ n, size = 18 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[n]}</svg>;
 
@@ -71,8 +73,15 @@ export const ROLE_NAME = { owner: 'OWNER', admin: 'ADMIN', cashier: 'STAFF', inv
 // no longer jumps the sidebar back to the top.
 const sideScroll = { top: 0, left: 0 };
 
+// The sidebar can be hidden (the page then uses the full width); the choice is remembered on this device.
+const SIDE_KEY = 'mahana.adminSidebar';
+const readSideHidden = () => { try { return localStorage.getItem(SIDE_KEY) === 'hidden' } catch { return false } };
+const saveSideHidden = h => { try { localStorage.setItem(SIDE_KEY, h ? 'hidden' : 'shown') } catch { /* storage blocked: the choice lasts until reload */ } };
+
 export default function AdminShell({ title, sub, actions, children }) {
   const side = useRef();
+  const [sideHidden, setSideHidden] = useState(readSideHidden);
+  const toggleSide = h => { setSideHidden(h); saveSideHidden(h) };
   useLayoutEffect(() => {
     const el = side.current; if (!el) return;
     el.scrollTop = sideScroll.top; el.scrollLeft = sideScroll.left;
@@ -91,8 +100,10 @@ export default function AdminShell({ title, sub, actions, children }) {
   if (access.allowed && user && NAV.some(g => g.items.some(i => i[0] === here && i[0] !== '/admin/staff')) && !access.allowed.includes(here)) return <Navigate to="/admin/staff" replace />;
   const initial = (user?.name || user?.email || 'A').trim()[0].toUpperCase();
   return (
-    <div className="dpos">
-      <nav className="dpos-side" aria-label="Admin sections" ref={side} onScroll={e => { sideScroll.top = e.currentTarget.scrollTop; sideScroll.left = e.currentTarget.scrollLeft }}>
+    <div className={`dpos ${sideHidden ? 'side-off' : ''}`}>
+      {sideHidden && <button type="button" className="dpos-side-open" aria-label="Show sidebar" aria-expanded="false" aria-controls="admin-side" onClick={() => toggleSide(false)}><Icon n="menu" size={20} /></button>}
+      <nav id="admin-side" className="dpos-side" aria-label="Admin sections" aria-hidden={sideHidden || undefined} inert={sideHidden ? '' : undefined} ref={side} onScroll={e => { sideScroll.top = e.currentTarget.scrollTop; sideScroll.left = e.currentTarget.scrollLeft }}>
+        <button type="button" className="dpos-side-x" aria-label="Hide sidebar" aria-expanded="true" aria-controls="admin-side" onClick={() => toggleSide(true)}><Icon n="chevL" size={16} /></button>
         <div className="dpos-brand"><img src="/logo.png" alt="Mahana Boutique & Tailors" /><i>{ROLE_NAME[user?.role] || 'STAFF'}</i></div>
         {NAV.map(g => {
           const items = g.roles && !g.roles.includes(user?.role) ? [] : g.items.filter(i => show(i[0], i[3]));
