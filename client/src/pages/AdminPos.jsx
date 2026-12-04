@@ -358,15 +358,13 @@ function Billing({ channel, shop, onSale, onAdvance }) {
               <b className="acc">{inr(bill.tax)}</b></div>
             {bill.groups.length > 0 && <div className="dpos-gstsplit" aria-label="GST split-up">
               <div className="gs-h"><span>TAXABLE VALUE</span><b>{inr(bill.subtotal - bill.discount)}</b></div>
-              {bill.groups.map(g => { const cg = Math.floor(g.tax / 2), sg = g.tax - cg, r = g.rate / 2, rs = Number.isInteger(r) ? r : r.toFixed(1); return (
+              {bill.groups.map(g => (
                 <div key={g.rate} className="gs-g">
                   <div className="gs-r"><span>GST {g.rate}% <small>on {inr(g.base)}</small></span><b>{inr(g.tax)}</b></div>
-                  <div className="gs-s"><span>CGST {rs}%</span><b>{inr(cg)}</b></div>
-                  <div className="gs-s"><span>SGST {rs}%</span><b>{inr(sg)}</b></div>
-                </div>) })}
+                </div>))}
               {bill.groups.length > 1 && <div className="gs-h"><span>TOTAL GST</span><b>{inr(bill.tax)}</b></div>}
             </div>}
-            <p className="sub" style={{ margin: '6px 0 0' }}>{gstRate === 'item' ? 'Each item uses its own GST rate. Type a % to charge one rate on the whole bill.' : `${gstRate}% GST on the whole bill. Clear the box to use each item’s own rate.`}{shop?.gstin ? '' : ' Add your GSTIN in Delivery & GST to print it on invoices.'}</p></>}
+            <p className="sub" style={{ margin: '6px 0 0' }}>{gstRate === 'item' ? 'Each item uses its own GST rate. Type a % to charge one rate on the whole bill.' : `${gstRate}% GST on the whole bill. Clear the box to use each item’s own rate.`}{shop?.gstin ? '' : ' Add your GST registration number in Settings to print it on invoices.'}</p></>}
           <p className="dpos-flabel">FINANCIAL OPTION</p>
           <div className="dpos-pills" role="radiogroup" aria-label="Payment method">{MODES.map(([v, l]) => <button key={v} role="radio" aria-checked={mode === v} className={mode === v ? 'on' : ''} onClick={() => setMode(v)}>{l}</button>)}</div>
           <hr className="dpos-hr" />

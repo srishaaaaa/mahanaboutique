@@ -1,5 +1,5 @@
 // The complete split-up of a bill or advance order, used on invoices (A4, A5 and thermal), receipts, Order History and Advance Orders:
-// Products / stitching → Subtotal → Manual discount or Coupon → Delivery → Taxable value → GST by rate with CGST and SGST → TOTAL →
+// Products / stitching → Subtotal → Manual discount or Coupon → Delivery → Taxable value → GST by rate (Singapore: one GST, no CGST / SGST split) → TOTAL →
 // how it was paid (split by mode) → advance deposit / balance due → returns.
 // Each row: { label, value, kind } where kind is 'row' | 'muted' | 'total' | 'pay' | 'paysub' | 'strong'; value is in paise (negative = deduction).
 export const PAY_L = [['cash', 'Cash'], ['upi', 'QR / PayNow'], ['card', 'Card']];
@@ -27,10 +27,8 @@ export function gstGroups(b) {
 function gstRows(b) {
   const groups = gstGroups(b), out = [];
   for (const g of groups) {
-    const cg = Math.floor(g.tax / 2), sg = g.tax - cg; // an odd cent goes to SGST
     if (g.rate > 0) out.push({ label: `GST ${pct(g.rate)}`, note: `on ${(g.base / 100).toFixed(2)}`, value: g.tax, kind: 'row' });
     else out.push({ label: 'GST', value: g.tax, kind: 'row' });
-    out.push({ label: `CGST ${pct(g.rate / 2)}`, value: cg, kind: 'tax' }, { label: `SGST ${pct(g.rate / 2)}`, value: sg, kind: 'tax' });
   }
   if (groups.length > 1) out.push({ label: 'Total GST', value: b.tax, kind: 'row' });
   return out;
@@ -85,14 +83,13 @@ export function payRows(b, { sale } = {}) {
   return out;
 }
 
-// The rows of a return invoice (credit note): returned value → discount reversed → taxable → GST reversed (CGST / SGST) → refund → refunded by.
+// The rows of a return invoice (credit note): returned value → discount reversed → taxable → GST reversed → refund → refunded by.
 export function returnRows(r) {
   const rows = [{ label: 'Returned items value', note: r.isGst ? 'EXCL. GST' : '', value: r.subtotal, kind: 'row' }];
   if (r.discount > 0) rows.push({ label: r.couponCode ? `Coupon discount reversed (${r.couponCode})` : 'Discount reversed', value: -r.discount, kind: 'row' });
   if (r.isGst && r.tax > 0) {
-    const rate = Number(r.gstRate) || Math.max(0, ...r.returned.map(i => i.taxRate || 0)), cg = Math.floor(r.tax / 2), sg = r.tax - cg;
-    rows.push({ label: 'TAXABLE VALUE', value: r.subtotal - r.discount, kind: 'muted' }, { label: rate ? `GST ${pct(rate)} reversed` : 'GST reversed', value: r.tax, kind: 'row' },
-      { label: `CGST ${pct(rate / 2)}`, value: cg, kind: 'tax' }, { label: `SGST ${pct(rate / 2)}`, value: sg, kind: 'tax' });
+    const rate = Number(r.gstRate) || Math.max(0, ...r.returned.map(i => i.taxRate || 0));
+    rows.push({ label: 'TAXABLE VALUE', value: r.subtotal - r.discount, kind: 'muted' }, { label: rate ? `GST ${pct(rate)} reversed` : 'GST reversed', value: r.tax, kind: 'row' });
   }
   rows.push({ label: 'REFUND TOTAL', value: r.total, kind: 'total' }, { label: `Refunded by ${MODE_L[r.refundMode] || r.refundMode}`, value: r.total, kind: 'pay' });
   if (r.deliveryFee > 0) rows.push({ label: 'Delivery fee is not refunded', value: null, kind: 'muted' });
