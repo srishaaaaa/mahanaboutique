@@ -972,3 +972,32 @@ div.dpos .hmm-dates input[type=date] { display: inline-block !important; width: 
 div.dpos select.hmm-st { width: auto !important; min-width: 0 !important; flex: none !important; height: 30px !important; padding: 0 30px 0 12px !important; margin: 0 !important; border-radius: 999px !important }
 div.dpos .hmm-row > * { flex: none } div.dpos .hmm-row > .hmm-who { flex: 1 1 auto !important; min-width: 0 }
 div.dpos .hmm-search input { padding-left: 34px !important } div.dpos .hmm-search svg { z-index: 1 }
+
+/* ---- Advance Orders, laid out like the reference: summary cards, search card, table with status + actions ---- */
+div.dpos .ao { display: grid; gap: 18px }
+div.dpos .ao-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
+div.dpos .ao-k { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 18px 20px; border: 1px solid rgba(0, 0, 0, .08); border-radius: 18px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .05) }
+div.dpos .ao-k span { display: block; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: #1c284f } div.dpos .ao-k > div > b { display: block; margin-top: 10px; font-size: 22px; font-weight: 900; color: #000 }
+div.dpos .ao-k i { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 10px; font-style: normal }
+div.dpos .ao-k i.red { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca } div.dpos .ao-k i.red b { font-size: 18px }
+div.dpos .ao-k i.blue { background: #dbeafe; color: #2563eb; border: 1px solid #bfdbfe } div.dpos .ao-k i.green { background: #dcfce7; color: #16a34a; border: 1px solid #bbf7d0 }
+div.dpos .ao-filters { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+div.dpos .ao-card { border: 1px solid rgba(0, 0, 0, .08); border-radius: 18px; background: #fff; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, .05) }
+div.dpos .ao-table { width: 100%; border-collapse: collapse }
+div.dpos .ao-table th { padding: 16px; text-align: left; font-size: 11px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: #000; border-bottom: 1px solid rgba(0, 0, 0, .08); background: #fff }
+div.dpos .ao-table td { padding: 16px; vertical-align: middle; border-bottom: 1px solid rgba(0, 0, 0, .06); font-size: 12.5px } div.dpos .ao-table tr:last-child td { border-bottom: 0 }
+div.dpos .ao-table .r { text-align: right }
+div.dpos .ao-id { font-weight: 600; white-space: nowrap } div.dpos .ao-time { display: block; color: #6b7280; font-size: 11px } div.dpos .ao-mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600 }
+div.dpos .ao-total { display: block; color: #1c284f; font-size: 14px } div.dpos .ao-paid { display: block; color: #16a34a; font-weight: 700; font-size: 11px } div.dpos .ao-bal { display: block; color: #dc2626; font-weight: 700; font-size: 11px }
+div.dpos input.ao-date { width: 132px !important; height: 34px !important; padding: 0 10px !important; border: 1px solid rgba(0, 0, 0, .12) !important; border-radius: 10px !important; font-size: 12px; font-weight: 600; color: #1c284f } div.dpos input.ao-date.late { border-color: #fca5a5 !important; color: #dc2626 }
+div.dpos .ao-st { display: inline-grid; justify-items: end; gap: 8px }
+div.dpos .ao-sel { height: 30px !important; width: auto !important; padding: 0 28px 0 14px !important; border-radius: 10px !important; border: 1px solid !important; font-size: 11px !important; font-weight: 900 !important; letter-spacing: .06em; text-transform: uppercase; display: inline-flex; align-items: center }
+div.dpos span.ao-sel { padding: 0 14px !important }
+div.dpos .ao-sel.pending { background: #fef3c7 !important; border-color: #fcd34d !important; color: #92400e !important } div.dpos .ao-sel.ready { background: #dbeafe !important; border-color: #93c5fd !important; color: #1e40af !important }
+div.dpos .ao-sel.completed { background: #dcfce7 !important; border-color: #86efac !important; color: #166534 !important } div.dpos .ao-sel.cancelled { background: #fee2e2 !important; border-color: #fca5a5 !important; color: #991b1b !important }
+div.dpos .ao-acts { display: flex; gap: 6px }
+div.dpos .ao-ib { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 8px; cursor: pointer; text-decoration: none }
+div.dpos .ao-ib:disabled { opacity: .35; cursor: not-allowed } div.dpos .ao-ib svg { width: 16px; height: 16px }
+div.dpos .ao-ib.wa { background: #dcfce7; color: #16a34a } div.dpos .ao-ib.doc { background: #fef3c7; color: #a16207 } div.dpos .ao-ib.print { background: #f3f4f6; color: #111 }
+div.dpos .ao-ib.eye { background: #f3f4f6; color: #111 } div.dpos .ao-ib.pay { background: #d1fae5; color: #059669; font-size: 15px } div.dpos .ao-ib.del { background: #fee2e2; color: #dc2626 }
+@media (max-width: 900px) { div.dpos .ao-kpis { grid-template-columns: 1fr } div.dpos .ao-filters { grid-template-columns: repeat(2, minmax(0, 1fr)) } }

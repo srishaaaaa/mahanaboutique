@@ -10,7 +10,7 @@ import { capFlags } from '../lib/catalog.js';
 import { loadRules } from '../lib/delivery.js';
 import { syncWebOrders } from '../lib/webSales.js';
 import { listMeasurementBills, setTailoringStatus, listStitchingOrders, stitchingOverview, deleteMeasurements } from '../lib/measurements.js';
-import { stockMovements, adjustStock, createAdvance, finalizeAdvance, getAdvance, listAdvances, setAdvanceStatus, shopInfo, couponProblem, couponAccessProblem, createSale, getSale, getSetting, listCustomers, listExpenses, listProducts, listSales, normPhone, putSetting, report, searchVariants, voidSale } from '../lib/pos.js';
+import { stockMovements, adjustStock, createAdvance, finalizeAdvance, getAdvance, listAdvances, setAdvanceStatus, setAdvanceDelivery, shopInfo, couponProblem, couponAccessProblem, createSale, getSale, getSetting, listCustomers, listExpenses, listProducts, listSales, normPhone, putSetting, report, searchVariants, voidSale } from '../lib/pos.js';
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
 const paise = z.number().int().min(0).max(100_000_000);
@@ -192,6 +192,10 @@ export default function pos({ db, auth }) {
     const a = await getAdvance(db, req.params.code);
     if (!a) throw new HttpError(404, 'Advance order not found');
     res.json(a);
+  }));
+  r.patch('/pos/advances/:code/delivery', biller, wrap(async (req, res) => {
+    const { date: d } = z.object({ date: date.nullable() }).parse(req.body);
+    res.json(await setAdvanceDelivery(db, req.user, req.params.code, d));
   }));
   r.patch('/pos/advances/:code/status', biller, wrap(async (req, res) => {
     const { status } = z.object({ status: z.enum(['pending', 'ready', 'cancelled']) }).parse(req.body);

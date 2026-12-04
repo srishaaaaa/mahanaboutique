@@ -939,7 +939,7 @@ export default function AdminPos() {
   }[tab];
   const sub = {
     stitching: 'Stitching work at a glance: what is due, what is late and what it earned', 'stitching-orders': 'Every bill with stitching and every open advance order, with due dates and status', 'stitching-reports': 'Stitching revenue by garment and by day', 'stitching-designs': 'Add your own front and back neck designs; they appear when measurements are taken',
-    billing: 'Quick invoice generator · stock synced with the online store · for in-store (offline) and online-order billing', analytics: 'Real-time store & channel insights', advance: 'Orders booked with a deposit, billed when the customer collects', orders: 'Manage and track past invoices',
+    billing: 'Quick invoice generator · stock synced with the online store · for in-store (offline) and online-order billing', analytics: 'Real-time store & channel insights', advance: 'Manage deposits and collect balances', orders: 'Manage and track past invoices',
     inventory: 'Manage products and stock — add, edit and adjust', customers: 'Customer details', coupons: 'Create discount codes and send them to customers on WhatsApp. Applies to the product subtotal only.',
     expenses: 'Record spending by category and see your real net profit', delivery: 'Configure delivery regions and weight-bracket shipping charges (0–1 kg, 1–3 kg, etc.)', settings: 'POS logo, shop details on bills, GST number and delivery quick picks',
   }[tab];

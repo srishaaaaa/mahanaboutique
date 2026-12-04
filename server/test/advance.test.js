@@ -137,3 +137,13 @@ test('advance orders: split deposit and split balance show on the bill; stock is
   const pub = await client()('GET', `/invoice/${s.shareToken}`);
   assert.deepEqual(pub.body.sale.advance.balanceSplit, split);
 });
+
+test('advance orders: the delivery date of an open order can be changed or cleared', async () => {
+  const o = client(); await o('POST', '/auth/login', { email: 'owner@test.dev', password: 'OwnerPass123!' });
+  const adv = (await o('POST', '/admin/pos/advances', { items: [{ name: 'Saree fall', price: 5000, qty: 1, taxRate: 0 }], customerName: 'Meena', deposit: 1000, depositMode: 'cash' })).body;
+  assert.equal((await o('PATCH', `/admin/pos/advances/${adv.code}/delivery`, { date: '2026-12-20' })).status, 200);
+  assert.equal((await o('GET', `/admin/pos/advances/${adv.code}`)).body.deliveryDate, '2026-12-20');
+  assert.equal((await o('PATCH', `/admin/pos/advances/${adv.code}/delivery`, { date: null })).status, 200);
+  assert.equal((await o('GET', `/admin/pos/advances/${adv.code}`)).body.deliveryDate, null);
+  assert.equal((await o('PATCH', `/admin/pos/advances/${adv.code}/delivery`, { date: '20-12-2026' })).status, 400);
+});

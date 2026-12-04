@@ -553,6 +553,16 @@ export async function setAdvanceStatus(db, user, code, status) {
   return getAdvance(db, code);
 }
 
+// Changes the promised delivery date of an open advance order (null clears it).
+export async function setAdvanceDelivery(db, user, code, date) {
+  const a = await one(db, 'SELECT id, status FROM pos_advances WHERE code = $1', [code]);
+  if (!a) throw new HttpError(404, 'Advance order not found');
+  if (!['pending', 'ready'].includes(a.status)) throw new HttpError(409, 'Only an open advance order can be changed', 'closed');
+  await db.query('UPDATE pos_advances SET delivery_date = $2::date WHERE id = $1', [a.id, date]);
+  await audit(db, user.id, 'pos.advance.delivery', 'pos_advance', code, { date });
+  return { code, deliveryDate: date };
+}
+
 // Collecting the balance bills the order: a real sale is created (stock is taken now, at the price agreed at booking), the deposit is counted
 // under the mode it was paid in and the balance under `balanceMode`. A retry returns the same invoice.
 export async function finalizeAdvance(db, user, code, { balanceMode, balanceSplit, paymentRef }) {

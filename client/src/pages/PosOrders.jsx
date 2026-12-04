@@ -2,11 +2,12 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import ExportCsv from '../components/ExportCsv';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
+import { useApp } from '../context/App';
 import { inr } from '../lib/format';
 import Modal from '../components/Modal';
 import { Icon } from '../components/AdminShell';
 import PrintSettings from '../components/PrintSettings';
-import { Chips, PeriodFilter, inPeriod, periodRange, todayStr, usePeriod } from '../components/PeriodFilter';
+import { Chips, PeriodFilter, chipValue, inPeriod, istDay, periodRange, todayStr, usePeriod } from '../components/PeriodFilter';
 import { MODE, clock, longDate, money } from '../lib/invoiceFormat';
 import PayPicker, { blankPay, payParts } from '../components/PayPicker';
 import BillSummary from '../components/BillSummary';
@@ -191,16 +192,20 @@ export function AdvanceModal({ total, onClose, onSave }) {
   );
 }
 
+// Prints the deposit receipt of an advance order (not a tax invoice).
+export function printAdvanceReceipt(adv, shopName) {
+  const who = adv.customerName?.trim() || 'Guest';
+  const w = window.open('', '_blank', 'width=420,height=640'); if (!w) return;
+  const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  w.document.write(`<!doctype html><title>Advance receipt ${esc(adv.code)}</title><body style="font-family:Arial,sans-serif;max-width:300px;margin:16px auto;color:#111"><h3 style="margin:0 0 4px;text-align:center">${esc(shopName || '')}</h3><p style="text-align:center;margin:0 0 12px;font-size:12px">ADVANCE RECEIPT · ${esc(adv.code)}</p><p style="margin:0 0 8px;font-size:13px">Customer: ${esc(who)}${adv.customerPhone ? ' · ' + esc(adv.customerPhone) : ''}</p><hr><p style="display:flex;justify-content:space-between;margin:8px 0"><span>Order total</span><b>${money(adv.total)}</b></p><p style="display:flex;justify-content:space-between;margin:8px 0"><span>Deposit paid</span><b>${money(adv.deposit)}</b></p><p style="margin:-2px 0 6px;font-size:12px;color:#555">${esc(splitText(depSplit(adv)))}</p><p style="display:flex;justify-content:space-between;margin:8px 0;font-size:16px"><b>Balance due</b><b>${money(adv.balance)}</b></p>${adv.deliveryDate ? '<p style="font-size:12px">Expected: ' + esc(adv.deliveryDate) + '</p>' : ''}<hr><p style="font-size:11px;text-align:center">Not a tax invoice. The bill is issued when the order is collected.</p><script>onload=()=>{print()}<\/script>`);
+  w.document.close();
+  }
+
 // Shown right after an advance order is saved: the receipt for the deposit, then the order lives in Advance Orders (and in Order History once billed).
 export function AdvanceDone({ adv, shop, onClose, onView }) {
   const who = adv.customerName?.trim() || 'Guest';
   const text = `Hello${adv.customerName ? ' ' + adv.customerName : ''}, your advance order ${adv.code} with ${shop?.name || 'us'} is booked. Order total ${money(adv.total)}, deposit paid ${money(adv.deposit)}, balance due ${money(adv.balance)}${adv.deliveryDate ? ', expected on ' + adv.deliveryDate : ''}. Thank you!`;
-  const print = () => {
-    const w = window.open('', '_blank', 'width=420,height=640'); if (!w) return;
-    const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-    w.document.write(`<!doctype html><title>Advance receipt ${esc(adv.code)}</title><body style="font-family:Arial,sans-serif;max-width:300px;margin:16px auto;color:#111"><h3 style="margin:0 0 4px;text-align:center">${esc(shop?.name || '')}</h3><p style="text-align:center;margin:0 0 12px;font-size:12px">ADVANCE RECEIPT · ${esc(adv.code)}</p><p style="margin:0 0 8px;font-size:13px">Customer: ${esc(who)}${adv.customerPhone ? ' · ' + esc(adv.customerPhone) : ''}</p><hr><p style="display:flex;justify-content:space-between;margin:8px 0"><span>Order total</span><b>${money(adv.total)}</b></p><p style="display:flex;justify-content:space-between;margin:8px 0"><span>Deposit paid</span><b>${money(adv.deposit)}</b></p><p style="margin:-2px 0 6px;font-size:12px;color:#555">${esc(splitText(depSplit(adv)))}</p><p style="display:flex;justify-content:space-between;margin:8px 0;font-size:16px"><b>Balance due</b><b>${money(adv.balance)}</b></p>${adv.deliveryDate ? '<p style="font-size:12px">Expected: ' + esc(adv.deliveryDate) + '</p>' : ''}<hr><p style="font-size:11px;text-align:center">Not a tax invoice. The bill is issued when the order is collected.</p><script>onload=()=>{print()}<\/script>`);
-    w.document.close();
-  };
+  const print = () => printAdvanceReceipt(adv, shop?.name);
   return (
     <div className="dpos-modal" role="dialog" aria-modal="true" aria-label="Advance order saved" onMouseDown={e => e.target === e.currentTarget && onClose()}>
       <div className="dpos-sheet dpos-done adv-done">
@@ -264,56 +269,80 @@ function AdvanceDetail({ code, manager, onClose, onChanged, onBilled }) {
   );
 }
 
+const ADV_PERIODS = [['all', 'All Time'], ['today', 'Today'], ['week', 'This Week'], ['month', 'This Month'], ['year', 'This Year']];
 export function AdvanceOrders({ manager, tick, onBilled, initialCode, openInvoice }) {
   const [retFor, setRetFor] = useState(null); const [editFor, setEditFor] = useState(null);
   const cancelAdv = async r => { if (!confirm(`Cancel ${r.code}? Remember to hand back the ${inr(r.deposit)} advance.`)) return; try { await api(`/admin/pos/advances/${encodeURIComponent(r.code)}/status`, { method: 'PATCH', body: { status: 'cancelled' } }); setN(x => x + 1) } catch (e) { setErr(e.message) } };
   const setReady = async (r, status) => { try { await api(`/admin/pos/advances/${encodeURIComponent(r.code)}/status`, { method: 'PATCH', body: { status } }); setN(x => x + 1) } catch (e) { setErr(e.message) } };
-  const [st, setSt] = useState('all'); const [q, setQ] = useState(''); const [per, setPer] = usePeriod('all');
+  const { site } = useApp();
+  const [f, setF] = useState({ id: '', name: '', phone: '', status: 'all' }); const [range, setRange] = useState({ from: '', to: '' });
   const [rows, setRows] = useState(null); const [err, setErr] = useState(); const [sel, setSel] = useState(initialCode || null); const [n, setN] = useState(0);
-  useEffect(() => { const t = setTimeout(() => api('/admin/pos/advances?q=' + encodeURIComponent(q)).then(r => { setRows(r); setErr() }).catch(e => setErr(e.message)), 200); return () => clearTimeout(t) }, [q, tick, n]);
+  useEffect(() => { api('/admin/pos/advances').then(r => { setRows(r); setErr() }).catch(e => setErr(e.message)) }, [tick, n]);
   const today = todayStr();
-  const shown = useMemo(() => (rows || []).filter(r => inPeriod(r.createdAt, per) && (st === 'all' || r.status === st)), [rows, per, st]);
-  // The three money boxes follow the period filter (by booking date) but not the status chips.
-  const inP = (rows || []).filter(r => inPeriod(r.createdAt, per));
-  const openP = inP.filter(r => ['pending', 'ready'].includes(r.status)), liveP = inP.filter(r => r.status !== 'cancelled'), doneP = inP.filter(r => r.status === 'completed');
-  const sum = (list, k) => list.reduce((s, r) => s + (r[k] || 0), 0);
+  const dayOf = r => istDay(r.createdAt);
+  const inRange = r => (!range.from || dayOf(r) >= range.from) && (!range.to || dayOf(r) <= range.to);
+  const has = (v, t) => String(v || '').toLowerCase().includes(t.trim().toLowerCase());
+  const shown = useMemo(() => (rows || []).filter(r => inRange(r) && (!f.id.trim() || has(r.code, f.id)) && (!f.name.trim() || has(r.customerName, f.name))
+    && (!f.phone.trim() || String(r.customerPhone || '').replace(/\D/g, '').includes(f.phone.replace(/\D/g, ''))) && (f.status === 'all' || r.status === f.status)), [rows, range, f]); // eslint-disable-line react-hooks/exhaustive-deps
+  const inP = (rows || []).filter(inRange);
+  const openP = inP.filter(r => ['pending', 'ready'].includes(r.status));
+  const activePeriod = ADV_PERIODS.find(([p]) => { const v = chipValue(p); return v.from === range.from && v.to === range.to })?.[0];
+  const setDelivery = async (r, date) => { try { await api(`/admin/pos/advances/${encodeURIComponent(r.code)}/delivery`, { method: 'PATCH', body: { date: date || null } }); setN(x => x + 1) } catch (e) { setErr(e.message) } };
+  const onStatus = (r, v) => v === 'cancelled' ? cancelAdv(r) : v === 'completed' ? setSel(r.code) : setReady(r, v);
+  const printRow = async r => {
+    if (r.invoiceNo && r.shareToken) return openInvoice?.(r.invoiceNo, r);
+    try { printAdvanceReceipt(await api('/admin/pos/advances/' + encodeURIComponent(r.code)), site?.store?.name) } catch (e) { setErr(e.message) }
+  };
+  const time = iso => new Date(iso).toLocaleTimeString('en-SG', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Singapore' });
   return (
-    <>
-      <div className="adv-kpis five">
-        <div className="adv-k"><div><span>TOTAL ORDERS</span><b>{rows ? inP.length : '…'}</b><small>{rows ? `${openP.length} open · ${doneP.length} completed · ${inP.length - openP.length - doneP.length} cancelled` : ''}</small></div><i className="blue"><Ico size={22}><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" /></Ico></i></div>
-        <div className="adv-k"><div><span>DEPOSIT PAID</span><b>{rows ? inr(sum(liveP, 'deposit')) : '…'}</b><small>{rows ? `Advances on ${liveP.length} order${liveP.length === 1 ? '' : 's'}` : ''}</small></div><i className="blue"><Ico size={22}><rect x="3" y="6" width="18" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /></Ico></i></div>
-        <div className="adv-k"><div><span>FINAL BALANCE PAID</span><b>{rows ? inr(sum(doneP, 'balance')) : '…'}</b><small>{rows ? `Collected on ${doneP.length} completed order${doneP.length === 1 ? '' : 's'}` : ''}</small></div><i className="green"><Ico size={22}><path d="M12 19V5m0 0-6 6m6-6 6 6" /></Ico></i></div>
-        <div className="adv-k"><div><span>REMAINING BALANCE</span><b>{rows ? inr(sum(openP, 'balance')) : '…'}</b><small>{rows ? `To receive on ${openP.length} open order${openP.length === 1 ? '' : 's'} · ${openP.filter(r => r.status === 'ready').length} ready` : ''}</small></div><i className="rose"><Ico size={22}><path d="M12 3v18" /><path d="M16 7.5c0-1.7-1.8-3-4-3s-4 1.2-4 3 1.8 2.6 4 3 4 1.3 4 3-1.8 3-4 3-4-1.3-4-3" /></Ico></i></div>
-        <div className="adv-k"><div><span>COMPLETED ORDERS</span><b>{rows ? inr(sum(doneP, 'total')) : '…'}</b><small>{rows ? `${doneP.length} order${doneP.length === 1 ? '' : 's'} collected and fully paid` : ''}</small></div><i className="green"><Ico size={22}><path d="m5 12.5 4.5 4.5L19 7.5" /></Ico></i></div>
+    <div className="ao">
+      <div className="hmm-top">
+        <div className="hmm-period"><span>Period:</span>{ADV_PERIODS.map(([p, l]) => <button key={p} type="button" className={activePeriod === p ? 'on' : ''} onClick={() => { const v = chipValue(p); setRange({ from: v.from, to: v.to }) }}>{l}</button>)}</div>
+        <div className="hmm-dates">From:<input type="date" aria-label="From date" value={range.from} onChange={e => setRange({ ...range, from: e.target.value })} />To:<input type="date" aria-label="To date" value={range.to} onChange={e => setRange({ ...range, to: e.target.value })} /></div>
+        <ExportCsv name="advance-orders" label="Export CSV" className="hmm-btn accent" header={['Deposit ID', 'Date', 'Customer', 'Mobile', 'Status', 'Delivery date', 'Total ($)', 'Paid ($)', 'Balance ($)']}
+          rows={shown.map(a => [a.code, dayOf(a), a.customerName, a.customerPhone, a.status, a.deliveryDate || '', (a.total / 100).toFixed(2), (a.deposit / 100).toFixed(2), (a.balance / 100).toFixed(2)])} />
       </div>
-      <div className="adv-bar">
-        <label className="adv-search"><Ico size={17}><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></Ico><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search by ID, customer, phone, product or status" aria-label="Search advance orders" /></label>
-        <div className="adv-chips" role="group" aria-label="Status">{[['all', 'ALL'], ['pending', 'PENDING'], ['ready', 'READY'], ['completed', 'COMPLETED'], ['cancelled', 'CANCELLED']].map(([v, l]) => <button key={v} type="button" className={st === v ? 'on' : ''} aria-pressed={st === v} onClick={() => setSt(v)}>{l}</button>)}</div>
+      <div className="ao-kpis">
+        <div className="ao-k"><div><span>OUTSTANDING BALANCE</span><b>{rows ? money(openP.reduce((t, r) => t + (r.balance || 0), 0)) : '…'}</b></div><i className="red"><b>$</b></i></div>
+        <div className="ao-k"><div><span>READY FOR COLLECTION</span><b>{rows ? inP.filter(r => r.status === 'ready').length : '…'}</b></div><i className="blue"><Ico size={20}><path d="M21 8 12 3 3 8v8l9 5 9-5Z" /><path d="m3 8 9 5 9-5M12 13v8" /></Ico></i></div>
+        <div className="ao-k"><div><span>COMPLETED DEPOSITS</span><b>{rows ? inP.filter(r => r.status === 'completed').length : '…'}</b></div><i className="green"><Ico size={20}><circle cx="12" cy="12" r="9" /><path d="m8 12.5 3 3 5-6" /></Ico></i></div>
       </div>
-      <div className="dpos-bar-tools"><PeriodFilter value={per} onChange={setPer} /><ExportCsv name="advance-orders" header={['Order', 'Customer', 'Mobile', 'Status', 'Delivery date', 'Total ($)', 'Advance paid ($)', 'Balance due ($)']} rows={(rows || []).map(a => [a.code, a.customerName, a.customerPhone, a.status, a.deliveryDate || '', (a.total / 100).toFixed(2), (a.deposit / 100).toFixed(2), (a.balance / 100).toFixed(2)])} /></div>
+      <div className="hmm-filters ao-filters">
+        <label>Search Deposit ID<span className="hmm-search"><Ico size={15}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></Ico><input type="search" value={f.id} onChange={e => setF({ ...f, id: e.target.value })} placeholder="e.g. DEP-…" /></span></label>
+        <label>Customer Name<input value={f.name} onChange={e => setF({ ...f, name: e.target.value })} placeholder="Search name…" /></label>
+        <label>Customer Phone<input value={f.phone} inputMode="tel" onChange={e => setF({ ...f, phone: e.target.value })} placeholder="Search phone…" /></label>
+        <label>Order Status<select value={f.status} onChange={e => setF({ ...f, status: e.target.value })}><option value="all">All Statuses</option><option value="pending">Pending</option><option value="ready">Ready</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label>
+      </div>
       <Err>{err}</Err>
-      <section className="dpos-card">
+      <section className="ao-card">
         {!rows ? <Empty>Loading…</Empty> : !shown.length ? <Empty>No advance orders here. Add items in Billing and press “Save as advance order”.</Empty> : (
-          <div className="dpos-tw"><table><thead><tr><th>Order</th><th>Customer</th><th>Delivery date</th><th className="r">Items</th><th className="r">Total</th><th className="r">Advance</th><th className="r">Balance</th><th>Status</th><th /></tr></thead>
-            <tbody>{shown.map(r => { const late = r.deliveryDate && r.deliveryDate < today && ['pending', 'ready'].includes(r.status); const [lab, tone] = ADV_STATUS[r.status]; return (
-              <tr key={r.code} className="click" tabIndex={0} onClick={() => setSel(r.code)} onKeyDown={e => e.key === 'Enter' && setSel(r.code)}>
-                <td><b>{r.code}</b></td><td>{r.customerName || <span className="muted">Walk-in</span>}{r.customerPhone ? <div className="muted small">{r.customerPhone}</div> : null}</td>
-                <td>{r.deliveryDate ? longDate(r.deliveryDate) : <span className="muted">—</span>} {late && <span className="dpos-pill bad">Late</span>}</td>
-                <td className="r">{r.itemCount}</td><td className="r">{inr(r.total)}</td><td className="r">{inr(r.deposit)}</td><td className="r"><b>{inr(r.balance)}</b></td><td><span className={`dpos-pill ${tone}`}>{lab}</span></td>
-                <td className="r" onClick={e => e.stopPropagation()}><div className="dpos-rowact oo-acts">
-                  {['pending', 'ready'].includes(r.status) && <button type="button" className="oh-mark" onClick={() => r.status === 'pending' ? setReady(r, 'ready') : setSel(r.code)}>{r.status === 'pending' ? 'Mark ready' : 'Collect & bill'}</button>}
-                  <a className="ra wa" title={r.invoiceNo ? 'Send invoice on WhatsApp' : 'Message on WhatsApp'} aria-label="Message on WhatsApp" href={waLink(r.customerPhone, r.invoiceNo && r.shareToken ? `Hello${r.customerName ? ' ' + r.customerName : ''}, here is your invoice ${r.invoiceNo} for ${money(r.total)}: ${invoiceUrl(r.shareToken)}` : `Hello${r.customerName ? ' ' + r.customerName : ''}, your order ${r.code} is ${r.status === 'ready' ? 'ready to collect' : 'being prepared'}${r.deliveryDate ? ' (due ' + longDate(r.deliveryDate) + ')' : ''}. Balance to pay: ${money(r.balance)}. Thank you!`)} target="_blank" rel="noopener noreferrer"><WaIcon /></a>
-                  <button type="button" className="ra doc" title={r.invoiceNo ? 'Open the invoice' : 'The invoice is made when the order is collected and billed'} aria-label="Open the invoice" disabled={!(r.invoiceNo && r.shareToken)} onClick={() => openInvoice?.(r.invoiceNo, r)}><DocIcon /></button>
-                  <button type="button" className="ra eye" title="Open the order" aria-label="Open the order" onClick={() => setSel(r.code)}><EyeIcon /></button>
-                  <button type="button" className="ra ret" title={r.invoiceNo ? 'Return items' : 'Returns are made after the order is billed'} aria-label="Return items" disabled={!r.invoiceNo} onClick={() => setRetFor(r.invoiceNo)}><ReturnIcon /></button>
-                  <button type="button" className="ra edit" title={r.invoiceNo ? 'Edit the invoice' : 'Edit the order'} aria-label="Edit" disabled={r.status === 'cancelled' || (!!r.invoiceNo && !manager)} onClick={() => r.invoiceNo ? setEditFor(r.invoiceNo) : setSel(r.code)}><PencilIcon /></button>
-                  <button type="button" className="ra del" title={['pending', 'ready'].includes(r.status) ? 'Cancel this advance order' : 'Only open orders can be cancelled'} aria-label="Cancel advance order" disabled={!manager || !['pending', 'ready'].includes(r.status)} onClick={() => cancelAdv(r)}><TrashIcon /></button>
+          <div className="dpos-tw"><table className="ao-table"><thead><tr><th>Deposit ID</th><th>Date &amp; Time</th><th>Customer Name</th><th>Mobile Number</th><th>Total Due</th><th>Delivery</th><th className="r">Status</th></tr></thead>
+            <tbody>{shown.map(r => { const open = ['pending', 'ready'].includes(r.status); const late = r.deliveryDate && r.deliveryDate < today && open; return (
+              <tr key={r.code}>
+                <td className="ao-id">{r.code}</td>
+                <td><b>{longDate(dayOf(r))}</b><small className="ao-time">{time(r.createdAt)}</small></td>
+                <td><b>{r.customerName || 'Guest'}</b></td>
+                <td className="ao-mono">{r.customerPhone || '—'}</td>
+                <td><b className="ao-total">{money(r.total)}</b><small className="ao-paid">Paid {money(r.deposit)}</small>{open && r.balance > 0 && <small className="ao-bal">Balance {money(r.balance)}</small>}{r.status === 'completed' && r.balance > 0 && <small className="ao-paid">Balance {money(r.balance)} paid</small>}</td>
+                <td>{open ? <input type="date" className={`ao-date ${late ? 'late' : ''}`} aria-label={`Delivery date of ${r.code}`} value={r.deliveryDate || ''} onChange={e => setDelivery(r, e.target.value)} /> : <span className="muted">{r.deliveryDate ? longDate(r.deliveryDate) : '—'}</span>}</td>
+                <td className="r"><div className="ao-st">
+                  {open ? <select className={`ao-sel ${r.status}`} value={r.status} aria-label={`Status of ${r.code}`} onChange={e => onStatus(r, e.target.value)}>
+                      <option value="pending">Pending</option><option value="ready">Ready</option><option value="completed">Completed (collect)</option>{manager && <option value="cancelled">Cancelled</option>}</select>
+                    : <span className={`ao-sel ${r.status}`}>{r.status === 'completed' ? 'Completed' : 'Cancelled'}</span>}
+                  <div className="ao-acts">
+                    <a className="ao-ib wa" title={r.invoiceNo ? 'Send invoice on WhatsApp' : 'Message on WhatsApp'} aria-label="Message on WhatsApp" href={waLink(r.customerPhone, r.invoiceNo && r.shareToken ? `Hello${r.customerName ? ' ' + r.customerName : ''}, here is your invoice ${r.invoiceNo} for ${money(r.total)}: ${invoiceUrl(r.shareToken)}` : `Hello${r.customerName ? ' ' + r.customerName : ''}, your advance order ${r.code}: total ${money(r.total)}, paid ${money(r.deposit)}, balance ${money(r.balance)}.`)} target="_blank" rel="noreferrer"><WaIcon /></a>
+                    <button type="button" className="ao-ib doc" title={r.invoiceNo ? 'Open the invoice' : 'The invoice is made when the order is collected and billed'} aria-label="Open the invoice" disabled={!(r.invoiceNo && r.shareToken)} onClick={() => openInvoice?.(r.invoiceNo, r)}><DocIcon /></button>
+                    <button type="button" className="ao-ib print" title={r.invoiceNo ? 'Print the invoice' : 'Print the deposit receipt'} aria-label="Print" onClick={() => printRow(r)}><Ico size={16}><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" /><rect x="7" y="14" width="10" height="7" rx="1" /></Ico></button>
+                    <button type="button" className="ao-ib eye" title="Open the order" aria-label="Open the order" onClick={() => setSel(r.code)}><EyeIcon /></button>
+                    <button type="button" className="ao-ib pay" title={open ? 'Collect the balance and bill' : 'Already billed or cancelled'} aria-label="Collect balance" disabled={!open} onClick={() => setSel(r.code)}><b>$</b></button>
+                    <button type="button" className="ao-ib del" title={open ? 'Cancel this advance order' : 'Only open orders can be cancelled'} aria-label="Cancel advance order" disabled={!manager || !open} onClick={() => cancelAdv(r)}><TrashIcon /></button>
+                  </div>
                 </div></td></tr>) })}</tbody></table></div>)}
       </section>
       {retFor && <ReturnModal invoiceNo={retFor} onClose={() => setRetFor(null)} onDone={() => setN(x => x + 1)} />}
       {editFor && <EditSaleModal invoiceNo={editFor} onClose={() => setEditFor(null)} onSaved={() => setN(x => x + 1)} />}
       {sel && <AdvanceDetail code={sel} manager={manager} onClose={() => setSel(null)} onChanged={() => setN(x => x + 1)} onBilled={(sale, invoiceNo) => { setSel(null); setN(x => x + 1); onBilled(sale, invoiceNo) }} />}
-    </>
+    </div>
   );
 }
 
