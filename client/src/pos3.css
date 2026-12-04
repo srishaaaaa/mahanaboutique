@@ -901,3 +901,74 @@ div.dpos .dlv2 .f { display: grid; gap: 6px; margin: 0 } div.dpos .dlv2 .f input
 .msv-acts button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .08); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer }
 .msv-acts button:first-child { background: #1c284f; border-color: #2d3e76 } .msv-acts .msv-x { width: 34px; padding: 0; justify-content: center }
 .msv-frame { flex: 1; width: 100%; border: 0; background: #d9dce1 }
+
+/* ---- Measurements page, HM Boutique layout (Mahana navy where HM uses pink) ---- */
+div.dpos .hmm { display: grid; gap: 18px }
+div.dpos .hmm-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px }
+div.dpos .hmm-period, div.dpos .hmm-dates { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 5px 12px; border: 1px solid rgba(0, 0, 0, .1); border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .04) }
+div.dpos .hmm-period > span, div.dpos .hmm-dates { font-size: 9px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: rgba(0, 0, 0, .6) }
+div.dpos .hmm-period > span { margin-right: 4px }
+div.dpos .hmm-period button { padding: 6px 12px; border: 0; border-radius: 999px; background: none; font-size: 10px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: #000; cursor: pointer }
+div.dpos .hmm-period button:hover { background: rgba(0, 0, 0, .05) } div.dpos .hmm-period button.on { background: #1c284f; color: #fff }
+div.dpos .hmm-dates { gap: 8px; padding: 6px 16px } div.dpos .hmm-dates input { border: 0 !important; background: none !important; padding: 0 !important; height: auto !important; font-size: 12px; font-weight: 700; color: #000; text-transform: none; letter-spacing: 0; box-shadow: none !important }
+div.dpos .hmm-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 20px; border-radius: 999px; border: 2px solid rgba(0, 0, 0, .15); background: #fff; color: #000; font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; cursor: pointer }
+div.dpos .hmm-btn:hover:not(:disabled) { border-color: #1c284f; color: #1c284f } div.dpos .hmm-btn:disabled { opacity: .4; cursor: not-allowed }
+div.dpos .hmm-btn.accent { border-color: #1c284f; color: #1c284f } div.dpos .hmm-btn.accent:hover { background: rgba(28, 40, 79, .05) }
+div.dpos .hmm-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
+div.dpos .hmm-tile { text-align: left; padding: 12px 16px; border: 2px solid rgba(0, 0, 0, .1); border-radius: 16px; background: #fff; cursor: pointer; box-shadow: 0 1px 2px rgba(0, 0, 0, .04) }
+div.dpos .hmm-tile:hover { border-color: rgba(28, 40, 79, .4) } div.dpos .hmm-tile.on { border-color: #1c284f }
+div.dpos .hmm-tile small { display: block; font-size: 9px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: rgba(0, 0, 0, .6) }
+div.dpos .hmm-tile b { font-size: 24px; font-weight: 900; color: #000 } div.dpos .hmm-tile b.warn { color: #d97706 } div.dpos .hmm-tile b.ok { color: #059669 } div.dpos .hmm-tile b.bad { color: #dc2626 }
+div.dpos .hmm-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 16px; align-items: end; padding: 18px 20px; border: 1px solid rgba(0, 0, 0, .1); border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .04) }
+div.dpos .hmm-filters label { display: grid; gap: 4px; font-size: 9px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #000 }
+div.dpos .hmm-filters input, div.dpos .hmm-filters select { width: 100%; height: 36px; padding: 0 12px; border: 1px solid rgba(0, 0, 0, .1); border-radius: 8px; background: #fff; font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; box-sizing: border-box }
+div.dpos .hmm-filters input:focus, div.dpos .hmm-filters select:focus { border-color: #1c284f; outline: 0 }
+div.dpos .hmm-search { position: relative; display: block } div.dpos .hmm-search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: rgba(0, 0, 0, .4) } div.dpos .hmm-search input { padding-left: 34px }
+div.dpos .hmm-fbtns { display: flex; gap: 8px }
+div.dpos .hmm-sm { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid rgba(0, 0, 0, .1); border-radius: 8px; background: #fff; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; cursor: pointer }
+div.dpos .hmm-sm:hover { background: rgba(0, 0, 0, .05) } div.dpos .hmm-sm.on { background: #1c284f; border-color: #1c284f; color: #fff }
+div.dpos .hmm-rf { display: inline-grid } div.dpos .hmm-rf.spin { animation: hmm-spin 1s linear infinite } @keyframes hmm-spin { to { transform: rotate(360deg) } }
+div.dpos .hmm-options { padding: 16px 18px; border: 1px solid rgba(0, 0, 0, .1); border-radius: 16px; background: #fff }
+div.dpos .hmm-oh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px } div.dpos .hmm-oh button { border: 0; background: none; font-size: 15px; cursor: pointer }
+div.dpos .hmm-err { padding: 12px 16px; border: 1px solid #fecaca; border-radius: 12px; background: #fef2f2; color: #b91c1c; font-size: 12px; font-weight: 600 }
+div.dpos .hmm-empty { display: grid; justify-items: center; gap: 4px; padding: 56px 16px; border: 1px solid rgba(0, 0, 0, .1); border-radius: 16px; background: #fff; text-align: center; color: rgba(0, 0, 0, .2) }
+div.dpos .hmm-empty p { margin: 6px 0 0; color: rgba(0, 0, 0, .6); font-size: 14px } div.dpos .hmm-empty small { color: rgba(0, 0, 0, .4); font-size: 11px; max-width: 460px }
+div.dpos .hmm-list { display: grid; gap: 12px }
+div.dpos .hmm-card { border: 1px solid rgba(0, 0, 0, .1); border-radius: 16px; background: #fff; overflow: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, .04) }
+div.dpos .hmm-row { display: flex; align-items: center; gap: 12px; padding: 16px }
+div.dpos .hmm-who { flex: 1; min-width: 0; display: grid; gap: 4px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer }
+div.dpos .hmm-l1 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px } div.dpos .hmm-l1 b { font-size: 14px; font-weight: 900; color: #000 }
+div.dpos .hmm-inv { padding: 2px 8px; border: 1px solid rgba(28, 40, 79, .2); border-radius: 999px; background: rgba(28, 40, 79, .05); color: #1c284f; font-size: 10px; font-weight: 700 }
+div.dpos .hmm-adv { padding: 2px 8px; border-radius: 999px; background: rgba(0, 0, 0, .05); color: rgba(0, 0, 0, .6); font-size: 9px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase }
+div.dpos .hmm-l2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 11px; font-weight: 600; color: rgba(0, 0, 0, .6) } div.dpos .hmm-l2 > span { display: inline-flex; align-items: center; gap: 4px }
+div.dpos .hmm-st { height: 30px; padding: 0 12px; border: 1px solid; border-radius: 999px; font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; display: inline-flex; align-items: center; cursor: pointer }
+div.dpos .hmm-st.pending { background: #fffbeb; color: #b45309; border-color: #fde68a } div.dpos .hmm-st.completed { background: #ecfdf5; color: #047857; border-color: #a7f3d0 } div.dpos .hmm-st.cancelled { background: #fef2f2; color: #b91c1c; border-color: #fecaca; cursor: default }
+div.dpos span.hmm-st { cursor: default }
+div.dpos .hmm-ib { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border: 0; border-radius: 8px; cursor: pointer }
+div.dpos .hmm-ib.eye { background: #f3f4f6; color: #1f2937 } div.dpos .hmm-ib.eye:hover { background: #e5e7eb }
+div.dpos .hmm-ib.print { background: #eef1fb; color: #1c284f } div.dpos .hmm-ib.print:hover { background: #dfe5f6 }
+div.dpos .hmm-ib.del { border: 1px solid rgba(0, 0, 0, .1); background: #fff; color: #000 } div.dpos .hmm-ib.del:hover { background: rgba(0, 0, 0, .05) }
+div.dpos .hmm-tog { padding: 8px; border: 0; background: none; cursor: pointer } div.dpos .hmm-chev { display: inline-grid; transition: transform .2s } div.dpos .hmm-chev.on { transform: rotate(180deg) }
+div.dpos .hmm-body { display: grid; gap: 16px; padding: 16px; border-top: 1px solid rgba(0, 0, 0, .1); background: rgba(238, 241, 251, .45) }
+div.dpos .hmm-addr { font-size: 11px; font-weight: 600; color: rgba(0, 0, 0, .6) }
+div.dpos .hmm-item { display: grid; gap: 12px; padding: 16px; border: 1px solid rgba(0, 0, 0, .1); border-radius: 12px; background: #fff }
+div.dpos .hmm-ih { display: flex; justify-content: space-between; align-items: center; gap: 12px } div.dpos .hmm-ih b { font-size: 14px; font-weight: 900 }
+div.dpos .hmm-ih span { font-size: 11px; font-weight: 700; color: rgba(0, 0, 0, .6); white-space: nowrap } div.dpos .hmm-ih em { font-style: normal; margin-left: 12px }
+div.dpos .hmm-infos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; font-size: 12px }
+div.dpos .hmm-info small, div.dpos .hmm-cm small, div.dpos .hmm-rem small { display: block; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(0, 0, 0, .5) }
+div.dpos .hmm-info b { display: flex; align-items: center; gap: 6px; font-weight: 700; color: #000 }
+div.dpos .hmm-ic svg { width: 24px; height: 16px; color: #1c284f } div.dpos .hmm-ic img { width: 24px; height: 16px; object-fit: contain }
+div.dpos .hmm-cm { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px }
+div.dpos .hmm-cm > div { padding: 8px 12px; border: 1px solid rgba(0, 0, 0, .1); border-radius: 8px; background: rgba(238, 241, 251, .7) } div.dpos .hmm-cm b { font-size: 14px; font-weight: 900 }
+div.dpos .hmm-rem small { font-size: 10px; font-weight: 900; color: #000; margin-bottom: 4px } div.dpos .hmm-rem ul { margin: 0; padding-left: 20px; font-size: 12px; font-weight: 600 }
+@media (max-width: 1100px) { div.dpos .hmm-filters { grid-template-columns: repeat(2, minmax(0, 1fr)) } div.dpos .hmm-top { justify-content: flex-start } }
+@media (max-width: 640px) {
+  div.dpos .hmm-tiles, div.dpos .hmm-infos, div.dpos .hmm-cm { grid-template-columns: repeat(2, minmax(0, 1fr)) } div.dpos .hmm-filters { grid-template-columns: 1fr }
+  div.dpos .hmm-row { flex-wrap: wrap } div.dpos .hmm-who { flex-basis: 100% }
+}
+/* Measurements (HM layout): keep the admin's general field styles off these controls */
+div.dpos .hmm-dates { flex-wrap: nowrap !important; display: inline-flex !important }
+div.dpos .hmm-dates input[type=date] { display: inline-block !important; width: 130px !important; min-width: 0 !important; height: 26px !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important }
+div.dpos select.hmm-st { width: auto !important; min-width: 0 !important; flex: none !important; height: 30px !important; padding: 0 30px 0 12px !important; margin: 0 !important; border-radius: 999px !important }
+div.dpos .hmm-row > * { flex: none } div.dpos .hmm-row > .hmm-who { flex: 1 1 auto !important; min-width: 0 }
+div.dpos .hmm-search input { padding-left: 34px !important } div.dpos .hmm-search svg { z-index: 1 }
