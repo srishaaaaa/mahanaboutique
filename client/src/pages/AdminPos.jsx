@@ -311,7 +311,7 @@ function Billing({ channel, shop, onSale, onAdvance }) {
           {ws && <datalist id="dpos-ws-list">{wsItems.map(i => <option key={i.id} value={[i.code, i.company, i.colour].filter(Boolean).join(' · ')} />)}</datalist>}
           {lines.length ? lineEls : <Empty>No items yet. Press Catalog to pick products, or add a service or custom item.</Empty>}
           {catalogOpen && <CatalogPicker onClose={() => setCatalogOpen(false)} onOk={addMany} />}
-          {measureLine && <MeasureModal value={measureLine.measure} charge={lines.find(x => x.chargeFor === measureLine.key)?.priceStr || ''} onClose={() => setMeasureFor(null)} onSave={(m, charge) => {
+          {measureLine && <MeasureModal itemName={measureLine.name} value={measureLine.measure} charge={lines.find(x => x.chargeFor === measureLine.key)?.priceStr || ''} onClose={() => setMeasureFor(null)} onSave={(m, charge) => {
             // the extra charge for modifications is its own bill line, linked to the item it is for (so it shows on the invoice)
             setLines(ls => {
               const next = ls.map(l => l.key === measureLine.key ? { ...l, measure: m || undefined } : l).filter(l => l.chargeFor !== measureLine.key || charge);

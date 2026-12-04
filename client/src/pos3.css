@@ -856,3 +856,34 @@ div.dpos .dlv2 .f { display: grid; gap: 6px; margin: 0 } div.dpos .dlv2 .f input
 .msr-land input[type=date] { height: 38px }
 .msr-land .msr-charge .msr-amt input { height: 34px }
 @media (max-width: 820px) { .msr.msr-land { grid-template-columns: 1fr } .msr-land .msr-b { padding-left: 0; border-left: 0; border-top: 1px solid #e6e8f2; padding-top: 12px } .msr-land .msr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+
+/* ---- Measurements window, HM Boutique layout: one narrow column (Patterns, Measurements (cm) two across, Remarks), full-width Save ---- */
+.dpos-modal .msr-modal.msr-hm, .msr-modal.msr-hm { width: min(520px, calc(100vw - 24px)) !important; max-width: none !important }
+.msr-hm .msr { display: grid; gap: 20px }
+.msr-hm .msr-sec { display: grid; gap: 12px }
+.msr-hm .msr-h { margin: 0; font-size: 11px; font-weight: 900; letter-spacing: .15em; text-transform: uppercase; color: #1c284f }
+.msr-hm .msr-f { display: grid; gap: 5px; min-width: 0 }
+.msr-hm .msr-l { font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #111 }
+.msr-hm .msr-neck { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 8px 12px; border: 1px solid rgba(0, 0, 0, .1); border-radius: 10px; background: #fff; font-size: 13px; text-align: left; cursor: pointer }
+.msr-hm .msr-neck svg { width: 30px; height: 22px; color: #1c284f; flex: none } .msr-hm .msr-neck > span:last-child { margin-left: auto; color: rgba(0, 0, 0, .4) }
+.msr-hm .msr-chips { display: flex; flex-wrap: wrap; gap: 8px }
+.msr-hm .msr-chips button { padding: 6px 13px; border-radius: 999px; border: 1px solid rgba(0, 0, 0, .1); background: #fff; font-size: 12px; font-weight: 700; color: #111; cursor: pointer }
+.msr-hm .msr-chips button.on { background: #1c284f; border-color: #1c284f; color: #fff }
+.msr-hm input[type=date] { height: 40px; padding: 0 12px; border: 1px solid rgba(0, 0, 0, .1); border-radius: 10px; font-size: 13px }
+.msr-hm .msr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+.msr-hm .msr-cm { position: relative; display: block } .msr-hm .msr-cm input { width: 100%; height: 38px; padding: 0 32px 0 12px; border: 1px solid rgba(0, 0, 0, .1); border-radius: 10px; font-size: 13px; font-weight: 600; box-sizing: border-box }
+.msr-hm .msr-cm em { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 10px; font-weight: 700; color: rgba(0, 0, 0, .4) }
+.msr-hm .msr-charge .msr-amt { position: relative; display: inline-flex; align-items: center; gap: 6px; width: 140px } .msr-hm .msr-charge .msr-amt em { position: static; transform: none; font-size: 14px; color: #1c284f }
+.msr-hm .msr-rh { display: flex; align-items: center; justify-content: space-between }
+.msr-hm .msr-addrem { padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(28, 40, 79, .2); background: rgba(28, 40, 79, .05); color: #1c284f; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; cursor: pointer }
+.msr-hm .msr-remrow { display: flex; align-items: flex-start; gap: 8px }
+.msr-hm .msr-remrow textarea { flex: 1; min-width: 0; padding: 8px 12px; border: 1px solid rgba(0, 0, 0, .1); border-radius: 10px; font: inherit; font-size: 13px; resize: none }
+.msr-hm .msr-remrow button { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border: 1px solid rgba(0, 0, 0, .1); border-radius: 10px; background: #fff; cursor: pointer }
+.msr-hm + *, .dpos-sheet.msr-hm > div:last-child:has(.msr-save) { justify-content: stretch }
+.dpos-sheet.msr-hm .msr-save { flex: 1; height: 46px; font-size: 12px; letter-spacing: .1em }
+.dpos-sheet.msr-hm .msr-remove { color: #dc2626 !important; border-color: #fecaca !important; margin-right: 0 }
+/* HM layout: title and Save stay put, only the fields scroll */
+.dpos-modal .dpos-sheet.msr-hm { display: flex !important; flex-direction: column; max-height: 92vh !important; overflow: hidden !important }
+.dpos-sheet.msr-hm > .dpos-mhead { flex: none }
+.dpos-sheet.msr-hm > .msr { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 4px 4px 2px; margin-right: -4px }
+.dpos-sheet.msr-hm > div:last-child { flex: none; flex-wrap: nowrap !important; justify-content: stretch !important; padding-top: 14px; border-top: 1px solid rgba(0, 0, 0, .08) }
