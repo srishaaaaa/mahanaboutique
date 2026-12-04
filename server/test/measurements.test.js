@@ -55,3 +55,18 @@ test('stitching orders and overview: bills plus open advance orders, due dates, 
   assert.equal(ov.advanceCount >= 1, true); assert.ok(ov.overdue >= 1, 'the bill due 3 days ago is overdue'); assert.ok(ov.dueSoon.some(x => x.dueDate === soon));
   assert.equal(ov.revenue >= 140000, true); assert.ok(ov.byItem.some(x => x.name === 'Saree blouse' && x.qty >= 1)); assert.ok(ov.advanceBalance >= 200000);
 });
+
+test('measurements page: open advance orders are listed (tagged advance); deleting measurements keeps the bill', async () => {
+  const o = client(); await o('POST', '/auth/login', { email: 'owner@test.dev', password: 'OwnerPass123!' });
+  const measure = { frontNeck: 'V Neck', cm: { chest: 90 }, remarks: [] };
+  const adv = (await o('POST', '/admin/pos/advances', { items: [{ name: 'Lehenga stitching', price: 50000, qty: 1, taxRate: 0, measure }], customerName: 'Kavya', customerPhone: '90001111', deposit: 10000, depositMode: 'cash' })).body;
+  const bill = (await o('POST', '/admin/pos/sales', { idempotencyKey: 'meas-del-0001', items: [{ name: 'Kurti alteration', price: 20000, qty: 1, taxRate: 0, measure }], paymentMode: 'cash', customerName: 'Kavya', cashTendered: 20000 })).body;
+  const list = (await o('GET', '/admin/pos/measurements?name=kavya')).body;
+  const a = list.bills.find(x => x.invoiceNo === adv.code);
+  assert.equal(a.kind, 'advance'); assert.equal(a.status, 'pending'); assert.equal(a.items[0].measure.frontNeck, 'V Neck');
+  assert.equal(list.bills.find(x => x.invoiceNo === bill.invoiceNo).kind, 'bill');
+  assert.equal((await o('DELETE', `/admin/pos/measurements/bill/${bill.invoiceNo}`)).status, 200);
+  assert.equal((await o('DELETE', `/admin/pos/measurements/advance/${adv.code}`)).status, 200);
+  assert.equal((await o('GET', '/admin/pos/measurements?name=kavya')).body.bills.length, 0, 'both gone from Measurements');
+  assert.equal((await o('GET', `/admin/pos/sales/${bill.invoiceNo}`)).status, 200, 'the bill itself is kept');
+});

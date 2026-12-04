@@ -26,7 +26,38 @@ export async function listMeasurementBills(db, { q = '', name = '', phone = '', 
       FROM pos_sale_items i WHERE i.sale_id = ANY($1::int[]) AND i.variant_snapshot ? 'measure' ORDER BY i.id`, [shown.map(b => b.id)]);
     for (const b of shown) b.items = items.filter(i => i.saleId === b.id).map(({ saleId, ...i }) => i);
   }
-  return { counts, bills: shown.map(({ id, ...b }) => b) };
+  // Open advance orders (deposit taken, not yet billed) whose items carry measurements: listed too, tagged "Advance", always pending.
+  const aw = [`a.status IN ('pending', 'ready')`, `EXISTS (SELECT 1 FROM jsonb_array_elements(a.items) e WHERE e ? 'measure')`], aa = [];
+  const aadd = v => { aa.push(v); return '$' + aa.length };
+  const ADAY = "(a.created_at AT TIME ZONE 'Asia/Singapore')::date";
+  if (q.trim()) aw.push(`a.code ILIKE ${aadd(like(q))}`);
+  if (name.trim()) aw.push(`a.customer_name ILIKE ${aadd(like(name))}`);
+  if (phone.trim()) aw.push(`regexp_replace(a.customer_phone, '\\D', '', 'g') LIKE ${aadd(`%${phone.replace(/\D/g, '')}%`)}`);
+  if (from) aw.push(`${ADAY} >= ${aadd(from)}::date`);
+  if (to) aw.push(`${ADAY} <= ${aadd(to)}::date`);
+  const adv = await rows(db, `SELECT a.code AS "invoiceNo", a.customer_name AS "customerName", a.customer_phone AS "customerPhone", a.customer_address AS "customerAddress",
+      ${ADAY}::text AS "billDate", a.created_at AS "createdAt", a.total_amount AS total, a.items FROM pos_advances a WHERE ${aw.join(' AND ')} ORDER BY a.id DESC LIMIT ${Math.min(limit, 5000)}`, aa);
+  const advances = adv.map(({ items: list, ...x }) => ({ ...x, kind: 'advance', status: 'pending', shareToken: null,
+    items: (list || []).filter(i => i.measure).map(i => ({ name: i.name, unitPrice: i.price, quantity: i.qty, lineTotal: i.price * i.qty, measure: i.measure })) }));
+  counts.all += advances.length; counts.pending += advances.length;
+  const merged = [...shown.map(({ id, ...b }) => ({ ...b, kind: 'bill' })), ...(status === 'all' || status === 'pending' ? advances : [])]
+    .sort((x, y) => String(y.createdAt).localeCompare(String(x.createdAt)));
+  return { counts, bills: merged };
+}
+
+// Removes the measurements from a bill's lines or an open advance order's items. The bill / order itself is kept.
+export async function deleteMeasurements(db, user, kind, ref) {
+  if (kind === 'advance') {
+    const a = await one(db, 'SELECT id FROM pos_advances WHERE code = $1', [ref]);
+    if (!a) throw new HttpError(404, 'Advance order not found');
+    await db.query(`UPDATE pos_advances SET items = (SELECT jsonb_agg(e - 'measure' ORDER BY n) FROM jsonb_array_elements(items) WITH ORDINALITY t(e, n)) WHERE id = $1`, [a.id]);
+  } else {
+    const s = await one(db, 'SELECT id FROM pos_sales WHERE invoice_no = $1', [ref]);
+    if (!s) throw new HttpError(404, 'Invoice not found');
+    await db.query(`UPDATE pos_sale_items SET variant_snapshot = variant_snapshot - 'measure' WHERE sale_id = $1`, [s.id]);
+  }
+  await audit(db, user.id, 'pos.measurements_deleted', kind === 'advance' ? 'pos_advance' : 'pos_sale', ref, {});
+  return { ok: true };
 }
 
 export async function setTailoringStatus(db, user, invoice, status) {

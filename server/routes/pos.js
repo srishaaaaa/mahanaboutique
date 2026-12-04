@@ -9,7 +9,7 @@ import { editSale, PHONE_SQL } from '../lib/pos.js';
 import { capFlags } from '../lib/catalog.js';
 import { loadRules } from '../lib/delivery.js';
 import { syncWebOrders } from '../lib/webSales.js';
-import { listMeasurementBills, setTailoringStatus, listStitchingOrders, stitchingOverview } from '../lib/measurements.js';
+import { listMeasurementBills, setTailoringStatus, listStitchingOrders, stitchingOverview, deleteMeasurements } from '../lib/measurements.js';
 import { stockMovements, adjustStock, createAdvance, finalizeAdvance, getAdvance, listAdvances, setAdvanceStatus, shopInfo, couponProblem, couponAccessProblem, createSale, getSale, getSetting, listCustomers, listExpenses, listProducts, listSales, normPhone, putSetting, report, searchVariants, voidSale } from '../lib/pos.js';
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
@@ -140,6 +140,11 @@ export default function pos({ db, auth }) {
   r.get('/pos/measurements', biller, wrap(async (req, res) => {
     const f = z.object({ q: text(80).default(''), name: text(80).default(''), phone: text(20).default(''), status: z.enum(['all', 'pending', 'completed', 'cancelled']).default('all'), from: date.optional(), to: date.optional() }).parse(req.query);
     res.json(await listMeasurementBills(db, f));
+  }));
+  // Delete the measurements of one bill or open advance order (the bill / order stays). Owner / admin only.
+  r.delete('/pos/measurements/:kind/:ref', manager, wrap(async (req, res) => {
+    const kind = z.enum(['bill', 'advance']).parse(req.params.kind);
+    res.json(await deleteMeasurements(db, req.user, kind, String(req.params.ref).slice(0, 40)));
   }));
   // Stitching pages: orders (bills with stitching lines + open advance orders) and the dashboard / reports overview.
   r.get('/pos/stitching/orders', biller, wrap(async (req, res) => {
