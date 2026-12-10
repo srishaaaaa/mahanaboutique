@@ -1071,3 +1071,10 @@ div.dpos .ao-ib.eye { background: #f3f4f6; color: #111 } div.dpos .ao-ib.pay { b
   .dpos-side-open { top: 10px; left: 10px; width: 40px; height: 40px }
 }
 @media print { .dpos-side-open, .dpos-side-x { display: none !important } }
+
+/* ---- POS Analytics: the 12 summary cards fill their rows (6 across where they fit, so 2 full rows; a shorter last row stretches
+   instead of leaving empty cells), and Export Excel always sits at the right of the toolbar, on every tab ---- */
+.dpos-k4.an-cards { display: flex; flex-wrap: wrap; gap: 14px }
+.dpos-k4.an-cards > * { flex: 1 1 calc((100% - 5 * 14px) / 6); min-width: 170px }
+@media (max-width: 899px) { .dpos-k4.an-cards { gap: 10px } .dpos-k4.an-cards > * { flex-basis: calc(50% - 5px); min-width: 0 } }
+.dpos-bar-tools > .an-export { margin-left: auto }

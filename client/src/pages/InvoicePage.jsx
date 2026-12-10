@@ -125,7 +125,7 @@ function ReturnHeader({ ret, shop }) {
         <div><h1>{shop.name}</h1><p className="inv-addr">{(shop.address || []).join(', ')}</p>{shop.phone && <p>Phone: {phoneShown(shop.phone)}</p>}{shop.email && <p>Email: {shop.email}</p>}{showGst && <p>GST Reg. No.: <b>{shop.gstin}</b></p>}</div>
       </div>
       <div className="inv-meta">
-        <h2>RETURN INVOICE</h2><p className="inv-sub-t">CREDIT NOTE</p><p className="inv-no">#{ret.returnNo}</p>
+        <h2>RETURN INVOICE</h2><p className="inv-no">#{ret.returnNo}</p>
         <dl>
           <div><dt>Date:</dt><dd>{longDate(String(ret.createdAt).slice(0, 10))}</dd></div>
           <div><dt>Time:</dt><dd>{clock(ret.createdAt)}</dd></div>
@@ -164,7 +164,7 @@ function ReturnA4({ ret, shop }) {
           : <div key={n} className={`inv-k-${r.kind}`}><span>{r.label}{r.note && <small> {r.note}</small>}</span>{r.value != null && <b className="mono">{amt(r.value)}</b>}</div>)}</div>
       </section>
       <hr className="inv-rule thin" />
-      <footer className="inv-end"><p>This credit note is issued against invoice #{ret.invoiceNo} • {shop.name}</p><div className="inv-sign"><span>Authorised Signatory</span><small>For {shop.name}</small></div></footer>
+      <footer className="inv-end"><p>This return invoice is issued against invoice #{ret.invoiceNo} • {shop.name}</p><div className="inv-sign"><span>Authorised Signatory</span><small>For {shop.name}</small></div></footer>
     </article>
   );
 }
@@ -175,7 +175,7 @@ function ReturnThermal({ ret, shop, paper }) {
     <article className={`inv-th w${paper}`}>
       <h1>{shop.name}</h1><p className="c">{(shop.address || []).join(', ')}</p>{shop.phone && <p className="c">Ph: {phoneShown(shop.phone)}</p>}
       <hr />
-      <p className="c b">RETURN INVOICE / CREDIT NOTE</p>
+      <p className="c b">RETURN INVOICE</p>
       {row('Return:', `#${ret.returnNo}`, 'b')}{row('Date:', `${longDate(String(ret.createdAt).slice(0, 10))} ${clock(ret.createdAt)}`)}
       {row('Orig. invoice:', `#${ret.invoiceNo}`, 'b')}{row('Invoice date:', longDate(ret.billDate))}{row('Customer:', ret.customerName || 'Guest', 'cb')}
       <hr /><p className="b">ITEMS RETURNED</p><hr className="soft" />
@@ -185,7 +185,7 @@ function ReturnThermal({ ret, shop, paper }) {
       {returnRows(ret).map((r, n) => r.kind === 'total' ? <div key={n}><hr />{row('REFUND:', money(r.value), 'tot')}<hr /></div>
         : <div key={n}>{row(r.kind === 'tax' ? `  ${r.label}` : r.label, r.value == null ? '' : r.value < 0 ? `- ${num2(-r.value)}` : num2(r.value), r.kind === 'tax' || r.kind === 'muted' ? 'sub' : r.kind === 'pay' ? 'b' : '')}</div>)}
       {ret.reason && <p>Reason: {ret.reason}</p>}
-      <hr className="soft" /><p className="c words">{inWords(ret.total).toUpperCase()}</p><p className="c thanks">Credit note against #{ret.invoiceNo}</p>
+      <hr className="soft" /><p className="c words">{inWords(ret.total).toUpperCase()}</p><p className="c thanks">Return invoice against #{ret.invoiceNo}</p>
     </article>
   );
 }

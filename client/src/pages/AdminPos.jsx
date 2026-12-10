@@ -327,12 +327,12 @@ function Billing({ channel, shop, onSale, onAdvance }) {
 
       <div className="dpos-col dpos-sticky">
         <section className="dpos-card"><div className="dpos-head" style={{ marginBottom: 10 }}><h2 style={{ marginBottom: 0 }}><Icon n="orders" />Current order{priced.length > 0 && <span className={`dpos-count ${flash ? 'pop' : ''}`} aria-label={`${priced.reduce((t, l) => t + l.qty, 0)} items on the bill`}>{priced.reduce((t, l) => t + l.qty, 0)}</span>}</h2></div>
-          <div className="dpos-box dpos-sum" style={{ marginBottom: 14 }}>
+          {priced.length > 0 && <div className="dpos-box dpos-sum" style={{ marginBottom: 14 }}>
             <div><span>CUSTOMER</span><span>{cust.name || '-'}</span></div><div><span>PHONE</span><span>{cust.phone || '-'}</span></div>
             <div><span>DATE</span><span>{dmy(billDate)}</span></div>
             <hr style={{ border: 0, borderTop: '1px solid var(--d-line)', width: '100%' }} />
-            {priced.length ? priced.map(l => <div key={l.key}><span>{l.name} × {l.qty}</span><span>{inr(l.price * l.qty)}</span></div>) : <em className="muted" style={{ textAlign: 'center', display: 'block' }}>No items added yet</em>}
-          </div>
+            {priced.map(l => <div key={l.key}><span>{l.name} × {l.qty}</span><span>{inr(l.price * l.qty)}</span></div>)}
+          </div>}
           <p className="muted small" style={{ fontWeight: 800, letterSpacing: '.1em', margin: '0 0 6px' }}>MANUAL DISCOUNT</p>
           <div className="dpos-grid" style={{ gridTemplateColumns: '110px 1fr', marginBottom: 12 }}>
             <select aria-label="Discount type" value={disc.type} disabled={!!coupon} onChange={e => setDisc({ ...disc, type: e.target.value })}><option value="fixed">S$</option><option value="percent">%</option></select>
@@ -458,6 +458,9 @@ function TodayPanels({ rep, bills, openInvoice }) {
   );
 }
 
+// The Products tab's export (the page's Export Excel button on that tab): every product ranked by revenue, with its share.
+const productRows = rep => { const all = rep?.products || []; const total = all.reduce((s, p) => s + p.revenue, 0) || 1; return all.map((p, i) => [i + 1, p.name, p.qty, (p.revenue / 100).toFixed(2), (p.revenue / total * 100).toFixed(1)]) };
+
 // "Products" tab: every product ranked by revenue, with its share of all product revenue.
 function ProductsBoard({ rep }) {
   const [q, setQ] = useState('');
@@ -467,7 +470,6 @@ function ProductsBoard({ rep }) {
   return (
     <section className="dpos-card">
       <div className="an-head"><h2>Product Sales Leaderboard</h2>
-        <ExportCsv name="product-sales" header={['Rank', 'Product', 'Qty sold', 'Revenue (S$)', 'Market share %']} rows={rows.map(p => [p.rank, p.name, p.qty, (p.revenue / 100).toFixed(2), (p.revenue / total * 100).toFixed(1)])} />
         <label className="an-search"><SearchGlyph /><span className="sr">Search product</span><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search product…" /></label></div>
       {!rep ? <Empty>Loading…</Empty> : !all.length ? <Empty>No sales in this period.</Empty> : !rows.length ? <Empty>No product matches.</Empty> : (
         <div className="dpos-tw"><table><thead><tr><th>Rank</th><th>Product name</th><th className="r">Qty sold</th><th className="r">Revenue</th><th>Market share</th></tr></thead>
@@ -518,7 +520,8 @@ function Analytics({ channel, openInvoice, tick, goExpenses }) {
   return (
     <>
       <div className="dpos-bar-tools">{tab !== 'today' && <PeriodFilter value={per} onChange={setPer} />}
-        <ExportCsv name="analytics" label="Export Excel" header={['Metric', 'Value']} rows={rep ? [
+        {tab === 'products' ? <ExportCsv name="product-sales" label="Export Excel" className="dpos-btn outline an-export" header={['Rank', 'Product', 'Qty sold', 'Revenue (S$)', 'Market share %']} rows={productRows(rep)} /> :
+        <ExportCsv name="analytics" label="Export Excel" className="dpos-btn outline an-export" header={['Metric', 'Value']} rows={rep ? [
           ['Period', `${from} to ${to}`], ['Total revenue (S$)', (rep.revenue / 100).toFixed(2)], ['Completed bills', rep.bills], ['Average bill (S$)', (rep.average / 100).toFixed(2)], ['GST on sales (S$)', (rep.tax / 100).toFixed(2)], ['Discounts (S$)', (rep.discounts / 100).toFixed(2)],
           ['GST sales (S$)', (rep.gstSales / 100).toFixed(2)], ['GST bills', rep.gstBills], ['Non-GST sales (S$)', (rep.nonGstSales / 100).toFixed(2)], ['Non-GST bills', rep.nonGstBills],
           ['Offline (POS) sales (S$)', (rep.offlineSales / 100).toFixed(2)], ['Offline bills', rep.offlineBills], ['Online (website) sales (S$)', (rep.onlineSales / 100).toFixed(2)], ['Online bills', rep.onlineBills],
@@ -528,7 +531,7 @@ function Analytics({ channel, openInvoice, tick, goExpenses }) {
           ['Refunded amount (S$)', ((rep.returned?.total || 0) / 100).toFixed(2)], ['Refunded bills', rep.returned?.count || 0], ['Units sold', rep.units], ['Expenses (S$)', (rep.expenses / 100).toFixed(2)],
           ['Cost of goods sold (S$)', (rep.cogs / 100).toFixed(2)], ['Net profit (S$)', (rep.net / 100).toFixed(2)],
           ...((rep.products || []).map(p => ['Product: ' + p.name, `${p.qty} pcs · S$${(p.revenue / 100).toFixed(2)}`])),
-        ] : []} /></div>
+        ] : []} />}</div>
       <div className="dpos-tabs" role="tablist">{[['revenue', 'Revenue'], ['today', 'Today’s sales'], ['products', 'Products'], ['coupons', 'Coupons']].map(([id, l]) => <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>{l}</button>)}</div>
       <div className="an-bar an-all">
         <div className="an-grp" role="group" aria-label="Sales channel">
@@ -567,7 +570,7 @@ function Analytics({ channel, openInvoice, tick, goExpenses }) {
             <div className="cost-card amber"><div className="cc-t"><span>COST PRICE OF PRODUCTS SOLD</span><i><Icon n="swap" size={22} /></i></div>
               <b>{inr(rep.costs.soldCost)}</b><small>{rep.costs.enabled ? <>Cost price × qty sold · {rep.costs.soldUnits} unit{rep.costs.soldUnits === 1 ? '' : 's'} · Margin <em className={rep.costs.margin < 0 ? 'neg' : ''}>{inr(rep.costs.margin)}</em></> : 'Cost prices are not set up yet'}</small></div>
           </div>)}
-        <div className="dpos-k4">
+        <div className="dpos-k4 an-cards">
           <Stat icon="wallet" label="Total revenue" value={v(r => inr(r.revenue))} sub={v(r => `GST (${inr(r.gstSales)}) + Non-GST (${inr(r.nonGstSales)})`, ' ')} />
           <Stat icon="doc" label="Completed bills" value={v(r => r.bills)} sub="POS + manual bills" />
           <Stat icon="shop" label="Offline bills" value={v(r => inr(r.offlineSales))} sub="Walk-in POS sales" />
