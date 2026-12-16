@@ -32,23 +32,30 @@ test('editing an issued bill: details, quantity (stock follows), price, discount
   assert.equal(d1.status, 200); assert.equal(d1.body.customerName, 'New Name'); assert.equal(d1.body.total, sale.total); assert.ok(d1.body.editedAt);
 
   // quantity up by 2: stock drops by 2; total moves; the single payment mode now covers the new total
-  const d2 = (await patch({ items: [{ id: goods.id, qty: 4 }] })).body;
+  const d2 = (await patch({ items: [{ id: goods.id, quantity: 4 }] })).body;
   assert.equal(await stockOf(v.variantId), base0 - 2);
   assert.ok(d2.total > sale.total); assert.equal(d2.payUpi, d2.total); assert.equal(d2.paymentMode, 'upi');
-  // price and discount on a service line, plus delivery
-  const d3 = (await patch({ items: [{ id: svc.id, price: 20000 }], discountType: 'fixed', discountValue: 1000, deliveryFee: 500 })).body;
+  const idOf = (s, stocked) => s.items.find(i => i.stocked === stocked).id;
+  // price of a service line, with a discount and a delivery fee
+  const d3 = (await patch({ items: [{ id: idOf(d2, false), quantity: 1, unitPrice: 20000 }], billing: { discountType: 'fixed', discountValue: 1000, deliveryFee: 500 } })).body;
   assert.equal(d3.subtotal, goods.unitPrice * 4 + 20000); assert.equal(d3.discount, 1000); assert.equal(d3.deliveryFee, 500);
   assert.equal(d3.total, d3.subtotal - d3.discount + d3.tax + d3.deliveryFee);
-  // remove the goods line: stock all comes back; a split needs amounts that add up
-  assert.equal((await patch({ items: [{ id: goods.id, remove: true }], payment: { mode: 'split', split: { cash: 1, upi: 1 } } })).status, 400);
-  const d4 = (await patch({ items: [{ id: goods.id, remove: true }], payment: { mode: 'split', split: { cash: 10000, upi: 0, card: 0 } } }));
-  assert.equal(d4.status, 400, 'the split must equal the new total');
-  const d5 = (await patch({ items: [{ id: goods.id, remove: true }], payment: { mode: 'cash' } })).body;
+  // a split must add up to the new total
+  assert.equal((await patch({ items: [{ id: idOf(d3, true), quantity: 0 }], payment: { mode: 'split', split: { cash: 1, upi: 1 } } })).status, 400);
+  // remove the goods line: its stock comes back; then add a piece from the inventory
+  const d5 = (await patch({ items: [{ id: idOf(d3, true), quantity: 0 }], payment: { mode: 'cash' } })).body;
   assert.equal(await stockOf(v.variantId), base0 + 2, 'removed line returns its stock'); assert.equal(d5.items.length, 1); assert.equal(d5.payCash, d5.total);
-  // can't remove the last line, too much stock, short reason, cashiers
-  assert.equal((await patch({ items: [{ id: svc.id, remove: true }] })).status, 400);
-  assert.equal((await o('PATCH', `/admin/pos/sales/${sale.invoiceNo}`, { reason: 'x' })).status, 400);
+  const d6 = (await patch({ addItems: [{ variantId: v.variantId, qty: 1 }] })).body;
+  assert.equal(d6.items.length, 2); assert.equal(await stockOf(v.variantId), base0 + 1);
+  // prices that include GST: the total is what the prices add up to
+  const d7 = (await patch({ billing: { gstInclusive: true, discountValue: 0, deliveryFee: 0 } })).body;
+  assert.equal(d7.total, v.price + 20000); assert.equal(d7.subtotal + d7.tax, d7.total);
+  // can't empty the bill, can't touch another bill's line, unknown bill
+  assert.equal((await patch({ items: d7.items.map(i => ({ id: i.id, quantity: 0 })) })).status, 400);
+  assert.equal((await patch({ items: [{ id: 999999, quantity: 1 }] })).status, 400);
+  assert.equal((await o('PATCH', '/admin/pos/sales/INV-NOPE', { notes: 'x' })).status, 404);
+  const svcNow = d7.items.find(i => !i.stocked);
   // a bill with a return can no longer be edited
-  const r = await o('POST', `/admin/pos/sales/${sale.invoiceNo}/returns`, { items: [{ itemId: svc.id, qty: 1 }], refundMode: 'cash', approval: { self: true } }); assert.equal(r.status, 201);
-  assert.equal((await patch({ notes: 'late' })).status, 409);
+  const r = await o('POST', `/admin/pos/sales/${sale.invoiceNo}/returns`, { items: [{ itemId: svcNow.id, qty: 1 }], refundMode: 'cash', approval: { self: true } }); assert.equal(r.status, 201);
+  assert.equal((await patch({ items: [{ id: svcNow.id, quantity: 2 }] })).status, 409);
 });

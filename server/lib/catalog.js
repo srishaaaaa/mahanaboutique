@@ -13,7 +13,7 @@ const BASE_SELECT = `
   LEFT JOIN categories c ON c.id = p.category_id
   LEFT JOIN LATERAL (
     SELECT SUM(v.stock_quantity) AS stock,
-           array_agg(DISTINCT v.size) FILTER (WHERE v.stock_quantity > 0) AS sizes,
+           array_agg(v.size ORDER BY v.id) FILTER (WHERE v.stock_quantity > 0) AS sizes,
            array_agg(DISTINCT v.color) FILTER (WHERE v.stock_quantity > 0) AS colors,
            CASE WHEN COUNT(*) FILTER (WHERE v.stock_quantity > 0) = 1 THEN MIN(v.id) FILTER (WHERE v.stock_quantity > 0) END AS single_variant
     FROM product_variants v WHERE v.product_id = p.id AND v.active
@@ -27,7 +27,7 @@ function where(f, { baseOnly = false } = {}) {
   const add = v => { a.push(v); return '$' + a.length };
   if (f.collection) w.push(`EXISTS (SELECT 1 FROM collection_products cp JOIN collections col ON col.id = cp.collection_id WHERE cp.product_id = p.id AND col.slug = ${add(f.collection)} AND col.status = 'published')`);
   if (f.slugs?.length) w.push(`p.slug = ANY(${add(f.slugs)})`);
-  if (f.q) { const p = add(like(f.q)); w.push(`(p.name ILIKE ${p} OR p.description ILIKE ${p} OR c.name ILIKE ${p} OR p.material ILIKE ${p})`) }
+  if (f.q) { const p = add(like(f.q)); w.push(`(p.name ILIKE ${p} OR p.description ILIKE ${p} OR c.name ILIKE ${p} OR p.material ILIKE ${p} OR upper(c.code) = upper(${add(String(f.q).trim())}))`) }
   if (f.featured) w.push('p.featured');
   if (f.flag === 'new') w.push('p.new_arrival'); else if (f.flag === 'best') w.push('p.best_seller');
   if (!baseOnly) {

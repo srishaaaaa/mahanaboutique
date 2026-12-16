@@ -9,14 +9,15 @@ import { editSale, PHONE_SQL } from '../lib/pos.js';
 import { capFlags } from '../lib/catalog.js';
 import { loadRules } from '../lib/delivery.js';
 import { syncWebOrders } from '../lib/webSales.js';
-import { listMeasurementBills, setTailoringStatus, listStitchingOrders, stitchingOverview, deleteMeasurements } from '../lib/measurements.js';
-import { stockMovements, adjustStock, createAdvance, finalizeAdvance, getAdvance, listAdvances, setAdvanceStatus, setAdvanceDelivery, shopInfo, couponProblem, couponAccessProblem, createSale, getSale, getSetting, listCustomers, listExpenses, listProducts, listSales, normPhone, putSetting, report, searchVariants, voidSale } from '../lib/pos.js';
+import { listMeasurementBills, setTailoring, stitchingOrders, stitchingOverview, deleteMeasurements, setDueDate } from '../lib/measurements.js';
+import { modeBalances, expenseDeduct, birthdays, stockMovements, adjustStock, createAdvance, finalizeAdvance, getAdvance, listAdvances, setAdvanceStatus, setAdvanceDelivery, shopInfo, couponProblem, couponAccessProblem, createSale, getSale, getSetting, listCustomers, listExpenses, listProducts, listSales, normPhone, putSetting, report, searchVariants, voidSale } from '../lib/pos.js';
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
 const paise = z.number().int().min(0).max(100_000_000);
 const text = n => z.string().trim().max(n);
 const channel = z.enum(['retail', 'wholesale']).default('retail');
 const gstFilter = z.enum(['all', 'gst', 'nongst']).default('all');
+const payFilter = z.enum(['all', 'cash', 'upi', 'card', 'split']).default('all');
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Singapore' }).format(new Date());
 
 // Stitching measurements on a service line (Billing → Add service → Measurements). Sizes are in cm.
@@ -27,7 +28,7 @@ const measure = z.object({
   remarks: z.array(text(200).min(1)).max(20).default([]),
 });
 const item = z.union([
-  z.object({ variantId: z.number().int().positive(), qty: z.number().int().min(1).max(999), measure: measure.optional() }),
+  z.object({ variantId: z.number().int().positive(), qty: z.number().int().min(1).max(999), taxRate: z.number().int().min(0).max(28).optional(), measure: measure.optional() }),
   // free-text line (retail "Item name / description", services, and every wholesale line): cashier-entered price, no stock
   z.object({ name: text(160).min(1), sku: text(60).optional(), price: paise, qty: z.number().int().min(1).max(99999), taxRate: z.number().int().min(0).max(28).default(0), measure: measure.optional() }),
 ]);
@@ -41,7 +42,7 @@ const saleBody = z.object({
   customerPhone: text(20).regex(/^[0-9+\-\s]*$/, 'Phone may only contain digits').default(''),
   customerAddress: text(300).default(''),
   customerDob: date.optional(),
-  isGst: z.boolean().default(true),
+  isGst: z.boolean().default(true), gstInclusive: z.boolean().default(false), // true: the prices already contain GST
   gstRate: z.number().int().min(0).max(28).optional(), // flat GST % for the whole bill; omitted = each item's own rate
   discountType: z.enum(['percent', 'fixed']).default('fixed'),
   discountValue: paise.default(0),
@@ -73,7 +74,7 @@ const couponBody = z.object({
 }).refine(c => c.discountType !== 'percent' || c.discountValue <= 100, { message: 'Percent discount cannot exceed 100', path: ['discountValue'] });
 const wsItem = z.object({ code: text(60).min(1), company: text(120).default(''), colour: text(60).default('') });
 const customerBody = z.object({ name: text(120).default(''), phone: text(20).regex(/^[0-9+\-\s]*$/, 'Phone may only contain digits'), dob: date.nullable().default(null), notes: text(300).nullable().default(null) });
-const expenseBody = z.object({ title: text(120).min(1), category: text(60).default('General'), amount: z.number().int().min(1).max(100_000_000), paymentMode: z.enum(['cash', 'upi', 'card']).default('cash'), notes: text(300).nullable().default(null), date: date.optional() });
+const expenseBody = z.object({ title: text(120).min(1), category: text(60).default('General'), amount: z.number().int().min(1).max(100_000_000), paymentMode: z.enum(['cash', 'upi', 'card']).default('cash'), notes: text(300).nullable().default(null), date: date.optional(), subtract: z.boolean().optional() });
 const productPatch = z.object({ name: text(160).min(1), price: paise, costPrice: paise.optional(), weightGrams: z.number().int().min(0).max(100_000).optional(), taxRate: z.number().int().min(0).max(28), categorySlug: text(80).nullable().default(null), status: z.enum(['draft', 'active', 'archived']),
   description: text(4000).optional(), material: text(80).optional(), featured: z.boolean().optional(), collections: z.array(text(120).min(1)).max(50).optional(), lowAlert: z.number().int().min(0).max(100000).optional(), newArrival: z.boolean().optional(), bestSeller: z.boolean().optional() });
 const variantPatch = z.object({ size: text(40).min(1), color: text(40).min(1), sku: text(80).min(1), price: paise.nullable(), cost: paise.nullable(), weight: z.number().int().min(0).max(100_000).nullable(), active: z.boolean() }).partial();
@@ -86,13 +87,16 @@ const stockBody = z.object({ variantId: z.number().int().positive(), type: z.enu
 const advanceBody = z.object({
   items: z.array(item).min(1).max(100), customerDob: date.optional(),
   customerName: text(120).default(''), customerPhone: text(20).regex(/^[0-9+\-\s]*$/, 'Phone may only contain digits').default(''), customerAddress: text(300).default(''),
-  isGst: z.boolean().default(false), gstRate: z.number().int().min(0).max(28).optional(),
+  isGst: z.boolean().default(false), gstRate: z.number().int().min(0).max(28).optional(), gstInclusive: z.boolean().default(false), couponCode: text(40).optional(),
   discountType: z.enum(['percent', 'fixed']).default('fixed'), discountValue: paise.default(0), deliveryFee: paise.default(0),
   deposit: paise, depositMode: z.enum(['cash', 'upi', 'card', 'split']).default('cash'), depositSplit: z.object({ cash: paise.default(0), upi: paise.default(0), card: paise.default(0) }).optional(), deliveryDate: date.nullable().optional(), notes: text(500).optional(),
 });
 const id = z.coerce.number().int().positive();
 
 const SETTINGS_DEFAULT = settingsBody.parse({});
+const DEFAULT_BDAY = { offers: [{ id: 'o1', text: '10% off on your next purchase' }], selected: 'o1',
+  message: 'Hi {name}! 🎂 Happy Birthday!\n\nHere\'s a special treat from {shop}:\n🎁 {offer}\n\nVisit us in store or call {phone}.\nFollow us on Instagram @{instagram}\n\n– {shop}' };
+const bdayBody = z.object({ offers: z.array(z.object({ id: text(20).min(1), text: text(120).min(1) })).max(20), selected: text(20).default(''), message: text(1000).min(1) });
 const DEFAULT_EXPENSE_CATEGORIES = ['Electricity', 'Marketing', 'Miscellaneous', 'Packing', 'Rent', 'Repairs & Maintenance', 'Salaries', 'Stationery', 'Tea & Snacks', 'Transport'];
 
 // Mahana POS API. Roles are enforced here on the server (and re-read from the database on every request by auth.role):
@@ -148,29 +152,62 @@ export default function pos({ db, auth }) {
   }));
   // Stitching pages: orders (bills with stitching lines + open advance orders) and the dashboard / reports overview.
   r.get('/pos/stitching/orders', biller, wrap(async (req, res) => {
-    const f = z.object({ q: text(80).default(''), name: text(80).default(''), phone: text(20).default(''), status: z.enum(['all', 'pending', 'completed', 'cancelled']).default('all'), from: date.optional(), to: date.optional() }).parse(req.query);
-    res.json(await listStitchingOrders(db, f));
+    const f = z.object({ q: text(80).default(''), name: text(80).default(''), phone: text(20).default(''), status: z.enum(['all', 'pending', 'completed', 'cancelled']).default('all'), from: date.optional(), to: date.optional(),
+      due: z.enum(['all', 'overdue', 'today', 'week', 'none']).default('all'), dueFrom: date.optional(), dueTo: date.optional(), kind: z.enum(['all', 'bill', 'advance']).default('all'), garment: text(60).default(''), gst: z.enum(['all', 'gst', 'nongst']).default('all'), sort: z.enum(['new', 'old', 'due']).default('new') }).parse(req.query);
+    res.json(await stitchingOrders(db, f));
+  }));
+  r.patch('/pos/stitching/due', biller, wrap(async (req, res) => {
+    const d = z.object({ kind: z.enum(['bill', 'advance']), ref: text(40).min(1), due: date }).parse(req.body);
+    res.json(await setDueDate(db, req.user, d));
+  }));
+  // Measurement options (Measurements → Options): the exact lists offered in the measurement window. null = the built-in lists.
+  const optList = z.array(text(60).min(1)).max(80);
+  const optBody = z.object({ neck: optList, sleeve_type: optList, sleeve_length: optList });
+  r.get('/pos/measure-options', biller, wrap(async (_req, res) => res.json(await getSetting(db, 'measure_options', null))));
+  r.put('/pos/measure-options', biller, wrap(async (req, res) => {
+    const v = optBody.parse(req.body);
+    const clean = l => { const m = new Map(); for (const x of l) { const t = x.trim(); if (t && !m.has(t.toLowerCase())) m.set(t.toLowerCase(), t) } return [...m.values()] };
+    const out = { neck: clean(v.neck), sleeve_type: clean(v.sleeve_type), sleeve_length: clean(v.sleeve_length) };
+    await putSetting(db, 'measure_options', out); await audit(db, req.user.id, 'pos.measure_options', 'pos_settings', 'measure_options', { neck: out.neck.length });
+    res.json(out);
+  }));
+  // Alert settings (POS Settings → Alerts): the stitching due-date alert.
+  const ALERTS = { stitchDue: true, daysBefore: 2, popup: true, banner: true };
+  const loadAlerts = async () => ({ ...ALERTS, ...(await getSetting(db, 'alerts', {})) });
+  r.get('/pos/alert-settings', biller, wrap(async (_req, res) => res.json(await loadAlerts())));
+  r.put('/pos/alert-settings', manager, wrap(async (req, res) => {
+    const v = z.object({ stitchDue: z.boolean(), daysBefore: z.number().int().min(0).max(30), popup: z.boolean(), banner: z.boolean() }).parse(req.body);
+    await putSetting(db, 'alerts', v); await audit(db, req.user.id, 'pos.alert_settings', 'pos_settings', 'alerts', v); res.json(v);
   }));
   r.get('/pos/stitching/overview', biller, wrap(async (req, res) => {
     const f = z.object({ from: date.optional(), to: date.optional() }).parse(req.query);
-    res.json(await stitchingOverview(db, f));
+    const out = await stitchingOverview(db, f), al = await loadAlerts();
+    const lim = new Date(out.today + 'T00:00:00Z'); lim.setUTCDate(lim.getUTCDate() + al.daysBefore); const lead = lim.toISOString().slice(0, 10);
+    out.alerts = { ...al, dueSoonCount: out.dueSoon.filter(o => o.due > out.today && o.due <= lead && o.status === 'pending').length };
+    res.json(out);
+  }));
+  // Best Sellers shelf: flag / unflag one product (the shelf keeps the 10 newest flagged pieces).
+  r.patch('/pos/products/:id/best-seller', manager, wrap(async (req, res) => {
+    const { value } = z.object({ value: z.boolean() }).parse(req.body);
+    const u = await db.query('UPDATE products SET best_seller = $2, updated_at = now() WHERE id = $1 RETURNING id', [id.parse(req.params.id), value]);
+    if (!u.rows.length) throw new HttpError(404, 'Product not found');
+    await capFlags(db); res.json({ ok: true });
   }));
   r.patch('/pos/sales/:invoice/tailoring', biller, wrap(async (req, res) => {
-    const { status } = z.object({ status: z.enum(['pending', 'completed']) }).parse(req.body);
-    res.json(await setTailoringStatus(db, req.user, String(req.params.invoice), status));
+    const { status, kind } = z.object({ status: z.enum(['pending', 'completed', 'cancelled']), kind: z.enum(['bill', 'advance']).default('bill') }).parse(req.body);
+    res.json(await setTailoring(db, req.user, String(req.params.invoice), status, kind));
   }));
-  // Edit an issued bill (owner/admin): details, items, discount, delivery; stock and totals follow.
+  // Edit an issued bill (owner/admin): customer details, date, note, items (change / remove / add from inventory), GST, discount and delivery; stock and totals follow.
   r.patch('/pos/sales/:invoice', manager, wrap(async (req, res) => {
-    const b = z.object({
-      reason: text(200).min(3, 'Give a reason for the edit'), customerName: text(120).optional(), customerPhone: text(20).regex(/^[0-9+\-\s]*$/, 'Phone may only contain digits').optional(), customerAddress: text(300).optional(), notes: text(500).nullable().optional(),
-      deliveryFee: paise.optional(), discountType: z.enum(['percent', 'fixed']).optional(), discountValue: z.number().int().min(0).max(100_000_000).optional(),
-      items: z.array(z.object({ id: id, qty: z.number().int().min(1).max(10000).optional(), price: paise.optional(), remove: z.boolean().optional() })).max(100).optional(),
-      payment: z.object({ mode: z.enum(['cash', 'upi', 'card', 'split']), split: z.object({ cash: paise.default(0), upi: paise.default(0), card: paise.default(0) }).optional() }).optional(),
-    }).parse(req.body);
-    res.json(await editSale(db, req.user, String(req.params.invoice), b));
+    const d = z.object({ customerName: text(120).optional(), customerPhone: text(20).optional(), customerAddress: text(300).optional(), billDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), notes: text(300).optional(),
+      items: z.array(z.object({ id: z.number().int(), quantity: z.number().int().min(0).max(9999), unitPrice: z.number().int().min(0).optional(), taxRate: z.number().int().min(0).max(28).optional() })).max(100).optional(),
+      billing: z.object({ isGst: z.boolean().optional(), gstRate: z.number().int().min(0).max(28).nullable().optional(), gstInclusive: z.boolean().optional(), discountType: z.enum(['percent', 'fixed']).optional(), discountValue: z.number().int().min(0).optional(), deliveryFee: z.number().int().min(0).optional() }).optional(),
+      addItems: z.array(z.object({ variantId: z.number().int().positive(), qty: z.number().int().min(1).max(999) })).max(50).optional(), // new lines from inventory
+      payment: z.object({ mode: z.enum(['cash', 'upi', 'card', 'split']), split: z.object({ cash: z.number().int().min(0).nullable().optional(), upi: z.number().int().min(0).nullable().optional(), card: z.number().int().min(0).nullable().optional() }).optional() }).optional() }).parse(req.body);
+    res.json(await editSale(db, req.user, req.params.invoice, d));
   }));
   r.post('/pos/sales/:invoice/returns', biller, wrap(async (req, res) => {
-    const b = z.object({ items: z.array(z.object({ itemId: id, qty: z.number().int().min(1).max(10000), restock: z.boolean().default(true) })).min(1).max(100), reason: text(300).default(''), refundMode: z.enum(['cash', 'upi', 'card']), approval: z.object({ self: z.boolean().optional(), email: text(200).optional(), password: z.string().max(200).optional() }).default({}) }).parse(req.body);
+    const b = z.object({ items: z.array(z.object({ itemId: id, qty: z.number().int().min(1).max(10000), restock: z.boolean().default(true) })).min(1).max(100), reason: text(300).default(''), refundMode: z.enum(['cash', 'upi', 'card', 'split']).default('cash'), refundSplit: z.object({ cash: paise.default(0), upi: paise.default(0), card: paise.default(0) }).optional(), approval: z.object({ self: z.boolean().optional(), approved: z.boolean().optional(), adminPassword: z.string().max(200).optional(), email: text(200).optional(), password: z.string().max(200).optional() }).default({}) }).parse(req.body);
     res.status(201).json(await createReturn(db, req.user, String(req.params.invoice), b));
   }));
   r.get('/pos/returns/:no', biller, wrap(async (req, res) => { const x = await getReturn(db, String(req.params.no)); if (!x) throw new HttpError(404, 'Return not found'); res.json(x) }));
@@ -203,7 +240,7 @@ export default function pos({ db, auth }) {
     res.json(await setAdvanceStatus(db, req.user, req.params.code, status));
   }));
   r.post('/pos/advances/:code/finalize', biller, wrap(async (req, res) => {
-    const d = z.object({ balanceMode: z.enum(['cash', 'upi', 'card', 'split']).default('cash'), balanceSplit: z.object({ cash: paise.default(0), upi: paise.default(0), card: paise.default(0) }).optional(), paymentRef: text(80).optional() }).parse(req.body);
+    const d = z.object({ balanceMode: z.enum(['cash', 'upi', 'card', 'split']).default('cash'), balanceSplit: z.object({ cash: paise.default(0), upi: paise.default(0), card: paise.default(0) }).optional(), paymentRef: text(80).optional(), cashReceived: paise.optional() }).parse(req.body);
     res.json(await finalizeAdvance(db, req.user, req.params.code, d));
   }));
 
@@ -328,7 +365,7 @@ export default function pos({ db, auth }) {
     const advances = await rows(db, `SELECT a.code, a.status, a.total_amount AS total, a.deposit, a.delivery_date::text AS "deliveryDate", a.finalized_invoice AS "invoiceNo", a.created_at AS "createdAt"
       FROM pos_advances a WHERE ${PHONE_SQL('a.customer_phone')} = $1 ORDER BY a.id DESC LIMIT 200`, [c.phone]);
     const done = sales.filter(x => x.status === 'completed');
-    res.json({ customer: c, address: sales.find(x => x.address)?.address || '', sales, advances, totals: { bills: done.length, spent: done.reduce((t, x) => t + x.total, 0), stitching: done.filter(x => x.stitching).length, openAdvances: advances.filter(a => ['pending', 'ready'].includes(a.status)).length } });
+    res.json({ customer: c, invoices: sales, stitching: sales.filter(x => x.stitching), address: sales.find(x => x.address)?.address || '', sales, advances, totals: { advances: advances.length, bills: done.length, spent: done.reduce((t, x) => t + x.total, 0), stitching: done.filter(x => x.stitching).length, openAdvances: advances.filter(a => ['pending', 'ready'].includes(a.status)).length } });
   }));
   const dupCustomer = e => { if (e.code === '23505') throw new HttpError(409, 'A customer with that mobile number already exists'); throw e };
   r.post('/pos/customers', biller, wrap(async (req, res) => {
@@ -348,6 +385,16 @@ export default function pos({ db, auth }) {
     const d = await db.query('DELETE FROM pos_customers WHERE id = $1 RETURNING id', [id.parse(req.params.id)]);
     if (!d.rows.length) throw new HttpError(404, 'Customer not found');
     res.json({ ok: true });
+  }));
+
+  r.get('/pos/birthday-offer', manager, wrap(async (_req, res) => res.json({ ...DEFAULT_BDAY, ...(await getSetting(db, 'birthday_offer', {})) })));
+  r.put('/pos/birthday-offer', manager, wrap(async (req, res) => {
+    const v = bdayBody.parse(req.body); if (v.selected && !v.offers.some(o => o.id === v.selected)) v.selected = v.offers[0]?.id ?? '';
+    await putSetting(db, 'birthday_offer', v); await audit(db, req.user.id, 'pos.birthday_offer', 'pos_settings', 'birthday_offer'); res.json(v);
+  }));
+  r.get('/pos/birthdays', manager, wrap(async (req, res) => {
+    const { days } = z.object({ days: z.coerce.number().int().min(1).max(366).default(30) }).parse(req.query);
+    res.json(await birthdays(db, days));
   }));
 
   r.get('/pos/stock/movements', stockers, wrap(async (req, res) => {
@@ -457,6 +504,16 @@ export default function pos({ db, auth }) {
   r.post('/pos/stock', stockers, wrap(async (req, res) => res.json(await adjustStock(db, req.user, stockBody.parse(req.body)))));
 
   // ---- expenses (money out, subtracted in analytics) ----
+  // Which expenses analytics subtracts: payment modes switched on, and expenses not marked "do not subtract".
+  const setSkip = async (expId, skip) => { const d = await expenseDeduct(db); const set = new Set(d.skip); skip ? set.add(Number(expId)) : set.delete(Number(expId)); await putSetting(db, 'expense_deduct', { ...d, skip: [...set] }) };
+  r.get('/pos/expense-deduct', manager, wrap(async (_req, res) => res.json(await expenseDeduct(db))));
+  r.put('/pos/expense-deduct', manager, wrap(async (req, res) => {
+    const { modes } = z.object({ modes: z.object({ cash: z.boolean(), upi: z.boolean(), card: z.boolean() }) }).parse(req.body);
+    const d = await expenseDeduct(db); await putSetting(db, 'expense_deduct', { ...d, modes });
+    await audit(db, req.user.id, 'pos.expense_deduct', 'pos_settings', 'expense_deduct', { modes }); res.json(await expenseDeduct(db));
+  }));
+  // What is left in cash / PayNow / card, for the "not enough in cash" note on the expense form. Takings, so analytics access is needed.
+  r.get('/pos/mode-balances', manager, wrap(async (_req, res) => res.json(await modeBalances(db))));
   r.get('/pos/expenses', manager, wrap(async (req, res) => {
     const { from, to } = z.object({ from: date, to: date }).parse(req.query);
     res.json(await listExpenses(db, from, to));
@@ -466,6 +523,7 @@ export default function pos({ db, auth }) {
     if (e.date && e.date > today()) throw new HttpError(400, 'Expense date cannot be in the future');
     const row = await one(db, 'INSERT INTO pos_expenses (title, category, amount, payment_mode, notes, expense_date, created_by) VALUES ($1,$2,$3,$4,$5,COALESCE($6::date, (now() AT TIME ZONE \'Asia/Singapore\')::date),$7) RETURNING id',
       [e.title, e.category, e.amount, e.paymentMode, e.notes, e.date ?? null, req.user.id]);
+    if (e.subtract === false) await setSkip(row.id, true);
     await audit(db, req.user.id, 'pos.expense.create', 'pos_expense', row.id, { amount: e.amount });
     res.status(201).json({ id: row.id });
   }));
@@ -491,6 +549,7 @@ export default function pos({ db, auth }) {
     if (e.date && e.date > today()) throw new HttpError(400, 'Expense date cannot be in the future');
     const row = await one(db, 'UPDATE pos_expenses SET title = $2, category = $3, amount = $4, payment_mode = $5, notes = $6, expense_date = COALESCE($7::date, expense_date) WHERE id = $1 RETURNING id', [xid, e.title, e.category, e.amount, e.paymentMode, e.notes, e.date ?? null]);
     if (!row) throw new HttpError(404, 'Expense not found');
+    if (e.subtract !== undefined) await setSkip(xid, !e.subtract);
     await audit(db, req.user.id, 'pos.expense.update', 'pos_expense', xid, { amount: e.amount });
     res.json({ id: xid });
   }));

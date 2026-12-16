@@ -8,9 +8,13 @@ import { audit } from './orders.js';
 let colKnown = false;
 const hasApproval = async q => colKnown || (colKnown = !!(await one(q, `SELECT 1 AS x FROM information_schema.columns WHERE table_name = 'pos_returns' AND column_name = 'approved_by'`)));
 
-// Who approves a return: an admin/owner doing it themselves ticks the box; staff type an admin's email and password.
+// Who approves a return: an admin/owner doing it themselves ticks the box; staff type an admin's password (with or without that admin's email).
 export async function approver(db, user, a = {}) {
-  if (['owner', 'admin'].includes(user.role)) { if (!a.self) throw new HttpError(400, 'Tick the box to approve this return', 'approval'); return user.id }
+  if (['owner', 'admin'].includes(user.role)) { if (!a.self && !a.approved) throw new HttpError(400, 'Tick the box to approve this return', 'approval'); return user.id }
+  if (a.adminPassword) {
+    for (const x of await rows(db, "SELECT id, password_hash FROM profiles WHERE role IN ('owner','admin') AND password_hash IS NOT NULL")) if (await bcrypt.compare(String(a.adminPassword), x.password_hash)) return x.id;
+    throw new HttpError(403, 'That admin password is not correct', 'approval');
+  }
   const u = await one(db, `SELECT id, password_hash FROM profiles WHERE lower(email) = lower($1) AND role IN ('owner','admin')`, [String(a.email || '')]);
   if (!u || !(await bcrypt.compare(String(a.password || ''), u.password_hash))) throw new HttpError(403, 'Admin email or password is wrong, so the return was not approved', 'approval');
   return u.id;
@@ -29,7 +33,7 @@ export async function returnedByItem(q, saleId) {
   return Object.fromEntries(r.map(x => [x.id, x]));
 }
 
-export async function createReturn(db, user, invoice, { items, reason, refundMode, approval }) {
+export async function createReturn(db, user, invoice, { items, reason, refundMode, refundSplit, approval }) {
   const approvedBy = await approver(db, user, approval); const has = await hasApproval(db);
   const returnNo = await db.tx(async t => {
     const s = await one(t, 'SELECT id, status, is_gst, payment_mode FROM pos_sales WHERE invoice_no = $1 FOR UPDATE', [invoice]);
@@ -51,9 +55,12 @@ export async function createReturn(db, user, invoice, { items, reason, refundMod
     if (!picked.length) throw new HttpError(400, 'Choose at least one item to return', 'empty');
     const subtotal = picked.reduce((a, p) => a + p.line, 0), discount = picked.reduce((a, p) => a + p.discount, 0), tax = picked.reduce((a, p) => a + p.tax, 0);
     const total = subtotal - discount + tax;
+    // how the refund is paid back: one method, or a split that adds up to the refund total
+    const parts = refundMode === 'split' ? { cash: refundSplit?.cash || 0, upi: refundSplit?.upi || 0, card: refundSplit?.card || 0 } : { cash: 0, upi: 0, card: 0, [refundMode]: total };
+    if (parts.cash + parts.upi + parts.card !== total) throw new HttpError(400, 'The split refund must add up to the refund total', 'bad_split');
     const no = `RTN-TMP-${rand(8)}`; // renumbered from the row id below
-    const ret = await one(t, `INSERT INTO pos_returns (return_no, sale_id, reason, refund_mode, subtotal, discount, tax, total, share_token, created_by)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`, [no, s.id, reason ?? '', refundMode, subtotal, discount, tax, total, crypto.randomBytes(16).toString('hex'), user.id]);
+    const ret = await one(t, `INSERT INTO pos_returns (return_no, sale_id, reason, refund_mode, subtotal, discount, tax, total, share_token, created_by, refund_cash, refund_upi, refund_card)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id`, [no, s.id, reason ?? '', refundMode, subtotal, discount, tax, total, crypto.randomBytes(16).toString('hex'), user.id, parts.cash, parts.upi, parts.card]);
     if (has) await t.query('UPDATE pos_returns SET approved_by = $1 WHERE id = $2', [approvedBy, ret.id]);
     const finalNo = `RTN-${String(ret.id).padStart(8, '0')}`;
     await t.query('UPDATE pos_returns SET return_no = $1 WHERE id = $2', [finalNo, ret.id]);
@@ -75,7 +82,7 @@ export async function createReturn(db, user, invoice, { items, reason, refundMod
 
 // The return invoice with the original bill's lines: what was returned, and what the customer kept.
 export async function getReturn(q, returnNo) {
-  const r = await one(q, `SELECT r.id, r.return_no AS "returnNo", r.reason, r.refund_mode AS "refundMode", ${(await hasApproval(q)) ? '(SELECT full_name FROM profiles WHERE id = r.approved_by)' : 'NULL::text'} AS "approvedBy", s.share_token AS "saleToken", r.subtotal, r.discount, r.tax, r.total, r.share_token AS "shareToken", r.created_at AS "createdAt",
+  const r = await one(q, `SELECT r.id, r.return_no AS "returnNo", r.reason, r.refund_mode AS "refundMode", r.refund_cash AS "refundCash", r.refund_upi AS "refundUpi", r.refund_card AS "refundCard", s.share_token AS "origToken", s.discount_type AS "discountType", s.discount_value AS "discountValue", s.payment_mode AS "paymentMode", ${(await hasApproval(q)) ? "(SELECT COALESCE(NULLIF(full_name, ''), email) FROM profiles WHERE id = r.approved_by)" : 'NULL::text'} AS "approvedBy", s.share_token AS "saleToken", r.subtotal, r.discount, r.tax, r.total, r.share_token AS "shareToken", r.created_at AS "createdAt",
       s.id AS "saleId", s.invoice_no AS "invoiceNo", s.bill_date::text AS "billDate", s.created_at AS "saleCreatedAt", s.customer_name AS "customerName", s.customer_phone AS "customerPhone",
       s.customer_address AS "customerAddress", s.is_gst AS "isGst", s.gst_rate AS "gstRate", s.channel, s.source, s.total_amount AS "saleTotal", s.payment_mode AS "salePaymentMode",
       s.pay_cash AS "payCash", s.pay_upi AS "payUpi", s.pay_card AS "payCard", s.delivery_fee AS "deliveryFee", s.coupon_code AS "couponCode"
@@ -85,10 +92,10 @@ export async function getReturn(q, returnNo) {
     FROM pos_sale_items i WHERE i.sale_id = $1 ORDER BY i.id`, [r.saleId]);
   const mine = Object.fromEntries((await rows(q, 'SELECT sale_item_id AS id, quantity, line_total AS line, discount, tax FROM pos_return_items WHERE return_id = $1', [r.id])).map(x => [x.id, x]));
   const all = await returnedByItem(q, r.saleId);
-  r.returned = items.filter(i => mine[i.id]).map(i => ({ ...i, returnQty: mine[i.id].quantity, returnLine: mine[i.id].line, returnDiscount: mine[i.id].discount, returnTax: mine[i.id].tax }));
+  r.returned = items.filter(i => mine[i.id]).map(i => ({ ...i, returnQty: mine[i.id].quantity, returnLine: mine[i.id].line, returnDiscount: mine[i.id].discount, returnTax: mine[i.id].tax, qty: mine[i.id].quantity, sold: i.quantity, amount: mine[i.id].line }));
   // not returned by this return: the lines (or the rest of a line) still with the customer, counting every return on the bill
-  r.kept = items.map(i => ({ ...i, keptQty: i.quantity - (all[i.id]?.qty ?? 0) })).filter(i => i.keptQty > 0);
-  r.otherReturns = await rows(q, 'SELECT return_no AS "returnNo", total, created_at AS "createdAt" FROM pos_returns WHERE sale_id = $1 AND id <> $2 ORDER BY id', [r.saleId, r.id]);
+  r.kept = items.map(i => ({ ...i, keptQty: i.quantity - (all[i.id]?.qty ?? 0), qty: i.quantity - (all[i.id]?.qty ?? 0), sold: i.quantity })).filter(i => i.keptQty > 0);
+  r.otherReturns = await rows(q, 'SELECT return_no AS "returnNo", total, share_token AS "shareToken", created_at AS "createdAt" FROM pos_returns WHERE sale_id = $1 AND id <> $2 ORDER BY id', [r.saleId, r.id]);
   return r;
 }
 
@@ -98,6 +105,7 @@ export async function getReturnByToken(q, token) {
 }
 
 // Returns made against a bill, newest last, for the original invoice.
-export const returnsForSale = (q, saleId) => rows(q, `SELECT r.return_no AS "returnNo", r.total, r.refund_mode AS "refundMode", r.created_at AS "createdAt", r.share_token AS "shareToken",
+export const returnsForSale = (q, saleId) => rows(q, `SELECT r.return_no AS "returnNo", r.total, r.tax, r.refund_mode AS "refundMode", r.created_at AS "createdAt", r.share_token AS "shareToken",
   (SELECT json_agg(json_build_object('name', i.name_snapshot, 'qty', ri.quantity) ORDER BY ri.id) FROM pos_return_items ri JOIN pos_sale_items i ON i.id = ri.sale_item_id WHERE ri.return_id = r.id) AS items
   FROM pos_returns r WHERE r.sale_id = $1 ORDER BY r.id`, [saleId]);
+export const returnsFor = returnsForSale;

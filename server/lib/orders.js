@@ -3,7 +3,9 @@ import { rows, one } from '../db/index.js';
 import { HttpError } from './http.js';
 import { cartLines, gstSplit, issueFor, shippingFor } from './cart.js';
 
-export const orderNumber = () => 'MH' + Date.now().toString(36).toUpperCase() + crypto.randomBytes(2).toString('hex').toUpperCase();
+const ORD_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no look-alikes (0/O, 1/I)
+// Website order numbers read like ORD-2026-K7QX2: the year plus five easy-to-read characters.
+export const orderNumber = () => { const b = crypto.randomBytes(5); return 'ORD-' + new Date().getFullYear() + '-' + [...b].map(x => ORD_CHARS[x % ORD_CHARS.length]).join('') };
 export const audit = (q, actorId, action, entity, entityId, meta = {}) =>
   q.query('INSERT INTO audit_events (actor_id, action, entity, entity_id, meta) VALUES ($1,$2,$3,$4,$5)', [actorId ?? null, action, entity, String(entityId ?? ''), JSON.stringify(meta)]);
 
@@ -30,7 +32,7 @@ export async function createPendingOrder({ db, cfg }, { cartId, user, email, add
       const r = await t.query('UPDATE product_variants SET stock_quantity = stock_quantity - $1 WHERE id = $2 AND stock_quantity >= $1 RETURNING id', [l.qty, l.variantId]);
       if (!r.rows.length) throw new HttpError(409, `Stock changed for ${l.name} (${l.size}). Please review your bag.`, 'stock_changed');
       await t.query(`INSERT INTO order_items (order_id, product_id, variant_id, product_name_snapshot, sku_snapshot, variant_snapshot, unit_price, quantity, line_total)
-                     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`, [order.id, l.productId, l.variantId, l.name, l.sku, JSON.stringify({ size: l.size, color: l.color }), l.price, l.qty, l.price * l.qty]);
+                     VALUES ($1,$2,$3,$4,$5,$6::jsonb || jsonb_build_object('image', (SELECT image_url FROM product_images WHERE product_id = $2 ORDER BY display_order, id LIMIT 1)),$7,$8,$9)`, [order.id, l.productId, l.variantId, l.name, l.sku, JSON.stringify({ size: l.size, color: l.color }), l.price, l.qty, l.price * l.qty]);
       await t.query('INSERT INTO inventory_movements (variant_id, quantity_change, reason, reference_id) VALUES ($1,$2,$3,$4)', [l.variantId, -l.qty, 'order_reserved', number]);
     }
     return order;
