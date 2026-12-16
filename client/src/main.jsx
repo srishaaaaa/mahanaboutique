@@ -13,6 +13,7 @@ import './boutique.css';
 import './nav.css';
 import './mahana.css';
 import './night.css';
+import './shopfront.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
