@@ -14,25 +14,39 @@ export function ShippingNote({ subtotal }) {
   return <p className="muted small">{amount === 0 ? 'Complimentary shipping applies.' : `Shipping ${inr(amount)}${freeOver != null ? ` — complimentary above ${inr(freeOver)}` : ''}.`} Prices include GST.</p>;
 }
 
-// Subtotal, shipping, total and the GST contained in the total, split by rate. All figures come from the server's cart response.
-export function BagTotals() {
+// Subtotal and shipping, the total, and a tinted box showing how much GST is already inside it (prices include GST).
+export function BagTotals({ mini = false }) {
   const { cartInfo } = useApp();
-  const { subtotal = 0, shipping = { amount: 0 }, gst = { byRate: [], included: 0 }, total = subtotal } = cartInfo;
-  if (!subtotal) return null;
+  const gst = cartInfo.gst?.byRate || [], ship = cartInfo.shipping || { amount: 0 };
+  const total = cartInfo.total ?? (cartInfo.subtotal + ship.amount);
   return (
-    <dl className="bag-totals">
-      <div><dt>Subtotal <small>(incl. GST)</small></dt><dd>{inr(subtotal)}</dd></div>
-      <div><dt>Delivery{shipping.grams ? <small> ({shipping.grams >= 1000 ? `${(shipping.grams / 1000).toFixed(shipping.grams % 1000 ? 1 : 0)} kg` : `${shipping.grams} g`}{shipping.region && shipping.regions?.length > 1 ? ` · ${shipping.region.name}` : ''})</small> : null}</dt><dd>{shipping.amount === 0 ? 'Free' : inr(shipping.amount)}</dd></div>
-      {shipping.note && <p className="muted small" role="status" style={{ margin: '0 0 6px' }}>{shipping.note}</p>}
-      {shipping.policy && <p className="muted small" style={{ margin: '0 0 6px' }}>{shipping.policy}</p>}
-      {shipping.freeOver && shipping.amount > 0 ? <p className="muted small" style={{ margin: '0 0 6px' }}>Delivery is charged by the weight of your bag. Free over {inr(shipping.freeOver)}.</p> : null}
-      <div className="grand"><dt>Total</dt><dd>{inr(total)}</dd></div>
-      {gst.byRate.length > 0 && <div className="gst-split" role="group" aria-label="GST included in the total">
-        <p>GST included in your total</p>
-        {gst.byRate.map(r => <div key={r.rate}><dt>GST {r.rate}% <small>on {inr(r.base)}</small></dt><dd>{inr(r.tax)}</dd></div>)}
-        {gst.byRate.length > 1 && <div className="sum"><dt>Total GST</dt><dd>{inr(gst.included)}</dd></div>}
-      </div>}
-    </dl>
+    <div className="bag-totals">
+      <div className="row between"><span>Subtotal (incl. GST)</span><span>{inr(cartInfo.subtotal)}</span></div>
+      <div className="row between"><span>Delivery{ship.grams ? <small> ({ship.grams >= 1000 ? `${(ship.grams / 1000).toFixed(ship.grams % 1000 ? 1 : 0)} kg` : `${ship.grams} g`}{ship.region && ship.regions?.length > 1 ? ` · ${ship.region.name}` : ''})</small> : null}</span><span>{ship.amount === 0 ? 'Free' : inr(ship.amount)}</span></div>
+      {ship.note && <p className="muted small" role="status" style={{ margin: '0 0 6px' }}>{ship.note}</p>}
+      {!mini && ship.policy && <p className="muted small" style={{ margin: '0 0 6px' }}>{ship.policy}</p>}
+      {!mini && ship.freeOver && ship.amount > 0 ? <p className="muted small" style={{ margin: '0 0 6px' }}>Delivery is charged by the weight of your bag. Free over {inr(ship.freeOver)}.</p> : null}
+      <div className="row between bt-total"><strong>Total</strong><strong>{inr(total)}</strong></div>
+      {mini && gst.length > 0 && (
+        <details className="bt-mini"><summary><span>Includes GST</span><span>{inr(cartInfo.gst.included)}</span></summary>
+          {gst.map(g => <div key={g.rate} className="row between"><span>GST {g.rate}% on {inr(g.base)}</span><span>{inr(g.tax)}</span></div>)}</details>)}
+      {!mini && gst.length > 0 && (
+        <div className="bt-gst"><p>GST included in your total</p>
+          {gst.map(g => <div key={g.rate} className="row between"><span>GST {g.rate}% on {inr(g.base)}</span><span>{inr(g.tax)}</span></div>)}
+          {gst.length > 1 && <div className="row between bt-sum"><span>Total GST</span><span>{inr(cartInfo.gst.included)}</span></div>}</div>)}
+    </div>
+  );
+}
+
+// "Add S$x more for free shipping" with a progress bar.
+function FreeShipBar() {
+  const { cartInfo } = useApp();
+  const need = cartInfo.shipping?.freeOver;
+  if (need == null || !cartInfo.subtotal) return null;
+  const left = Math.max(0, need - cartInfo.subtotal);
+  return (
+    <div className="shipbar"><p>{left > 0 ? `Add ${inr(left)} more for free shipping.` : 'You have free shipping on this order.'}</p>
+      <div className="shipbar-track"><i style={{ width: `${Math.min(100, Math.round(cartInfo.subtotal / need * 100))}%` }} /></div></div>
   );
 }
 
@@ -66,8 +80,7 @@ export function BagLines({ compact = false }) {
 }
 
 export default function CartDrawer() {
-  const { bagOpen, setBagOpen, cart, bagSubtotal, bagCount, cartInfo } = useApp();
-  const freeOver = cartInfo.shipping?.freeOver, toFree = freeOver != null ? Math.max(0, freeOver - bagSubtotal) : null;
+  const { bagOpen, setBagOpen, cart, bagSubtotal, bagCount, cartInfo, user } = useApp();
   const ref = useRef();
   const close = () => setBagOpen(false);
   useModal(bagOpen, close, ref);
@@ -83,21 +96,15 @@ export default function CartDrawer() {
               <button className="icon-btn" onClick={close} aria-label="Close shopping bag">✕</button>
             </header>
             <div className="drawer-body">
-              {cart.length > 0 && freeOver != null && (
-                <div className="bag-ship" role="status">
-                  <p>{toFree === 0 ? <>You have <b>free shipping</b> on this order.</> : <>Add <b>{inr(toFree)}</b> more for <b>free shipping</b>.</>}</p>
-                  <span className="bar"><i style={{ width: `${Math.min(100, Math.round(bagSubtotal / freeOver * 100))}%` }} /></span>
-                </div>
-              )}
+              {cart.length > 0 && <FreeShipBar />}
               {!cart.length
-                ? <div className="empty"><p className="serif big">Your bag is empty.</p><p className="muted">Pieces you add will wait for you here.</p><Link className="btn" to="/shop" onClick={close}>EXPLORE THE COLLECTION</Link></div>
+                ? <div className="empty"><p className="serif big">Your bag is empty.</p><p className="muted">Pieces you add will wait for you here.</p><Link className="btn" to="/shop" onClick={close}>EXPLORE THE SHOP</Link></div>
                 : <BagLines compact />}
             </div>
             {cart.length > 0 && (
               <footer className="drawer-foot">
-                <BagTotals />
-                <Link className="btn solid wide" to="/checkout" onClick={close} data-cursor="PAY">CHECKOUT · {inr(cartInfo.total ?? bagSubtotal)}</Link>
-                <p className="bag-trust">Secure payment · Prices include GST</p>
+                <BagTotals mini />
+                <Link className="btn solid wide bag-go" to={user ? '/checkout' : '/login?next=/checkout'} onClick={close} data-cursor="PAY">{user ? 'CHECKOUT' : 'SIGN IN TO CHECKOUT'} · {inr(cartInfo.total ?? bagSubtotal)}</Link>
                 <Link className="link-u center" to="/cart" onClick={close}>View bag</Link>
               </footer>
             )}

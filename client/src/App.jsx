@@ -13,11 +13,12 @@ import QuickView from './components/QuickView';
 import PageTransition from './components/PageTransition';
 import Home from './pages/Home';
 import SmoothScroll from './components/SmoothScroll';
-import { Shop, Search } from './pages/Browse';
+import { Shop, Collections, CollectionPage, Search } from './pages/Browse';
 import Product from './pages/Product';
 import { Wishlist, CartPage, Checkout, Auth } from './pages/Shopping';
 import { Account } from './pages/Account';
 import { About, Journal, NotFound, Policy } from './pages/Static';
+import { BRAND, setSeo } from './lib/seo';
 
 // Mahana POS is admin-only and code-split: public visitors never download it.
 // Each lazy element is created once at module level (never inside render).
@@ -25,7 +26,7 @@ const lazyEl = (load, name) => { const C = lazy(() => load().then(m => ({ defaul
 const store = () => import('./pages/AdminStore'), media = () => import('./pages/AdminMedia'), more = () => import('./pages/AdminMore');
 const A = {
   staff: lazyEl(() => import('./pages/AdminStaff'), 'AdminStaff'),
-  pos: lazyEl(() => import('./pages/AdminPos')), invoice: lazyEl(() => import('./pages/InvoicePage')), coupon: lazyEl(() => import('./pages/CouponPage')),
+  pos: lazyEl(() => import('./pages/AdminPos')), invoice: lazyEl(() => import('./pages/InvoicePage')), coupon: lazyEl(() => import('./pages/CouponCard')),
   orders: lazyEl(store, 'AdminOrders'), reviews: lazyEl(store, 'AdminReviews'), users: lazyEl(store, 'AdminUsers'),
   categories: lazyEl(more, 'AdminCategories'), reels: lazyEl(more, 'AdminReels'),
   storefront: lazyEl(media, 'AdminStorefront'), trending: lazyEl(media, 'AdminTrending'), sitetext: lazyEl(media, 'AdminSiteText'), enquiries: lazyEl(media, 'AdminEnquiries'), subscribers: lazyEl(media, 'AdminSubscribers'), sample: lazyEl(media, 'AdminSample'),
@@ -34,15 +35,34 @@ const A = {
 // The admin panel opens on Online orders for owners and admins; cashiers and inventory staff have no access to it, so they open Billing.
 function AdminHome() { const { user, authReady } = useApp(); if (!authReady) return null; return <Navigate to={user && ['owner', 'admin'].includes(user.role) ? '/admin/orders' : '/admin/staff'} replace /> }
 
+// Admin: once the first admin page is up, fetch the code of every other admin page in the background, so moving between panels is instant.
+let adminWarm = false;
+function warmAdmin() {
+  if (adminWarm) return; adminWarm = true;
+  const go = () => [store, media, more, () => import('./pages/AdminPos'), () => import('./pages/InvoicePage'), () => import('./pages/AdminStaff')].reduce((p, f) => p.then(() => f()).catch(() => {}), Promise.resolve());
+  (window.requestIdleCallback || (f => setTimeout(f, 1200)))(go, { timeout: 2500 });
+}
+
 export default function App() {
   const { entered, enter, setBagOpen, setSearchOpen, setMenuOpen, setQuick } = useApp();
   const location = useLocation();
+  useEffect(() => { if (location.pathname === '/admin' || location.pathname.startsWith('/admin/')) warmAdmin() }, [location.pathname]);
   const bare = location.pathname.startsWith('/invoice/') || location.pathname.startsWith('/coupon/'); // invoice / job card pages are clean documents: no site header, footer, intro or overlays
 
   const admin = location.pathname === '/admin' || location.pathname.startsWith('/admin/'); // the admin panel has its own sidebar: no website menu, footer or intro
   const site = !bare && !admin;
   // The name splash is the only loading screen: it shows when the homepage is opened or refreshed, nowhere else.
   const [splash] = useState(() => location.pathname === '/');
+
+  // Private pages (bag, checkout, account, sign-in, admin, invoices, coupons) are never indexed; public pages set their own tags.
+  useEffect(() => {
+    const p = location.pathname;
+    const name = p.startsWith('/admin') ? 'Admin' : p.startsWith('/invoice/') ? 'Invoice' : p.startsWith('/coupon/') ? 'Coupon'
+      : { '/cart': 'Your Bag', '/checkout': 'Checkout', '/account': 'My Account', '/wishlist': 'Wishlist', '/login': 'Sign In', '/register': 'Create Account' }[p];
+    if (name && !p.startsWith('/invoice/')) setSeo({ title: `${name} | ${BRAND}`, noindex: true });
+    else if (p === '/' || p === '/about' || p === '/gallery' || p === '/reels') setSeo({ path: p, title: { '/about': `About Us | ${BRAND}`, '/gallery': `Gallery | ${BRAND}`, '/reels': `Reels | ${BRAND}` }[p] });
+    else if (p.startsWith('/invoice/')) setSeo({ title: document.title, noindex: true }); // the invoice page names itself
+  }, [location.pathname]);
 
   // Overlays never outlive a navigation.
   useEffect(() => { setBagOpen(false); setSearchOpen(false); setMenuOpen(false); setQuick(null) }, [location.pathname]); // eslint-disable-line
@@ -57,7 +77,8 @@ export default function App() {
         <Routes location={location}>
           <Route path="/" element={<Home />} />
           <Route path="/shop" element={<Shop />} />
-          <Route path="/collections/*" element={<Navigate to="/shop" replace />} />
+          <Route path="/collections" element={<Collections />} />
+          <Route path="/collections/:slug" element={<CollectionPage />} />
           <Route path="/product/:slug" element={<Product />} />
           <Route path="/search" element={<Search />} />
           <Route path="/wishlist" element={<Wishlist />} />

@@ -92,6 +92,20 @@ export function NotFound() {
 }
 
 // Policy text is written by the store in the admin; nothing legal is invented here.
+// "## " lines become headings, "- " lines become bullet points, blank lines split paragraphs
+function PolicyBody({ text }) {
+  return <div className="policy-body">{String(text || '').split(/\n{2,}/).map((blk, i) => {
+    const lines = blk.split('\n').map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return null;
+    const out = [];
+    if (lines[0].startsWith('## ')) out.push(<h2 key="h">{lines.shift().slice(3)}</h2>);
+    const bullets = lines.filter(l => l.startsWith('- ')), rest = lines.filter(l => !l.startsWith('- '));
+    if (rest.length) out.push(<p key="p">{rest.join(' ')}</p>);
+    if (bullets.length) out.push(<ul key="u">{bullets.map((b, k) => <li key={k}>{b.slice(2)}</li>)}</ul>);
+    return <section key={i}>{out}</section>;
+  })}</div>;
+}
+
 export function Policy({ slug, title }) {
   const [state, setState] = useState({ s: 'loading' });
   useEffect(() => {
@@ -106,7 +120,7 @@ export function Policy({ slug, title }) {
       {state.s === 'loading' && <p className="muted">Loading…</p>}
       {state.s === 'missing' && <p className="muted">This policy has not been published yet. Please check back soon, or contact the boutique.</p>}
       {state.s === 'error' && <p role="alert" className="err">This page could not be loaded.</p>}
-      {state.s === 'ready' && state.body.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
+      {state.s === 'ready' && <PolicyBody text={state.body} />}
     </div>
   );
 }

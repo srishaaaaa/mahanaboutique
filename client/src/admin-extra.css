@@ -1578,26 +1578,7 @@ html body div.dpos-modal > .dpos-sheet:has(> .ei-two):not(.invprev):not(.wide) {
 .pe2 .pe-vars td:last-child { white-space: nowrap; text-align: right }
 .pe2 .pe-vars td:last-child .dpos-btn { height: 34px; padding: 0 12px }
 /* Categories page: the desktop menu's list, as a page */
-.catlist { max-width: 1100px; margin: 0 auto; padding: 120px 20px 56px }
-.catlist h1 { display: flex; align-items: center; gap: 14px; margin: 0 0 10px; font: 800 12px/1.2 'Archivo', system-ui, sans-serif; letter-spacing: .28em; color: #b08a3c }
-.catlist h1::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(176, 138, 60, .45), transparent) }
-.catlist ul { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px }
-.catlist li a { display: block; position: relative; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; background: #16203f; box-shadow: 0 8px 20px rgba(18, 27, 55, .12); text-decoration: none }
-.catlist li a > :not(span) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
-.catlist li a > span { position: absolute; left: 0; right: 0; bottom: 0; padding: 34px 10px 12px; text-align: center; font: 500 18px/1.2 'Newsreader', Georgia, serif; color: #fff; background: linear-gradient(transparent, rgba(12, 17, 35, .82)) }
-@media (max-width: 699px) { .catlist { padding: 24px 14px 32px } .catlist ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px } .catlist li a { border-radius: 12px } .catlist li a > span { font-size: 15px; padding: 28px 8px 9px } }
 /* Shop: phones choose the category from a dropdown instead of a wall of pills */
-.cat-sel { display: none }
-@media (max-width: 699px) {
-  .catalog .cat-tabs { display: none !important }
-  .catalog .toolbar { flex-direction: column !important; align-items: stretch !important; gap: 8px !important }
-  .catalog .toolbar-r { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; width: 100% }
-  .catalog .toolbar-r .cat-sel { display: block }
-  .catalog .toolbar-r .sel, .catalog .toolbar-r .sel select { width: 100% !important; min-width: 0 }
-  .catalog .toolbar-r .sel select { height: 42px }
-  .catalog .toolbar-r .views { display: none !important }
-  .catalog .toolbar > p { order: 2; text-align: center; margin: 0 }
-}
 
 /* ===== Shop Story: arched portrait, gold keyline, centred editorial type ===== */
 html body .story3.story3 .story3-card { position: relative; display: grid !important; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); align-items: center; gap: 56px; padding: 56px 64px !important; border-radius: 28px !important; overflow: hidden; background: radial-gradient(120% 90% at 78% 0%, #1e2c59 0%, #151f3f 46%, #10172f 100%) !important; box-shadow: 0 40px 90px -40px rgba(16, 23, 47, .6) !important }
@@ -1635,8 +1616,3 @@ html body div.dpos-modal > .dpos-sheet.invprev.invprev, html body div.dpos .dpos
 html body .dpos-modal .dpos-sheet.invprev iframe { flex: 0 1 auto !important; min-height: 0; height: 70vh }
 
 /* product page on phones with nothing below the details: the whole page is the card's cream, on any screen height */
-@media (max-width: 699px) {
-  html:has(.pdp + .sticky-buy), html body:has(.pdp + .sticky-buy), html body:has(.pdp + .sticky-buy) main.page, html body:has(.pdp + .sticky-buy) main.page > .pdp-wrap { background: #fffaf2 !important }
-  html body:has(.pdp + .sticky-buy) .footer-fade { display: none }
-  html body .pdp-wrap > .pdp:has(+ .sticky-buy) .pdp-info.pdp-info { box-shadow: 0 -14px 24px -12px rgba(0, 0, 0, .25) !important }
-}

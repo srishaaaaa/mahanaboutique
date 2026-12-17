@@ -86,7 +86,6 @@ a.insta-tile:hover { transform: translateY(-6px) } .insta-tile img { width: 100%
   html body .insta-block .insta-open { width: 30px; height: 30px; left: 10px; top: 10px; z-index: 3 }
 }
 .gallery-page .gal-all { margin-top: 26px; padding-bottom: 72px }
-@media (min-width: 700px) { html body .catalog.gallery-page .cat-hero { max-width: 1300px; margin: 0 auto } }
 @media (max-width: 699px) { .gallery-page .gal-all { margin-top: 14px; padding-bottom: 96px } }
 .reel-anchor { position: absolute; inset: 0; pointer-events: none }
 
@@ -192,8 +191,6 @@ a.insta-tile:hover { transform: translateY(-6px) } .insta-tile img { width: 100%
 .overlay-root > .review-modal { position: absolute; z-index: 2; -webkit-overflow-scrolling: touch; overscroll-behavior: contain }
 .overlay-root > .review-modal select, .overlay-root > .review-modal textarea, .overlay-root > .review-modal button { touch-action: manipulation }
 @media (max-width: 640px) { .overlay-root > .review-modal select, .overlay-root > .review-modal textarea { font-size: 16px } .overlay-root > .review-modal { padding: 26px 20px } .review-modal h2 { font-size: 28px } }
-.rv-after { max-width: 460px; margin: 22px auto 26px; padding: 22px 26px; border: 1px solid rgba(198, 160, 82, .55); border-radius: 22px; background: rgba(255, 250, 240, .9); text-align: center; box-shadow: 0 18px 50px rgba(28, 40, 79, .12) }
-.rv-after h3 { margin: 4px 0 10px; font-size: 24px } .rv-after ul { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 4px; font-weight: 600 }
 .review-modal { width: min(560px, calc(100% - 28px)); padding: 38px 40px 34px; gap: 6px }
 .review-modal h2 { margin: 0 44px 8px 0; font-size: clamp(30px, 4vw, 40px) }
 .review-modal form { display: grid; gap: 22px; margin-top: 8px }

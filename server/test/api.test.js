@@ -122,6 +122,16 @@ test('payments: totals computed server-side; only a valid signature marks an ord
   assert.equal(again.body.already, true, 'verification is idempotent');
 });
 
+test('a date of birth given at checkout is kept on the account and in the customer list', async () => {
+  const c = client(); await c('POST', '/auth/register', { email: 'dob@test.dev', password: 'Password123!', name: 'Dob Buyer' });
+  const v = await variantOf('gold-thread-co-ord', 'M'); await c('POST', '/cart/items', { variantId: v });
+  const to = { ...address, name: 'Dob Buyer', phone: '98765432' };
+  assert.equal((await c('POST', '/checkout', { email: 'dob@test.dev', address: to, birthday: '2999-01-01' })).status, 400);
+  const co = await c('POST', '/checkout', { email: 'dob@test.dev', address: to, birthday: '1990-05-05' }); assert.equal(co.status, 200);
+  assert.equal((await c('GET', '/auth/profile')).body.profile.birthday, '1990-05-05');
+  assert.equal((await db.query("SELECT to_char(dob, 'YYYY-MM-DD') d FROM pos_customers WHERE phone LIKE '%98765432'")).rows[0].d, '1990-05-05');
+});
+
 test('orders and reviews are scoped to the owner and gated by purchase', async () => {
   const buyer = client(); await buyer('POST', '/auth/register', { email: 'rev@test.dev', password: 'Password123!', name: 'Asha Rao' });
   const v = await variantOf('gold-thread-co-ord', 'M');
