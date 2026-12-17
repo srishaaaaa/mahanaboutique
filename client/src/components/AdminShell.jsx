@@ -1,11 +1,16 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { installInstantSelect } from '../lib/instantSelect';
 import { Link, NavLink, Navigate, useLocation } from 'react-router-dom';
-import { useApp } from '../context/App';
 import { useAccess } from '../lib/access';
+import { useApp } from '../context/App';
+import '../adminbase.css';
 import '../pos.css';
 import '../pos2.css';
 import '../pos3.css';
+import '../admin-extra.css';
 import '../invoice.css';
+import '../mahana-admin.css'; // the screens only Mahana has (EasyParcel, barcodes, staff dashboard …)
 
 // The admin layout (sidebar + "Dashboard" top bar + cards) shared by every admin page. Admin only: it is imported solely by
 // code-split admin pages, so public visitors never download this or pos.css.
@@ -17,7 +22,7 @@ const ICONS = {
   box: <><path d="M21 8 12 3 3 8v8l9 5 9-5Z" /><path d="M3 8l9 5 9-5M12 13v8" /></>,
   tag: <><path d="M3 12V4h8l10 10-8 8Z" /><circle cx="7.5" cy="8.5" r="1.2" /></>,
   cake: <><path d="M4 21h16v-7H4zM4 17c2 2 4-2 8 0s6 0 8 0M12 14V9M12 6V5" /></>,
-  truck: <><path d="M2.5 4.5h10.5v11H2.5zM13 8.5h4.2l3.8 3.8v3.2H13" /><circle cx="7" cy="18" r="2" /><circle cx="17" cy="18" r="2" /></>,
+  truck: <><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7" /><circle cx="7" cy="18" r="1.8" /><circle cx="17" cy="18" r="1.8" /></>,
   doc: <><path d="M6 3h9l4 4v14H6z" /><path d="M9 12h7M9 16h7" /></>,
   trend: <path d="M3 17l6-6 4 4 8-9M15 6h6v6" />,
   shop: <><path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9h16" /><path d="M9 20v-6h6v6" /></>,
@@ -49,11 +54,18 @@ const ICONS = {
   send: <><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z" /></>,
   printer: <><path d="M7 8V3h10v5M7 17H4v-7h16v7h-3" /><path d="M7 14h10v7H7z" /></>,
   barcode: <path d="M4 5v14M7 5v14M11 5v14M14 5v14M18 5v14M20 5v14" />,
-  save: <><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" /></>,
   chevL: <path d="m15 6-6 6 6 6" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  save: <><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" /></>,
 };
 export const Icon = ({ n, size = 18 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[n]}</svg>;
+
+// Controls a page shows on the right of its title row (e.g. Refresh, period + Export).
+export function TitleActions({ children }) {
+  const [el, setEl] = useState(null);
+  useEffect(() => { setEl(document.querySelector('.dpos-titlebar')) }, []);
+  return el ? createPortal(<div className="dpos-head-r tslot">{children}</div>, el) : null;
+}
 
 // [path, label, icon, managerOnly]
 export const NAV = [
@@ -61,27 +73,23 @@ export const NAV = [
   { group: 'Retail billing', items: [
     ['/admin/billing', 'Billing', 'billing'], ['/admin/billing/analytics', 'POS Analytics', 'chart', true], ['/admin/billing/advance', 'Advance Orders', 'clock'], ['/admin/billing/orders', 'Order History', 'orders'], ['/admin/billing/measurements', 'Measurements', 'ruler'],
     ['/admin/billing/inventory', 'Inventory', 'box', true], ['/admin/billing/customers', 'Customers', 'user'], ['/admin/billing/coupons', 'Coupons', 'tag', true],
-    ['/admin/billing/expenses', 'Expenses', 'wallet', true]] },
+    ['/admin/billing/birthdays', 'Date of Birth', 'cake', true], ['/admin/billing/expenses', 'Expenses', 'wallet', true]] },
   { group: 'Website', items: [
-    ['/admin/reviews', 'Reviews', 'star', true], ['/admin/categories', 'Categories', 'tag', true], ['/admin/billing/delivery', 'Delivery', 'truck', true], ['/admin/trending', 'Trending', 'star', true], ['/admin/site-text', 'Site text', 'edit', true], ['/admin/storefront', 'Storefront images', 'image', true], ['/admin/reels', 'Reels & Gallery', 'film', true], ['/admin/enquiries', 'Enquiries', 'mail', true], ['/admin/users', 'Users', 'users', true], ['/admin/sample', 'Sample data', 'flask', true]] },
+    ['/admin/reviews', 'Reviews', 'star', true], ['/admin/categories', 'Categories', 'tag', true], ['/admin/trending', 'Trending', 'star', true], ['/admin/site-text', 'Site text', 'edit', true], ['/admin/storefront', 'Storefront images', 'image', true], ['/admin/reels', 'Reels & Gallery', 'film', true], ['/admin/enquiries', 'Enquiries', 'mail', true], ['/admin/subscribers', 'Subscribers', 'mail', true],
+    ['/admin/users', 'Users', 'users', true], ['/admin/billing/delivery', 'Delivery', 'truck', true], ['/admin/sample', 'Sample data', 'flask', true]] },
   { group: 'Settings', items: [['/admin/billing/settings', 'Settings', 'gear', true]] },
   { group: 'Staff', items: [['/admin/staff', 'Staff dashboard', 'user']] },
 ];
-export const ROLE_NAME = { owner: 'OWNER', admin: 'ADMIN', cashier: 'STAFF', inventory: 'STAFF' };
+export const ROLE_NAME = { owner: 'ADMIN', admin: 'ADMIN', cashier: 'STAFF', inventory: 'STAFF' };
 
 // Every admin page draws its own sidebar, so its scroll position is kept here: opening a panel near the bottom
 // no longer jumps the sidebar back to the top.
 const sideScroll = { top: 0, left: 0 };
-
-// The sidebar can be hidden (the page then uses the full width); the choice is remembered on this device.
-const SIDE_KEY = 'mahana.adminSidebar';
-const readSideHidden = () => { try { return localStorage.getItem(SIDE_KEY) === 'hidden' } catch { return false } };
-const saveSideHidden = h => { try { localStorage.setItem(SIDE_KEY, h ? 'hidden' : 'shown') } catch { /* storage blocked: the choice lasts until reload */ } };
+// Hide the menu to give the page the full screen; remembered on this device.
+const readHidden = () => { try { return localStorage.getItem('mahana.sideHidden') === '1' } catch { return false } };
 
 export default function AdminShell({ title, sub, actions, children }) {
   const side = useRef();
-  const [sideHidden, setSideHidden] = useState(readSideHidden);
-  const toggleSide = h => { setSideHidden(h); saveSideHidden(h) };
   useLayoutEffect(() => {
     const el = side.current; if (!el) return;
     el.scrollTop = sideScroll.top; el.scrollLeft = sideScroll.left;
@@ -92,34 +100,54 @@ export default function AdminShell({ title, sub, actions, children }) {
       if (a.left < b.left) el.scrollLeft -= b.left - a.left + 12; else if (a.right > b.right) el.scrollLeft += a.right - b.right + 12;
     }
   }, []);
-  const { user } = useApp();
+  useEffect(() => installInstantSelect(), []); // dropdowns open at once
+  // tapping an amount box selects its contents, so the first digit typed replaces a 0 or an auto-filled amount
+  useEffect(() => {
+    const f = e => { const t = e.target; if (t?.tagName === 'INPUT' && /^(decimal|numeric)$/.test(t.inputMode || '') && t.value) setTimeout(() => { try { t.select() } catch { /* not selectable */ } }, 0) };
+    document.addEventListener('focusin', f); return () => document.removeEventListener('focusin', f);
+  }, []);
+  const { user, site, signOut } = useApp();
+  const nm = site?.store?.name || 'Mahana Boutique & Tailors';
+  const brand = nm.toUpperCase(); // the same shop name in the top bar and the footer
   const manager = !!user && ['owner', 'admin'].includes(user.role);
-  const access = useAccess(user); const here = useLocation().pathname.replace(/\/$/, '');
-  const show = (to, managerOnly) => to === '/admin/staff' || (access.allowed ? access.allowed.includes(to) : (!managerOnly || manager));
-  // a page the owner has hidden from this role: back to the staff dashboard
-  if (access.allowed && user && NAV.some(g => g.items.some(i => i[0] === here && i[0] !== '/admin/staff')) && !access.allowed.includes(here)) return <Navigate to="/admin/staff" replace />;
+  const { allowed } = useAccess(user); const { pathname } = useLocation();
+  const pages = allowed && [...allowed, '/admin/staff']; // the pages the owner ticked for this role (Settings → Staff permissions)
+  const allNav = NAV.flatMap(g => g.items.map(i => i[0]));
+  const here = pages && allNav.filter(p => pathname === p || pathname.startsWith(p + '/')).sort((a, b) => b.length - a.length)[0];
   const initial = (user?.name || user?.email || 'A').trim()[0].toUpperCase();
+  const [hidden, setHidden] = useState(readHidden);
+  const [drawer, setDrawer] = useState(false); // phones: the menu slides in from the left
+  useEffect(() => { setDrawer(false) }, [pathname]);
+  useEffect(() => { if (!drawer) return; const k = e => e.key === 'Escape' && setDrawer(false); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [drawer]);
+  const toggleSide = () => setHidden(h => { const n = !h; try { localStorage.setItem('mahana.sideHidden', n ? '1' : '0') } catch { /* storage unavailable */ } return n });
+  if (pages && here && !pages.includes(here)) return <Navigate to="/admin/staff" replace />;
   return (
-    <div className={`dpos ${sideHidden ? 'side-off' : ''}`}>
-      {sideHidden && <button type="button" className="dpos-side-open" aria-label="Show sidebar" aria-expanded="false" aria-controls="admin-side" onClick={() => toggleSide(false)}><Icon n="menu" size={20} /></button>}
-      <nav id="admin-side" className="dpos-side" aria-label="Admin sections" aria-hidden={sideHidden || undefined} inert={sideHidden ? '' : undefined} ref={side} onScroll={e => { sideScroll.top = e.currentTarget.scrollTop; sideScroll.left = e.currentTarget.scrollLeft }}>
-        <button type="button" className="dpos-side-x" aria-label="Hide sidebar" aria-expanded="true" aria-controls="admin-side" onClick={() => toggleSide(true)}><Icon n="chevL" size={16} /></button>
-        <div className="dpos-brand"><img src="/logo.png" alt="Mahana Boutique & Tailors" /><i>{ROLE_NAME[user?.role] || 'STAFF'}</i></div>
+    <div className={`dpos ${hidden ? 'side-off' : ''} ${drawer ? 'drawer-on' : ''}`}>
+      {drawer && <div className="dpos-shade" onClick={() => setDrawer(false)} aria-hidden="true" />}
+      <nav className="dpos-side" aria-label="Admin sections" ref={side} onScroll={e => { sideScroll.top = e.currentTarget.scrollTop; sideScroll.left = e.currentTarget.scrollLeft }}>
+        <button type="button" className="dpos-side-x" title="Close menu" aria-label="Close menu" onClick={() => (drawer ? setDrawer(false) : toggleSide())}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+        <Link to="/admin/billing" className="dpos-brand" aria-label={nm}><img src="/logo.png" alt="" /><i className="dpos-role">{manager ? 'ADMIN' : 'STAFF'}</i></Link>
         {NAV.map(g => {
-          const items = g.roles && !g.roles.includes(user?.role) ? [] : g.items.filter(i => show(i[0], i[3]));
+          const items = g.roles && !g.roles.includes(user?.role) ? [] : g.items.filter(i => pages ? pages.includes(i[0]) : (!i[3] || manager));
           return items.length ? (
             <div key={g.group} style={{ display: 'contents' }}>
               <p className="dpos-grp">{g.group.toUpperCase()}</p>
               {items.map(([to, label, icon]) => <NavLink key={to} to={to} end className={({ isActive }) => `dpos-nav ${isActive ? 'on' : ''}`}><Icon n={icon} />{label}</NavLink>)}
             </div>) : null;
         })}
+        <div className="dpos-sfoot">
+          <Link to="/" className="dpos-logout dpos-store">← View Store</Link>
+          <button type="button" className="dpos-logout" onClick={signOut}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>Log out</button>
+          <div className="dpos-access"><span>{initial}</span><b>{manager ? 'Admin Access' : 'Staff Access'}</b></div>
+        </div>
       </nav>
       <main className="dpos-main" id="main">
-        <div className="dpos-head"><div><h1>{title}</h1>{sub && <p className="sub">{sub}</p>}</div>
-          <div className="dpos-head-r">{actions}<Link to="/" className="dpos-view">← View Store</Link><span className="dpos-av" title={user?.email} aria-label={`Signed in as ${user?.email || ''}`}>{initial}</span></div></div>
+        <div className="dpos-top"><button type="button" className="dpos-burger" aria-label="Open menu" aria-expanded={drawer} onClick={() => setDrawer(true)}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>{hidden && <button type="button" className="dpos-side-open" title="Open menu" aria-label="Open menu" onClick={toggleSide}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>}<b className="dpos-top-name">{brand}</b></div>
+        <div className="dpos-head dpos-titlebar"><div><h1>{title}</h1>{sub && <p className="sub">{sub}</p>}</div>
+          {actions && <div className="dpos-head-r">{actions}</div>}<div className="dpos-top-r"><Link to="/" className="dpos-view">← View Store</Link><span className="dpos-av" title={user?.email} aria-label={`Signed in as ${user?.email || ''}`}>{initial}</span></div></div>
         {children}
         <footer className="dpos-foot">
-          <span>© {new Date().getFullYear()} ALL RIGHTS RESERVED. MAHANA BOUTIQUE &amp; TAILORS.</span>
+          <span>© {new Date().getFullYear()} ALL RIGHTS RESERVED. {brand}.</span>
           <span>POWERED BY <b>CENEXA SYSTEMS</b> ©{new Date().getFullYear()}</span>
           <em>• Boutique &amp; Tailoring</em>
         </footer>

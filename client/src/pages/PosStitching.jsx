@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 import { api, uploadImage } from '../lib/api';
-import { FRONT_NECKS, BACK_NECKS } from '../components/NeckPicker';
-import { SLEEVE_TYPES, SLEEVE_LENGTHS } from '../components/MeasureModal';
+import { BUILTIN, FRONT_NECKS, BACK_NECKS, HM_SLEEVE_TYPES as SLEEVE_TYPES, HM_SLEEVE_LENGTHS as SLEEVE_LENGTHS, loadDesigns } from '../components/NeckPicker';
 import { Icon } from '../components/AdminShell';
-import { PencilIcon, TrashIcon } from './PosOrders';
+
+const PencilIcon = () => <Icon n="edit" size={18} />, TrashIcon = () => <Icon n="trash" size={18} />;
+const FRONT = FRONT_NECKS.slice(0, BUILTIN.front), BACK = BACK_NECKS.slice(0, BUILTIN.back);
 
 // Stitching -> Designs: add your own front and back neck designs (a name and, if you like, a picture). They show up with the built-in ones when measurements are taken.
 export function StitchingDesigns() {
   const [d, setD] = useState(null); const [err, setErr] = useState(); const [ok, setOk] = useState(); const [busy, setBusy] = useState(false);
   const [nw, setNw] = useState({ front: { name: '', image: null }, back: { name: '', image: null } }); const [opt, setOpt] = useState({ sleeveTypes: '', sleeveLengths: '' });
   useEffect(() => { api('/admin/pos/stitch-designs').then(x => setD({ sleeveTypes: [], sleeveLengths: [], ...x })).catch(e => setErr(e.message)) }, []);
-  const save = async next => { setBusy(true); setErr(); setOk(); try { setD(await api('/admin/pos/stitch-designs', { method: 'PUT', body: next })); setOk('Saved.') } catch (e) { setErr(e.message) } finally { setBusy(false) } };
+  const save = async next => { setBusy(true); setErr(); setOk(); try { setD(await api('/admin/pos/stitch-designs', { method: 'PUT', body: next })); setOk('Saved.'); loadDesigns(true) } catch (e) { setErr(e.message) } finally { setBusy(false) } };
   const add = kind => { const v = nw[kind]; if (!v.name.trim()) return setErr('Give the design a name.'); save({ ...d, [kind]: [...d[kind], { id: Math.random().toString(36).slice(2, 10), name: v.name.trim(), image: v.image }] }).then(() => setNw(x => ({ ...x, [kind]: { name: '', image: null } }))) };
   const addOpt = (kind, builtin) => { const v = opt[kind].trim(); if (!v) return setErr('Type the option first.'); if ([...builtin, ...d[kind]].some(x => x.toLowerCase() === v.toLowerCase())) return setErr('That option already exists.'); save({ ...d, [kind]: [...d[kind], v] }).then(() => setOpt(x => ({ ...x, [kind]: '' }))) };
   const removeOpt = (kind, v) => { if (confirm(`Remove “${v}”? Bills that already use it keep the wording.`)) save({ ...d, [kind]: d[kind].filter(x => x !== v) }) };
@@ -34,7 +35,7 @@ export function StitchingDesigns() {
         <button type="button" className="dpos-btn" disabled={busy} onClick={() => add(kind)}>+ Add design</button></div>
     </section>);
   return (<div className="sdz-wrap">{err && <p className="dpos-err" role="alert">{err}</p>}{ok && <p className="dpos-ok" role="status">{ok}</p>}
-    {block('front', 'Front neck designs', FRONT_NECKS)}{block('back', 'Back neck designs', BACK_NECKS)}
+    {block('front', 'Front neck designs', FRONT)}{block('back', 'Back neck designs', BACK)}
     {[['sleeveTypes', 'Sleeve types', SLEEVE_TYPES], ['sleeveLengths', 'Sleeve lengths', SLEEVE_LENGTHS]].map(([kind, title, builtin]) => (
       <section key={kind} className="dpos-card sdz">
         <h2>{title} <small className="sdz-count">({builtin.length} built in · {d[kind].length} yours)</small></h2>

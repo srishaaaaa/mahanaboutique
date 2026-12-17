@@ -358,7 +358,7 @@ export default function pos({ db, auth }) {
   r.get('/pos/customers/:id/history', biller, wrap(async (req, res) => {
     const c = await one(db, 'SELECT id, name, phone, dob::text AS dob, notes FROM pos_customers WHERE id = $1', [id.parse(req.params.id)]);
     if (!c) throw new HttpError(404, 'Customer not found');
-    const sales = await rows(db, `SELECT s.invoice_no AS "invoiceNo", s.total_amount AS total, s.payment_mode AS "paymentMode", s.status, s.is_gst AS "isGst", s.created_at AS "createdAt", s.customer_address AS address,
+    const sales = await rows(db, `SELECT s.invoice_no AS "invoiceNo", s.total_amount AS total, s.payment_mode AS "paymentMode", s.status, s.is_gst AS "isGst", s.created_at AS "createdAt", s.bill_date::text AS "billDate", s.share_token AS "shareToken", s.customer_address AS address,
         (SELECT COALESCE(string_agg(i.name_snapshot || ' ×' || i.quantity, ', '), '') FROM pos_sale_items i WHERE i.sale_id = s.id) AS items,
         EXISTS (SELECT 1 FROM pos_sale_items i WHERE i.sale_id = s.id AND i.variant_snapshot ? 'measure') AS stitching
       FROM pos_sales s WHERE ${PHONE_SQL('s.customer_phone')} = $1 ORDER BY s.id DESC LIMIT 500`, [c.phone]);

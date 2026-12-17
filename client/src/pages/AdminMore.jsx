@@ -1,18 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
-import { useAccess } from '../lib/access';
 import { useApp } from '../context/App';
 import { api, uploadMedia } from '../lib/api';
+import { isEmbed, parseVideo } from '../lib/media';
 import AdminShell, { Icon } from '../components/AdminShell';
 import Modal from '../components/Modal';
 import StaffOnly from '../components/StaffOnly';
+import { useAccess } from '../lib/access';
+import { CategoryCovers } from './AdminMedia';
 
 // Categories ("Taxonomy") and Instagram Reels panels, in the shared admin layout. Authorization is enforced by the API.
 function useGate() {
   const { user, authReady } = useApp(); const access = useAccess(user); const here = useLocation().pathname.replace(/\/$/, '');
   if (!authReady) return <div className="page-pad"><p className="muted">Loading…</p></div>;
   if (!user) return <Navigate to="/login" replace />;
-  // cashiers and stock staff open it only if the owner / an admin has given them this page (Staff dashboard: who sees what)
+  // staff open it only if the owner / an admin has given them this page (Staff dashboard: who sees what)
   if (!['owner', 'admin'].includes(user.role)) { if (!['cashier', 'inventory'].includes(user.role) || (access.loaded && !access.can(here))) return <StaffOnly />; if (!access.loaded) return <div className="page-pad"><p className="muted">Loading…</p></div> }
   return null;
 }
@@ -20,15 +22,16 @@ const Err = ({ children }) => children ? <p className="dpos-err" role="alert">{c
 const Switch = ({ on, onChange, label }) => <button type="button" role="switch" aria-checked={on} aria-label={label} className={`dpos-switch ${on ? 'on' : ''}`} onClick={() => onChange(!on)} />;
 
 function AddModal({ kind, onClose, onDone }) {
-  const [name, setName] = useState(''); const [busy, setBusy] = useState(false); const [err, setErr] = useState();
+  const [name, setName] = useState(''); const [code, setCode] = useState(''); const [busy, setBusy] = useState(false); const [err, setErr] = useState();
   const submit = async e => {
     e.preventDefault(); setBusy(true); setErr();
-    try { await api(kind === 'category' ? '/admin/categories' : '/admin/collections', { method: 'POST', body: { name: name.trim() } }); onDone(); onClose() }
+    try { await api(kind === 'category' ? '/admin/categories' : '/admin/collections', { method: 'POST', body: { name: name.trim(), ...(kind === 'category' ? { code } : {}) } }); onDone(); onClose() }
     catch (x) { setErr(x.issues?.[0]?.message || x.message) } finally { setBusy(false) }
   };
   return (
-    <Modal title={kind === 'category' ? 'Add category' : 'Add collection'} sub={kind === 'category' ? 'A product category such as Sarees or Blouses' : 'A department / collection shown on the storefront (starts hidden)'} onClose={onClose}>
+    <Modal title={kind === 'category' ? 'Add category' : 'Add category'} sub={kind === 'category' ? 'A product category such as Sarees or Blouses' : 'A department / collection shown on the storefront (starts hidden)'} onClose={onClose}>
       <form onSubmit={submit} style={{ display: 'grid', gap: 14 }}>
+        {kind === 'category' && <label className="f">Code (optional) <small className="muted">type it in any search to list this category</small><input value={code} maxLength={12} onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} placeholder="e.g. SAR" /></label>}
         <label className="f">Name<input autoFocus required value={name} maxLength={80} onChange={e => setName(e.target.value)} placeholder={kind === 'category' ? 'e.g. Dupattas' : 'e.g. Festive 2026'} /></label>
         <Err>{err}</Err>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><button type="button" className="dpos-btn ghost" onClick={onClose}>Cancel</button><button className="dpos-btn" disabled={busy || !name.trim()}>{busy ? 'Adding…' : 'Add'}</button></div>
@@ -95,25 +98,22 @@ export function AdminCategories() {
   if (gate) return gate;
   const act = async (fn, msg) => { try { await fn(); if (msg) toast(msg); await load(); loadCatalog?.(); loadSite?.() } catch (e) { setErr(e.message) } };
   return (
-    <AdminShell title="Taxonomy" sub="Manage departments and categories" actions={<button className="dpos-btn" onClick={() => setModal('category')}><Icon n="plus" size={16} />Add category</button>}>
-      <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search departments or categories…" aria-label="Search" />
+    <AdminShell title="Taxonomy" sub="Manage departments and categories" actions={<><input type="search" className="tx-search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search departments or categories…" aria-label="Search" /><button className="dpos-btn" onClick={() => setModal('category')}><Icon n="plus" size={16} />Add category</button></>}>
       <Err>{err}</Err>
       <div className="dpos-tx">
         <div>
           <h2><Icon n="layers" size={20} />Departments</h2>
-          {d && [['Trending collections', d.shelves?.trending, 'Featured pieces on the home page', '/admin/trending', 'Edit pieces'], ['Best Sellers', d.shelves?.best, 'Products marked Best Seller · up to 10', '/admin/billing/inventory', 'Edit in products']].filter(r => match(r[0])).map(([n, c, sub, to, label]) => (
-            <div className="dpos-txc" key={n}>
-              <div><b>{n}</b><small>{c ?? 0} products · {sub} · Live on the site</small></div>
-              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><Link className="dpos-btn ghost sm" to={to}>{label}</Link></div>
-            </div>))}
-          {!d && <p className="dpos-empty">Loading…</p>}
+          {d?.shelves && <>
+            <div className="dpos-txc"><div><b>Trending collections</b><small>{d.shelves.trending} products · Featured pieces on the home page · Live on the site</small></div><Link className="dpos-btn ghost sm" to="/admin/trending">Edit pieces</Link></div>
+            <div className="dpos-txc"><div><b>Best Sellers</b><small>{d.shelves.best} products · Products marked best seller · Up to 10 · Live on the site</small></div><Link className="dpos-btn ghost sm" to="/admin/billing/inventory">Edit in products</Link></div></>}
         </div>
         <div>
           <h2><Icon n="tag" size={20} />Categories</h2>
           {!d ? <p className="dpos-empty">Loading…</p> : !cats.length ? <p className="dpos-empty">No categories found.</p> : cats.map(c => (
             <div className="dpos-txc" key={c.id}>
-              <div><b>{c.name}</b><small>Product category · {c.products} products</small></div>
+              <div><b>{c.name}{c.code && <span className="cat-code">{c.code}</span>}</b><small>Product category · {c.products} products</small></div>
               <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                <button className="dpos-btn ghost sm" onClick={() => { const v = window.prompt(`Search code for ${c.name} (letters and digits, e.g. SAR). Leave empty to remove it.`, c.code || ''); if (v !== null) act(() => api(`/admin/categories/${c.id}`, { method: 'PATCH', body: { code: v.trim() } }), 'Code saved.') }}>{c.code ? 'Code' : '+ Code'}</button>
                 <button className="dpos-btn ghost sm" onClick={() => setEdit({ kind: 'category', item: c })}>Edit pieces</button>
                 <Switch on={c.active} label={`${c.name} active`} onChange={on => act(() => api(`/admin/categories/${c.id}`, { method: 'PATCH', body: { active: on } }))} />
                 <button className="dpos-trash" aria-label={`Delete ${c.name}`} onClick={() => confirm(`Delete the category “${c.name}”? ${c.products ? `${c.products} product(s) will become uncategorised (they are not deleted).` : ''}`) && act(() => api(`/admin/categories/${c.id}`, { method: 'DELETE' }), 'Category deleted.')}><Icon n="trash" size={18} /></button>
@@ -121,8 +121,9 @@ export function AdminCategories() {
             </div>))}
         </div>
       </div>
+      <div className="adm" style={{ marginTop: 18 }}><CategoryCovers /></div>
       {edit && <PiecesModal kind={edit.kind} item={edit.item} onClose={() => setEdit(null)} onDone={() => { toast('Saved.'); load(); loadCatalog?.() }} />}
-      {modal && <AddModal kind={modal} onClose={() => setModal(null)} onDone={() => { toast(modal === 'category' ? 'Category added.' : 'Collection added.'); load(); loadCatalog?.() }} />}
+      {modal && <AddModal kind={modal} onClose={() => setModal(null)} onDone={() => { toast(modal === 'category' ? 'Category added.' : 'Category added.'); load(); loadCatalog?.() }} />}
     </AdminShell>
   );
 }
@@ -131,9 +132,11 @@ export function AdminCategories() {
 const REEL_MAX = 24, PHOTO_MAX = 24;
 
 // Reels & Photo Gallery: up to 24 videos (shown first on the home page) and up to 24 photos (shown after them), each in its own slots.
+// The home page shows six of each and a "Load more" button for the rest.
 export function AdminReels() {
   const gate = useGate(); const { toast, loadSite } = useApp();
-  const [s, setS] = useState(null); const [busy, setBusy] = useState(null); const [err, setErr] = useState(); const input = useRef(); const target = useRef({ kind: 'video', i: 0 }); const [link, setLink] = useState('');
+  const [s, setS] = useState(null); const [busy, setBusy] = useState(null); const [err, setErr] = useState(); const input = useRef(); const target = useRef({ kind: 'video', i: 0 });
+  const [link, setLink] = useState('');
   useEffect(() => { if (!gate) api('/store').then(setS).catch(e => setErr(e.message)) }, [gate]);
   if (gate) return gate;
   const posts = s?.social?.instagram?.posts || [];
@@ -157,26 +160,23 @@ export function AdminReels() {
   };
   const remove = async (kind, i) => { if (!confirm('Remove this from the home page?')) return; setBusy(kind + i); setErr(); try { await save({ ...lists, [kind]: lists[kind].filter((_, n) => n !== i) }); toast('Removed.') } catch (e) { setErr(e.message) } finally { setBusy(null) } };
   const addLink = async () => {
-    const m = link.trim().match(/instagram\.com\/(?:reels?|p|tv)\/([A-Za-z0-9_-]+)/i);
-    if (!m) return setErr('That does not look like an Instagram reel link. Copy it from Instagram: Share → Copy link.');
-    if (lists.video.length >= REEL_MAX) return setErr('You already have 24 reels. Remove one first.');
+    const url = link.trim(); if (!url) return;
+    if (!/^https?:\/\//i.test(url)) return setErr('Paste a full link that starts with https://');
+    if (lists.video.length >= REEL_MAX) return setErr(`You already have ${REEL_MAX} reels. Remove one first.`);
     setBusy('link'); setErr();
-    try {
-      const item = { embed: `https://www.instagram.com/reel/${m[1]}/embed`, href: `https://www.instagram.com/reel/${m[1]}/`, alt: 'Instagram reel' };
-      await save({ ...lists, video: [...lists.video, item] }); setLink(''); toast('Reel added. It plays on the home page.');
-    } catch (e) { setErr(e.message) } finally { setBusy(null) }
+    try { await save({ ...lists, video: [...lists.video, { video: url, alt: 'Boutique reel' }] }); setLink(''); toast('Reel added.') } catch (e) { setErr(e.message) } finally { setBusy(null) }
   };
   const pick = (kind, i) => { target.current = { kind, i }; input.current.accept = kind === 'video' ? 'video/mp4,video/webm' : 'image/jpeg,image/png,image/webp'; input.current.click() };
   const grid = (kind, max, noun) => {
     const cur = lists[kind];
     return (
       <div className="dpos-reels six">
-        {Array.from({ length: Math.min(max, cur.length + 1) }, (_, i) => { // the added ones plus a single box to add the next
+        {Array.from({ length: Math.min(max, Math.max(6, cur.length + 1)) }, (_, i) => {
           const p = cur[i]; const live = !!p; const canAdd = i <= cur.length; const key = kind + i;
           return (
             <section className="dpos-reel" key={key}>
               <header><span>{noun.toUpperCase()} {i + 1}</span>{live && <span className="dpos-live">LIVE</span>}</header>
-              <div className="media">{!s ? 'Loading…' : p?.embed ? <iframe src={p.embed} title={p.alt || `Reel ${i + 1}`} loading="lazy" scrolling="no" allowFullScreen /> : p?.video ? <video src={p.video} muted loop playsInline controls preload="metadata" /> : p?.image ? <img src={p.image} alt={p.alt || `${noun} ${i + 1}`} /> : <span>{canAdd ? `Empty — add a ${noun.toLowerCase()}` : `Fill ${noun.toLowerCase()} ${cur.length + 1} first`}</span>}</div>
+              <div className="media">{!s ? 'Loading…' : p?.embed ? <iframe src={p.embed} title={`Reel ${i + 1}`} loading="lazy" scrolling="no" allowFullScreen /> : p?.video ? (isEmbed(p.video) ? <iframe src={parseVideo(p.video).embed.replace('autoplay=1', 'autoplay=0')} title={`Reel ${i + 1}`} allowFullScreen /> : <video src={p.video} muted loop playsInline controls preload="metadata" />) : p?.image ? <img src={p.image} alt={p.alt || `${noun} ${i + 1}`} /> : <span>{canAdd ? `Empty — add a ${noun.toLowerCase()}` : `Fill ${noun.toLowerCase()} ${cur.length + 1} first`}</span>}</div>
               <footer>
                 <button className="dpos-btn ghost sm" disabled={busy !== null || !canAdd || !s} onClick={() => pick(kind, i)}>{busy === key ? 'Uploading…' : live ? '↻ Replace' : '+ Upload'}</button>
                 {live && <a className="dpos-btn ghost sm" href={p.href || p.video || p.image} target="_blank" rel="noopener noreferrer" aria-label="Preview"><Icon n="eye" size={14} /></a>}
@@ -191,10 +191,12 @@ export function AdminReels() {
     <AdminShell title="Reels & Photo Gallery" sub="Add up to 24 reels (videos) and up to 24 photos. The home page shows 6 of each first, with a View all button for the rest.">
       <Err>{err}</Err>
       <input ref={input} type="file" hidden onChange={e => { const f = e.target.files[0]; e.target.value = ''; if (f) upload(target.current.kind, target.current.i, f) }} />
-      <h2 className="serif adm-h2">Reels <span className="muted small">({lists.video.length} of {REEL_MAX} · MP4 or WebM, max 4 MB each; compress to 720p first)</span></h2>
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '0 0 14px' }}>
-        <input value={link} onChange={e => setLink(e.target.value)} onKeyDown={e => e.key === 'Enter' && addLink()} placeholder="Paste an Instagram reel link, e.g. https://www.instagram.com/reel/…" aria-label="Instagram reel link" style={{ flex: '1 1 320px', padding: '11px 14px', borderRadius: 10, border: '1px solid rgba(0,0,0,.2)' }} />
-        <button className="dpos-btn" disabled={busy !== null || !link.trim() || !s} onClick={addLink}>{busy === 'link' ? 'Adding…' : '+ Add reel link'}</button>
+      <div className="rl-head">
+      <h2 className="serif adm-h2">Reels <span className="muted small">({lists.video.length} of {REEL_MAX} · upload MP4/WebM (max 4 MB) or paste a link)</span></h2>
+      <div className="dpos-linkrow">
+        <input type="url" value={link} onChange={e => setLink(e.target.value)} onKeyDown={e => e.key === 'Enter' && addLink()} placeholder="Paste a reel link: Instagram reel, YouTube or a direct .mp4 link" aria-label="Reel link" />
+        <button className="dpos-btn" onClick={addLink} disabled={busy !== null || !s || !link.trim()}>{busy === 'link' ? 'Adding…' : 'Add reel'}</button>
+      </div>
       </div>
       {grid('video', REEL_MAX, 'Reel')}
       <h2 className="serif adm-h2" style={{ marginTop: 28 }}>Photo gallery <span className="muted small">({lists.photo.length} of {PHOTO_MAX} · JPEG, PNG or WebP)</span></h2>

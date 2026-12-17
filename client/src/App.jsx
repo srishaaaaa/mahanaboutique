@@ -28,7 +28,7 @@ const A = {
   pos: lazyEl(() => import('./pages/AdminPos')), invoice: lazyEl(() => import('./pages/InvoicePage')), coupon: lazyEl(() => import('./pages/CouponPage')),
   orders: lazyEl(store, 'AdminOrders'), reviews: lazyEl(store, 'AdminReviews'), users: lazyEl(store, 'AdminUsers'),
   categories: lazyEl(more, 'AdminCategories'), reels: lazyEl(more, 'AdminReels'),
-  storefront: lazyEl(media, 'AdminStorefront'), trending: lazyEl(media, 'AdminTrending'), sitetext: lazyEl(media, 'AdminSiteText'), enquiries: lazyEl(media, 'AdminEnquiries'), sample: lazyEl(media, 'AdminSample'),
+  storefront: lazyEl(media, 'AdminStorefront'), trending: lazyEl(media, 'AdminTrending'), sitetext: lazyEl(media, 'AdminSiteText'), enquiries: lazyEl(media, 'AdminEnquiries'), subscribers: lazyEl(media, 'AdminSubscribers'), sample: lazyEl(media, 'AdminSample'),
 };
 
 // The admin panel opens on Online orders for owners and admins; cashiers and inventory staff have no access to it, so they open Billing.
@@ -78,6 +78,8 @@ export default function App() {
           <Route path="/admin/storefront" element={A.storefront} />
           <Route path="/admin/trending" element={A.trending} />
           <Route path="/admin/site-text" element={A.sitetext} />
+          <Route path="/admin/subscribers" element={A.subscribers} />
+          <Route path="/admin/delivery" element={<Navigate to="/admin/billing/delivery" replace />} />
           <Route path="/admin/enquiries" element={A.enquiries} />
           <Route path="/admin/sample" element={A.sample} />
           <Route path="/invoice/:token" element={A.invoice} />

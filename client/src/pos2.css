@@ -26,13 +26,13 @@
 .dpos-k4 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) }
 .dpos-card2 { background: #fff; border: 1px solid var(--d-line); border-radius: 22px; padding: 18px 20px; display: grid; gap: 14px; align-content: space-between; min-height: 130px }
 .dpos-card2 .t { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase }
-.dpos-card2 .ic { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #efecf3; flex: none }
+.dpos-card2 .ic { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #eceef3; flex: none }
 .dpos-card2 .v { font-size: 30px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; overflow-wrap: anywhere } .dpos-card2 .v.txt { font-size: 20px }
 .dpos-card2 .s { font-size: 12px; color: var(--d-mut) }
 .dpos-card2.net { background: linear-gradient(135deg, #0a9a68, #0d1f1a); color: #fff; border: 0 } .dpos-card2.net .ic { background: rgba(255, 255, 255, .18) } .dpos-card2.net .s { color: rgba(255, 255, 255, .85) }
 .dpos-card2.gstc { border-color: #d9d4e8 } .dpos-card2.nong { border-color: #bfe8d8 } .dpos-card2.nong .v { color: #0a8a5c } .dpos-card2.exp { border-color: #efc3b3 } .dpos-card2.exp .v { color: #b3261e }
 .dpos-formula { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; background: #fff; border: 1px solid var(--d-line); border-radius: 16px; padding: 12px 16px; font-size: 14px }
-.dpos-formula b.tag { background: #e8e6fb; color: #3453b8; border-radius: 8px; padding: 4px 10px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase }
+.dpos-formula b.tag { background: #e8e6fb; color: #2d3e76; border-radius: 8px; padding: 4px 10px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase }
 .dpos-formula .np { color: #0a8a5c; font-weight: 800; font-family: ui-monospace, monospace }
 .dpos-split { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr); gap: 18px; align-items: start } @media (max-width: 1099px) { .dpos-split { grid-template-columns: 1fr } }
 .dpos-ch { display: flex; align-items: flex-end; gap: 6px; height: 190px; padding-top: 22px }
@@ -81,3 +81,4 @@
 
 /* the "sample" pill sits under the product name instead of being squeezed into the 52px photo column */
 .dpos .adm-list button .adm-sample { grid-column: 2 / -1; justify-self: start; white-space: nowrap }
+
