@@ -926,9 +926,15 @@ html body .od-sent { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color:
 .toast-tx { display: grid; gap: 1px } .toast-tx b { font-size: 13px; font-weight: 700; color: #1c284f } .toast-tx span { font-size: 12.5px; color: #3f4350; font-weight: 500 }
 @media (max-width: 560px) { .toasts { right: 12px !important; left: 12px !important; width: auto !important; justify-items: stretch !important } .toast { min-width: 0 } }
 
-/* Tablets: the banner's pieces keep their own height instead of stretching to fill it */
-@media (min-width: 700px) and (max-width: 900px) {
-  .wb-in { align-content: start }
-  .wb-copy { align-content: start; align-self: start }
-  .wb-badge { align-self: start }
+/* Tablets: copy on the left, centred by height, and the model standing full on the right, like the desktop banner */
+@media (min-width: 700px) and (max-width: 1024px) {
+  html body .wb-in { display: block; height: clamp(600px, 84vw, 740px); min-height: 0; padding: 0 }
+  html body .wb-copy { position: absolute; display: grid; align-content: center; justify-items: start; text-align: left; inset: 84px auto 0 clamp(32px, 5.5vw, 52px); translate: none; width: 43%; padding: 0; gap: 16px; z-index: 3 }
+  html body .wb-copy > * { margin: 0; grid-area: auto; max-width: 100%; min-width: 0; text-align: left }
+  html body .wb-t { font-size: clamp(40px, 6vw, 54px); line-height: 1.04 }
+  html body .wb-desc { font-size: clamp(14px, 1.9vw, 17px); line-height: 1.6; max-width: 17.5em }
+  html body .wb-sub { font-size: 10px; line-height: 1.7 }
+  html body .wb-acts { display: flex; flex-flow: row wrap; align-items: center; justify-content: flex-start; gap: 14px 18px; padding: 0 }
+  html body .wb-photo { position: absolute; inset: auto -7% 0 auto; width: 60%; height: calc(100% - 92px); max-width: none; margin: 0; object-fit: cover; object-position: 50% 0; -webkit-mask-image: none; mask-image: none }
+  html body .wb-trust, html body .wb-aura { display: none }
 }
