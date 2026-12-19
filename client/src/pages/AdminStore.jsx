@@ -16,7 +16,7 @@ import RowActions from '../components/RowActions';
 import { OnlineRowTools } from './PosOrders';
 
 // Online-store admin panels (orders, reviews, users, store settings) in the shared admin layout. Authorization is enforced by the API.
-const STATUSES = ['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
+const STATUSES = ['pending', 'confirmed', 'packed', 'shipped', 'cancelled']; // an order is tracked until it is shipped
 const when = d => new Date(d).toLocaleDateString('en-SG');
 
 function useGate() {
@@ -69,7 +69,7 @@ function WebOrderDetails({ no, onClose }) {
 
 export function AdminOrders() {
   const gate = useGate(); const { user } = useApp(); const manager = ['owner', 'admin'].includes(user?.role); const [ship, setShip] = useState(null); const [web, setWeb] = useState(null); const [n, setN] = useState(0); const [s, setS] = useState(); const [o, setO] = useState(null); const [e, setE] = useState(); const [per, setPer] = usePeriod('all'); const [pay, setPay] = useState('all'); const [qo, setQo] = useState(''); const [qe, setQe] = useState(''); const [sf, setSf] = useState('all');
-  useEffect(() => { if (!gate) Promise.all([api('/admin/stats'), api('/admin/orders')]).then(([a, b]) => { setS(a); setO(b) }).catch(x => setE(x.message)) }, [gate, n]);
+  useEffect(() => { if (!gate) Promise.all([api('/admin/stats'), api('/admin/orders')]).then(([a, b]) => { setS(a); setO(b.map(x => x.status === 'delivered' ? { ...x, status: 'shipped' } : x)) }).catch(x => setE(x.message)) }, [gate, n]);
   if (gate) return gate;
   const shownO = (o || []).filter(x => inPeriod(x.created_at, per) && (pay === 'all' || (pay === 'paid' ? x.payment_status === 'paid' : x.payment_status !== 'paid')) && (sf === 'all' || x.status === sf) && (!qo.trim() || String(x.invoiceNo || '').toLowerCase().includes(qo.trim().toLowerCase()) || String(x.order_number || '').toLowerCase().includes(qo.trim().toLowerCase())) && (!qe.trim() || String(x.email || '').toLowerCase().includes(qe.trim().toLowerCase())));
   return (
@@ -82,14 +82,14 @@ export function AdminOrders() {
           const inP = (o || []).filter(x => inPeriod(x.created_at, per));
           const paid = inP.filter(x => x.payment_status === 'paid' && x.status !== 'cancelled');
           const sales = paid.reduce((t, x) => t + (x.total || 0), 0);
-          const toShip = paid.filter(x => !['shipped', 'delivered', 'cancelled'].includes(x.status));
-          const shipped = inP.filter(x => x.status === 'shipped').length, delivered = inP.filter(x => x.status === 'delivered').length;
+          const toShip = paid.filter(x => !['shipped', 'cancelled'].includes(x.status));
+          const shipped = inP.filter(x => x.status === 'shipped').length;
           const k = (label, value, sub, tone = '') => <div className={`dpos-kpi ol-k ${tone}`}><span>{label}</span><b>{o ? value : '…'}</b>{o && <small>{sub}</small>}</div>;
           return <>
             {k('Orders', inP.length, `${paid.length} paid · ${inP.filter(x => x.payment_status !== 'paid' && x.status !== 'cancelled').length} awaiting payment`)}
             {k('Sales (paid)', inr(sales), paid.length ? `Average order ${inr(Math.round(sales / paid.length))}` : 'No paid orders yet', 'ok')}
             {k('To pack & ship', toShip.length, toShip.length ? `${toShip.filter(x => x.status === 'packed').length} packed · ${toShip.filter(x => x.status !== 'packed').length} to pack` : 'Nothing waiting', toShip.length ? 'due' : '')}
-            {k('Delivered', delivered, `${shipped} shipped, on the way`)}
+            {k('Shipped', shipped, shipped ? 'Sent to customers' : 'Nothing shipped yet')}
           </>;
         })()}
       </div>
@@ -117,7 +117,13 @@ export function AdminOrders() {
 
 export function AdminReviews() {
   const gate = useGate(); const [rv, setRv] = useState(null); const [f, setF] = useState('pending'); const [e, setE] = useState(); const [per, setPer] = usePeriod('all');
-  useEffect(() => { if (!gate) api('/admin/reviews').then(setRv).catch(x => setE(x.message)) }, [gate]);
+  // new reviews show up without reloading: every minute, and whenever this tab is opened again
+  useEffect(() => {
+    if (gate) return;
+    const load = first => document.visibilityState === 'visible' || first === true ? api('/admin/reviews').then(setRv).catch(x => { if (first === true) setE(x.message) }) : null;
+    load(true); const t = setInterval(load, 60000); document.addEventListener('visibilitychange', load);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', load) };
+  }, [gate]);
   const shown = useMemo(() => (rv || []).filter(r => inPeriod(r.created_at, per) && (f === 'all' || (f === 'pending' ? r.status === 'pending' : r.status === 'published'))), [rv, f, per]);
   if (gate) return gate;
   const moderate = async (id, status) => { try { await api(`/admin/reviews/${id}`, { method: 'PATCH', body: { status } }); setRv(l => l.map(r => r.id === id ? { ...r, status } : r)) } catch (x) { setE(x.message) } };

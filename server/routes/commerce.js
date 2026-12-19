@@ -67,14 +67,24 @@ export function commerceRoutes(ctx) {
     if (!paid) return res.json({ ok: false, pending: true }); // e.g. a PayNow transfer still clearing: the webhook finishes it
     const result = await markPaid(db, { provider: payments.name, providerOrderId: paid.providerOrderId, providerPaymentId: paid.providerPaymentId });
     await syncWebOrders(db, { force: true }).catch(() => {}); // the paid order becomes an online bill with an invoice
+    let invoice = null;
     if (result.status === 'paid') {
+      invoice = await one(db, 'SELECT s.share_token AS "invoiceToken", s.invoice_no AS "invoiceNo" FROM pos_sales s JOIN orders o ON o.id = s.web_order_id WHERE o.order_number = $1', [result.orderNumber]).catch(() => null);
       const cart = await resolveCart(ctx, req, res);
       if (cart) await db.query('DELETE FROM cart_items WHERE cart_id = $1', [cart.id]);
     }
-    res.json({ ok: result.status === 'paid', ...result });
+    res.json({ ok: result.status === 'paid', ...result, ...(invoice || {}) });
   }));
 
-  r.get('/orders', auth.required, wrap(async (req, res) => res.json(await ordersForUser(db, req.user.id))));
+  r.get('/orders', auth.required, wrap(async (req, res) => {
+    let list = await ordersForUser(db, req.user.id);
+    // a paid order whose invoice step failed gets its invoice now, so "Download invoice" is always there
+    if (list.some(o => o.payment_status === 'paid' && !o.invoiceToken)) {
+      await syncWebOrders(db, { force: true }).catch(() => {});
+      list = await ordersForUser(db, req.user.id);
+    }
+    res.json(list);
+  }));
   r.get('/orders/:number', auth.required, wrap(async (req, res) => {
     const o = (await ordersForUser(db, req.user.id)).find(x => x.order_number === req.params.number);
     if (!o) throw new HttpError(404, 'Order not found'); // other customers' orders are indistinguishable from missing ones

@@ -5,6 +5,7 @@ import { api } from '../lib/api';
 import { inr } from '../lib/format';
 import ProductCard from '../components/ProductCard3D';
 import { BagLines, BagTotals, ShippingNote } from '../components/CartDrawer';
+import InvoiceDownload from '../components/InvoiceDownload';
 import GoogleSignIn from '../components/GoogleSignIn';
 import { ReviewModal } from '../components/CustomerReviews';
 
@@ -73,23 +74,25 @@ const FIELDS = [['email', 'Email', 'email'], ['name', 'Full name', 'name'], ['ph
 // The order is built from the SERVER cart; the browser sends only contact + address.
 // Phase 4 rebuilds this into the full multi-step checkout.
 // Right after a paid order: the pieces just bought can be reviewed straight away (the review window also opens by itself, once).
-function ReviewPrompt() {
+function ReviewPrompt({ order }) {
   const { user, setReviewOpen } = useApp();
-  const [list, setList] = useState(null);
+  const [list, setList] = useState(null); const [sent, setSent] = useState(false);
+  useEffect(() => { const f = e => { setSent(true); setList(l => (l || []).filter(p => p.slug !== e.detail)) }; addEventListener('mahana:reviewed', f); return () => removeEventListener('mahana:reviewed', f) }, []);
   useEffect(() => {
     if (!user) return undefined;
     let t;
-    api('/reviews/eligible').then(l => { setList(l); if (l.length) t = setTimeout(() => setReviewOpen(true), 1100) }).catch(() => setList([]));
+    api('/reviews/eligible').then(all => { const l = all.filter(p => p.orderNumber === order); setList(l); if (l.length) t = setTimeout(() => setReviewOpen(true), 1100) }).catch(() => setList([]));
     return () => clearTimeout(t);
   }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!list?.length) return null;
+  if (!list?.length && !sent) return null;
   return (
-    <div className="rv-after">
-      <p className="eyebrow">HOW WAS IT?</p>
-      <h3 className="serif">Review your purchase</h3>
-      <ul>{list.slice(0, 4).map(p => <li key={p.slug}>{p.name}</li>)}</ul>
-      <button type="button" className="btn solid" onClick={() => setReviewOpen(true)}>WRITE A REVIEW</button>
-    </div>
+    <section className="od-rev" aria-labelledby="od-rev-h">
+      <h2 id="od-rev-h">Review your purchase</h2>
+      {sent && <p className="od-sent" role="status">Thank you! Your review has been sent and will appear in our reviews once approved.</p>}
+      {list.length > 0 && <ul>{list.slice(0, 4).map(p => <li key={p.slug}>{p.name}</li>)}</ul>}
+      {list.length > 0 && <button type="button" className="od-link" onClick={() => setReviewOpen(true)}><span aria-hidden="true">★</span> Write a review</button>}
+      {sent && <a className="od-link" href="/#reviews">See customer reviews</a>}
+    </section>
   );
 }
 
@@ -109,7 +112,7 @@ export function Checkout() {
     if (!sessionId) return;
     let alive = true;
     api('/payments/verify', { method: 'POST', body: verifyBody })
-      .then(async v => { if (!alive) return; if (v.ok) { await loadCart(); setDone(v.orderNumber || true) } else setPending(true) })
+      .then(async v => { if (!alive) return; if (v.ok) { await loadCart(); setDone({ no: v.orderNumber || '', token: v.invoiceToken, inv: v.invoiceNo }) } else setPending(true) })
       .catch(x => alive && setErr(x.message))
       .finally(() => alive && setConfirming(false));
     return () => { alive = false };
@@ -142,7 +145,18 @@ export function Checkout() {
     }
   }
   if (confirming) return <div className="empty page-pad" role="status"><p className="serif big">Confirming your payment…</p><p className="muted">Please keep this page open.</p></div>;
-  if (done) return <div className="empty page-pad"><p className="serif big">Thank you.</p><p>{done === true ? 'Your order is confirmed.' : <>Order {done} is confirmed.</>}</p><ReviewPrompt /><Link className="btn dark" to="/shop">CONTINUE SHOPPING</Link><ReviewModal /></div>;
+  if (done) return (
+    <div className="od-page">
+      <div className="od-card">
+        <span className="od-tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
+        <h1 className="serif">Thank you!</h1>
+        <p className="od-sub">Your order is confirmed.</p>
+        {done.no && <p className="od-no"><span>Order number</span><b>{done.no}</b></p>}
+        <div className="od-btns"><InvoiceDownload token={done.token} number={done.inv} className="od-btn solid">Download invoice</InvoiceDownload><Link className={`od-btn ${done.token ? '' : 'solid'}`} to="/account?tab=orders">View my orders</Link><Link className="od-btn" to="/shop">Continue shopping</Link></div>
+        <ReviewPrompt order={done.no} />
+      </div>
+      <ReviewModal />
+    </div>);
   if (pending) return <div className="empty page-pad"><p className="serif big">Payment received, confirming.</p><p className="muted">Your bank is still clearing the payment (PayNow can take a moment). Your order is reserved and will be confirmed automatically.{user ? ' You can follow it under My Account.' : ''}</p><Link className="btn dark" to="/shop">CONTINUE SHOPPING</Link></div>;
   if (!authReady || cartInfo.pending) return null; // the bag is still loading
   if (!cart.length) return <Navigate to="/shop" replace />;
@@ -209,12 +223,12 @@ export function Auth({ mode }) {
         <p className="eyebrow">{reg ? 'JOIN' : 'WELCOME BACK'}</p>
         <h1 className="serif">{reg ? 'Create your account' : 'Sign in'}</h1>
         {buying && <p className="auth-need" role="status">Please {reg ? 'create an account' : 'sign in'} to complete your purchase. Your bag is saved.</p>}
+        <GoogleSignIn or={reg ? 'or sign up with email' : 'or sign in with email'} onError={setErr} onDone={u => { signIn(u); toast('Welcome to MAHANA.'); nav(dest(u), { replace: !!back }) }} />
         {reg && <label className="field"><span>Full name</span><input autoComplete="name" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></label>}
         <label className="field"><span>Email</span><input type="email" required autoComplete="email" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></label>
         <label className="field"><span>Password</span><span className="pw"><input type={show ? 'text' : 'password'} required minLength={8} autoComplete={reg ? 'new-password' : 'current-password'} value={f.password} onChange={e => setF({ ...f, password: e.target.value })} /><button type="button" className="pw-eye" aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show} onClick={() => setShow(v => !v)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" />{show && <path d="M3 3l18 18" />}</svg></button></span></label>
         {err && <p role="alert" className="err">{err}</p>}
         <button className="btn solid wide" disabled={busy}>{busy ? 'ONE MOMENT…' : reg ? 'CREATE ACCOUNT' : 'SIGN IN'}</button>
-        <GoogleSignIn onError={setErr} onDone={u => { signIn(u); toast('Welcome to MAHANA.'); nav(dest(u), { replace: !!back }) }} />
         <p className="muted small center">{reg ? <>Already have an account? <Link className="link-u" to={back ? `/login?next=${encodeURIComponent(back)}` : '/login'}>Sign in</Link></> : <>New to MAHANA? <Link className="link-u" to={back ? `/register?next=${encodeURIComponent(back)}` : '/register'}>Create an account</Link></>}</p>
       </form>
     </div>

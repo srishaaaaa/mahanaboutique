@@ -91,7 +91,7 @@ html body .ax .ax-field input.ro { background: #f7edea; color: var(--ax-mute) }
 .ax .ax-order-no { font-weight: 800; font-size: 15px; color: var(--ax-ink) }
 .ax .ax-order-t { font-family: var(--serif); font-size: 22px; font-weight: 700; white-space: nowrap; color: var(--ax-ink) }
 .ax .ax-order-items { font-size: 13.5px; color: #3d404a; line-height: 1.5 }
-.ax .ax-steps { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr) }
+.ax .ax-steps { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr) }
 .ax .ax-steps li { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center }
 .ax .ax-steps li::before { content: ''; position: absolute; top: 6px; right: 50%; left: -50%; height: 2px; background: #e0e2e8 }
 .ax .ax-steps li:first-child::before { display: none }
@@ -217,3 +217,6 @@ html body:has(.account.ax) main.page, html body .account.ax { background: #f4f2f
 .ax .ax-hero .ax-stats > * > span:last-child { white-space: nowrap }
 @media (min-width: 1100px) { .ax .ax-hero .ax-stats { grid-template-columns: repeat(4, minmax(max-content, 1fr)) } .ax .ax-hero .ax-stats > * { grid-template-columns: 36px max-content } }
 @media (max-width: 699px) { html body .account.ax { padding-top: 96px !important } }
+/* invoice download on a paid order */
+.ax .ax-inv { margin-top: 4px; padding-top: 12px; border-top: 1px solid #e6e9f2 } .ax .ax-dl { width: 100%; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid #1c284f; border-radius: 999px; background: #fff; color: #1c284f; font-size: 13.5px; font-weight: 700; cursor: pointer } .ax .ax-dl:hover { background: #eff2fa } .ax .ax-dl:disabled { opacity: .6 } .ax .inv-dl-err { display: block; margin-top: 6px; color: #b3261e }
+@media (min-width: 641px) { .ax .ax-dl { width: auto; padding: 0 22px } }
