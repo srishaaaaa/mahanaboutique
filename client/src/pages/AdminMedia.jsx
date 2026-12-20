@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { POLICY_DEFAULTS } from '../lib/policyDefaults';
 import TrendingBoard from '../components/TrendingBoard';
 import ExportCsv from '../components/ExportCsv';
 import { Link, Navigate, useLocation } from 'react-router-dom';
@@ -361,7 +362,7 @@ const POLICY_PAGES = [['shipping-returns', 'Shipping and returns'], ['terms', 'T
 
 function PolicyEditor({ slug, label, toast }) {
   const [p, setP] = useState(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState();
-  useEffect(() => { api('/pages/' + slug).then(d => setP({ title: d.title || label, body: d.body || '' })).catch(() => setP({ title: label, body: '' })) }, [slug, label]);
+  useEffect(() => { api('/pages/' + slug).then(d => setP({ title: d.title || label, body: d.body || POLICY_DEFAULTS[slug] || '' })).catch(() => setP({ title: label, body: POLICY_DEFAULTS[slug] || '' })) }, [slug, label]);
   const save = async () => { setBusy(true); setErr(); try { await api('/admin/pages/' + slug, { method: 'PUT', body: { title: p.title.trim() || label, body: p.body } }); toast(`${label} saved.`) } catch (e) { setErr(e.message) } finally { setBusy(false) } };
   if (!p) return <p className="muted small">Loading…</p>;
   return (

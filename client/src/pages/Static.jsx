@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { POLICY_DEFAULTS } from '../lib/policyDefaults';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { brand, media } from '../config/content';
@@ -91,7 +92,7 @@ export function NotFound() {
   return <div className="empty page-pad"><p className="eyebrow">404</p><p className="serif big">This corner of the world does not exist.</p><Link className="btn dark" to="/">RETURN HOME</Link></div>;
 }
 
-// Policy text is written by the store in the admin; nothing legal is invented here.
+// Policy text: the store's own text from the admin, or the standard wording (lib/policyDefaults.js) until it saves one.
 // "## " lines become headings, "- " lines become bullet points, blank lines split paragraphs
 function PolicyBody({ text }) {
   return <div className="policy-body">{String(text || '').split(/\n{2,}/).map((blk, i) => {
@@ -118,9 +119,7 @@ export function Policy({ slug, title }) {
       <p className="eyebrow">POLICIES</p>
       <h1 className="serif">{state.title || title}</h1>
       {state.s === 'loading' && <p className="muted">Loading…</p>}
-      {state.s === 'missing' && <p className="muted">This policy has not been published yet. Please check back soon, or contact the boutique.</p>}
-      {state.s === 'error' && <p role="alert" className="err">This page could not be loaded.</p>}
-      {state.s === 'ready' && <PolicyBody text={state.body} />}
+      {state.s !== 'loading' && <PolicyBody text={String(state.body || '').trim() || POLICY_DEFAULTS[slug]} />}
     </div>
   );
 }
