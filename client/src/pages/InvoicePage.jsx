@@ -18,7 +18,7 @@ import '../invoice.css';
 
 const phoneShown = p => { const d = String(p || '').replace(/\D/g, ''); return d.length === 8 ? `+65 ${d.slice(0, 4)} ${d.slice(4)}` : p || '' };
 const waNum = p => { const d = String(p || '').replace(/\D/g, ''); return d.length === 8 ? '65' + d : d };
-// sheet invoices show whole dollars without ".00" (S$899), and cents when there are any (S$2,988.51)
+// sheet invoices show whole dollars without ".00" ($899), and cents when there are any ($2,988.51)
 const rs = v => { const t = money(v); return Math.round(v) % 100 === 0 ? t.replace(/\.00$/, '') : t };
 const amt = v => v < 0 ? `- ${rs(-v)}` : rs(v);
 
@@ -133,7 +133,7 @@ export function A4Doc({ sale, shop }) {
         sale.status === 'voided' ? ['bad', 'VOID'] : open ? (sale.status === 'cancelled' ? ['bad', 'CANCELLED'] : ['warn', 'BALANCE DUE']) : ['ok', 'PAID'],
         ['plain', sale.channel === 'wholesale' ? 'WHOLESALE' : sale.source === 'online' ? 'ONLINE' : 'IN-STORE']]} />
       <table className="bd-items">
-        <thead><tr><th>#</th><th>ITEM</th>{gst && <th className="c">GST %</th>}{gst && <th className="r">MRP (S$)</th>}<th className="c">QTY</th><th className="r">RATE</th><th className="r">AMOUNT</th></tr></thead>
+        <thead><tr><th>#</th><th>ITEM</th>{gst && <th className="c">GST %</th>}{gst && <th className="r">MRP ($)</th>}<th className="c">QTY</th><th className="r">RATE</th><th className="r">AMOUNT</th></tr></thead>
         <tbody>{sale.items.map((i, n) => (
           <Fragment key={n}><tr className={i.variant?.measure ? 'has-msr' : ''}><td className="n">{n + 1}</td>
             <td className="d">{i.name}{variantText(i.variant)}{i.returnedQty > 0 && <em className="bd-retag">{i.returnedQty === i.quantity ? 'RETURNED' : `${i.returnedQty} RETURNED`}</em>}</td>

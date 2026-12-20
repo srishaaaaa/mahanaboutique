@@ -1171,7 +1171,7 @@
 
 /* buttons on the beige cards: navy like the Bag button, not gold */
 .home :is(.nt-pill, .nx-btn), .home > :is(.nx-ed, .nx-story) .nx-btn { background: linear-gradient(135deg, #2d3e76, #0f1a45); color: #fff; box-shadow: 0 10px 24px rgba(15, 26, 69, .3), inset 0 1px 0 rgba(255, 255, 255, .18) }
-.home :is(.nt-pill, .nx-btn):hover:not(:disabled) { background: linear-gradient(135deg, #a65f4e, #8f0f1a); color: #fff }
+.home :is(.nt-pill, .nx-btn):hover:not(:disabled) { background: linear-gradient(135deg, #3a5099, #1c284f); color: #fff }
 .home .nx-btn b { background: rgba(239, 195, 179, .22); color: #efc3b3 }
 .home .nt-pill.off { background: rgba(15, 26, 69, .08); color: rgba(15, 26, 69, .5); box-shadow: none }
 .home .nm-card .nx-btn { background: var(--n-grad); color: #1c284f; box-shadow: 0 12px 30px rgba(212, 162, 79, .38) }
@@ -1179,7 +1179,7 @@
 
 /* round icons and label dots on light surfaces: navy / red instead of gold */
 .home :is(.ns-ico, .nq-ico, .ni-ring, .nr-score > strong) { background: linear-gradient(135deg, #2d3e76, #0f1a45); color: #efc3b3; box-shadow: 0 0 0 6px rgba(255, 255, 255, .7) }
-.home .nx-eyebrow i { background: radial-gradient(circle at 35% 30%, #c9897a, #8f0f1a); box-shadow: 0 0 12px rgba(166, 95, 78, .4) }
+.home .nx-eyebrow i { background: radial-gradient(circle at 35% 30%, #c9897a, #1c284f); box-shadow: 0 0 12px rgba(166, 95, 78, .4) }
 .home .nt-heart.on { background: #a65f4e; color: #fff; border-color: #a65f4e }
 .home .nm-card .nx-eyebrow i { background: var(--n-grad) }
 

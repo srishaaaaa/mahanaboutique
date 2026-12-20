@@ -67,7 +67,7 @@ function payBlock(b, sale) {
     out.push(`🪙 Deposit Paid${a.depositAt ? ` (${shortDay(a.depositAt)}${dm ? ' · ' + MODE_L[dm] : ''})` : dm ? ` (${MODE_L[dm]})` : ''}: ${money(a.deposit)}`, ...splitLines(a.depositSplit),
       `${MODE_E[bm] || '💵'} Balance Paid${a.balanceAt ? ` (${shortDay(a.balanceAt)}${bm ? ' · ' + MODE_L[bm] : ''})` : bm ? ` (${MODE_L[bm]})` : ''}: ${money(a.balance)}`, ...splitLines(a.balanceSplit));
     if (a.balanceChange > 0) out.push(`💵 Cash Received: ${money(a.balanceCashGiven)}`, `🔁 Change Returned: ${money(a.balanceChange)}`);
-    out.push(`✅ *Paid in Full: ${money(a.deposit + a.balance)}*`, '🎯 Remaining Balance: S$0.00');
+    out.push(`✅ *Paid in Full: ${money(a.deposit + a.balance)}*`, '🎯 Remaining Balance: $0.00');
   } else if ('deposit' in b && !('paymentMode' in b)) { // an advance order still waiting for collection
     const dep = b.depositSplit || { [b.depositMode]: b.deposit };
     const m = howPaid(dep);

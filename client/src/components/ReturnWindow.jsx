@@ -69,7 +69,7 @@ export default function ReturnWindow({ invoiceNo, onClose, onDone }) {
               </div>)}
               {card('Refund paid as', <>
                 <div className="cm-pay">{pay.map(([k, l]) => <button key={k} type="button" className={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>)}</div>
-                {mode === 'split' && <><div className="cm-split">{pay.slice(0, 3).map(([k, l]) => <label key={k}>{l} S$<input className="cm-field" inputMode="decimal" value={split[k]} onChange={e => setSplit({ ...split, [k]: e.target.value })} /></label>)}</div>
+                {mode === 'split' && <><div className="cm-split">{pay.slice(0, 3).map(([k, l]) => <label key={k}>{l} $<input className="cm-field" inputMode="decimal" value={split[k]} onChange={e => setSplit({ ...split, [k]: e.target.value })} /></label>)}</div>
                   <p className={splitSum === refund ? 'rw-ok' : 'rw-bad'}>Split {money(splitSum)} of {money(refund)}</p></>}
               </>)}
               {card('Admin confirmation', <>

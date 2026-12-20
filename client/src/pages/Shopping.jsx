@@ -51,8 +51,8 @@ export function CartPage() {
   const { cart, bagSubtotal, cartInfo, user } = useApp();
   return (
     <div className="cart-page">
-      <h1 className="serif">Your Bag</h1><p className="ph-title">Your Cart ({cart.reduce((a, i) => a + i.qty, 0)})</p>
-      {!cart.length ? (
+      <h1 className="serif">Your Bag</h1><p className="ph-title">Your Cart{cartInfo.pending ? '' : ` (${cart.reduce((a, i) => a + i.qty, 0)})`}</p>
+      {!cart.length && cartInfo.pending ? <div className="empty" role="status"><p className="muted">Loading your bag…</p></div> : !cart.length ? (
         <div className="empty"><p className="serif big">Your bag is empty.</p><Link className="btn dark" to="/shop">EXPLORE THE COLLECTION</Link></div>
       ) : (
         <div className="cart-cols">

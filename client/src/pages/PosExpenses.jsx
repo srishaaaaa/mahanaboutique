@@ -10,7 +10,7 @@ const toPaise = s => { const n = Math.round(parseFloat(String(s || '').replace(/
 const signed = v => v < 0 ? `− ${inr(-v)}` : inr(v); // a mode that has been overspent shows as a minus amount
 const MODE = { cash: 'Cash', upi: 'QR / PayNow', card: 'Card' };
 const dmy = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-SG', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
-const MAX = 100000000; // S$1,000,000: the most the server accepts for one expense
+const MAX = 100000000; // $1,000,000: the most the server accepts for one expense
 const blank = () => ({ title: '', amount: '', date: todayStr(), category: '', mode: 'cash', notes: '', subtract: true });
 
 // Expense Tracker: record what the shop spends; analytics takes it off sales for the real net profit.
@@ -63,7 +63,7 @@ export default function PosExpenses() {
       if (!cats.some(c => c.toLowerCase() === category.toLowerCase())) { try { setCats(await api('/admin/pos/expense-categories', { method: 'POST', body: { name: category } })) } catch { /* saved with the name anyway */ } }
       await api(editId ? '/admin/pos/expenses/' + editId : '/admin/pos/expenses', { method: editId ? 'PATCH' : 'POST', body: { title: form.title.trim(), category, amount: toPaise(form.amount), paymentMode: form.mode, date: form.date, notes: form.notes.trim(), subtract: form.subtract } });
       toast(editId ? 'Expense updated.' : 'Expense added.'); setForm(null); setEditId(null); load();
-    } catch (x) { setErr(x.issues?.[0]?.message || (x.message === 'Validation failed' ? 'Enter what it was for and an amount above S$0.' : x.message)) } finally { setBusy(false) }
+    } catch (x) { setErr(x.issues?.[0]?.message || (x.message === 'Validation failed' ? 'Enter what it was for and an amount above $0.' : x.message)) } finally { setBusy(false) }
   };
   const toggleLink = async x => {
     try { await api('/admin/pos/expenses/' + x.id, { method: 'PATCH', body: { title: x.title, category: x.category, amount: x.amount, paymentMode: x.paymentMode, date: x.date, notes: x.notes || '', subtract: !x.subtract } }); load() } catch (e) { setErr(e.message) }
@@ -72,7 +72,7 @@ export default function PosExpenses() {
   const setMode = async (k, on) => { const modes = { ...ded.modes, [k]: on }; setDed({ ...ded, modes }); try { setDed(await api('/admin/pos/expense-deduct', { method: 'PUT', body: { modes } })); load() } catch (e) { setErr(e.message) } };
   const addCat = async e => { e.preventDefault(); try { setCats(await api('/admin/pos/expense-categories', { method: 'POST', body: { name: newCat.trim() } })); setNewCat(''); toast('Category added.') } catch (x) { setErr(x.message) } };
   const delCat = async name => { if (!confirm(`Remove the category “${name}”? Expenses already saved under it keep their name.`)) return; try { setCats(await api('/admin/pos/expense-categories?name=' + encodeURIComponent(name), { method: 'DELETE' })) } catch (x) { setErr(x.message) } };
-  const csv = () => downloadCsv(`expenses-${from}-to-${to}.csv`, ['Date', 'Title', 'Category', 'Paid via', 'Subtracted in analytics', 'Amount (S$)', 'Notes'], shown.map(x => [x.date, x.title, x.category, MODE[x.paymentMode], x.subtract ? 'Yes' : 'No', (x.amount / 100).toFixed(2), x.notes || '']));
+  const csv = () => downloadCsv(`expenses-${from}-to-${to}.csv`, ['Date', 'Title', 'Category', 'Paid via', 'Subtracted in analytics', 'Amount ($)', 'Notes'], shown.map(x => [x.date, x.title, x.category, MODE[x.paymentMode], x.subtract ? 'Yes' : 'No', (x.amount / 100).toFixed(2), x.notes || '']));
 
   const kpi = (label, value, sub, tone, icon) => <div className={`xk ${tone}`}><div className="xk-t"><span>{label}</span><i><Icon n={icon} size={16} /></i></div><b>{value}</b><small>{sub}</small></div>;
 
@@ -160,7 +160,7 @@ export default function PosExpenses() {
           <div className="xp-mb">
             <label className="xp-f">WHAT FOR?<input required autoFocus maxLength={120} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="e.g. October shop rent" /></label>
             <div className="xp-g3">
-              <label className={`xp-f ${tooHigh ? 'bad' : short ? 'warn' : ''}`}>AMOUNT (S$)<input required inputMode="decimal" aria-invalid={tooHigh} aria-describedby="xp-amt-note" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value.replace(/[^\d.]/g, '') })} placeholder="0.00" /></label>
+              <label className={`xp-f ${tooHigh ? 'bad' : short ? 'warn' : ''}`}>AMOUNT ($)<input required inputMode="decimal" aria-invalid={tooHigh} aria-describedby="xp-amt-note" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value.replace(/[^\d.]/g, '') })} placeholder="0.00" /></label>
               <label className="xp-f">DATE<input type="date" max={todayStr()} value={form.date} onChange={e => setForm({ ...form, date: e.target.value || todayStr() })} /></label>
               <label className="xp-f">PAID VIA<select value={form.mode} onChange={e => setForm({ ...form, mode: e.target.value })}>{Object.entries(MODE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
             </div>

@@ -101,7 +101,7 @@ export const QuickAddScannedProductModal: React.FC<QuickAddScannedProductModalPr
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-black uppercase tracking-wide text-gray-600 mb-1">Selling Price (S$) *</label>
+              <label className="block text-[11px] font-black uppercase tracking-wide text-gray-600 mb-1">Selling Price ($) *</label>
               <input
                 type="number"
                 min="0"

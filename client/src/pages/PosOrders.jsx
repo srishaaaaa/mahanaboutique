@@ -17,7 +17,7 @@ import RowActions from '../components/RowActions';
 import AdvanceInvoice from '../components/AdvanceInvoice';
 import OrderDetailsModal from '../components/OrderDetailsModal';
 
-// "Cash S$500 · QR / PayNow S$500" for a {cash, upi, card} split.
+// "Cash $500 · QR / PayNow $500" for a {cash, upi, card} split.
 const SPLIT_L = [['cash', 'Cash'], ['upi', 'QR / PayNow'], ['card', 'Card']];
 export const splitText = s => SPLIT_L.filter(([k]) => s?.[k] > 0).map(([k, l]) => `${l} ${money(s[k])}`).join(' · ');
 const depSplit = a => a.depositSplit || { [a.depositMode]: a.deposit };
@@ -58,7 +58,7 @@ export function OrderHistory({ tick, manager, openInvoice, onChanged }) {
   };
   const exportCsv = () => {
     const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const lines = [['Order ID', 'Date', 'Time', 'Customer', 'Mobile', 'Source', 'Type', 'Payment', 'Total (SGD)', 'Status'].map(esc).join(',')]
+    const lines = [['Order ID', 'Date', 'Time', 'Customer', 'Mobile', 'Source', 'Type', 'Payment', 'Total ($)', 'Status'].map(esc).join(',')]
       .concat((rows || []).map(r => [r.invoiceNo, r.billDate, clock(r.createdAt), r.customerName || 'Guest', r.customerPhone, r.source, r.isGst ? 'GST' : 'NON-GST', MODE[r.paymentMode], (r.total / 100).toFixed(2), r.status].map(esc).join(',')));
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' })); a.download = `order-history-${todayStr()}.csv`; a.click(); URL.revokeObjectURL(a.href);
   };
@@ -235,7 +235,7 @@ export function EditInvoice({ sale, onClose, onSaved }) {
             {q.trim() && !found.length && <p className="ei-none">No matching products in stock.</p>}
           </div>)}
           {canItems && sec('Products on this bill', <div className="ei-items">
-            <div className={'ei-row ei-head' + g}><span>Item</span>{isGst && <span>GST %</span>}<span>Qty</span><span>Price S$</span><span>Total</span></div>
+            <div className={'ei-row ei-head' + g}><span>Item</span>{isGst && <span>GST %</span>}<span>Qty</span><span>Price $</span><span>Total</span></div>
             {rows.map((r, n) => <div className={'ei-row' + g} key={r.id}>
               <span className="ei-n">{r.name}{r.variant?.size ? <small> · {r.variant.size}{r.variant.color && r.variant.color !== 'Default' ? ', ' + r.variant.color : ''}</small> : null}</span>
               {isGst && <input type="number" min="0" max="30" value={flatN != null ? flatN : r.rate} disabled={flatN != null} onChange={e => setRows(x => x.map((y, k) => k === n ? { ...y, rate: e.target.value } : y))} aria-label={`GST % of ${r.name}`} />}
@@ -253,8 +253,8 @@ export function EditInvoice({ sale, onClose, onSaved }) {
         </div>
         <div className="ei-colR">
           {canItems && sec('Charges', <div className="ei-grid">
-            <label className="f">Delivery charge S$<input inputMode="decimal" value={ship} onChange={e => setShip(e.target.value)} placeholder="0" /></label>
-            <div className="f">Manual discount<span className="ei-disc"><span className="ei-unit" role="radiogroup" aria-label="Discount type">{[['fixed', 'S$'], ['percent', '%']].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={dType === v} className={dType === v ? 'on' : ''} onClick={() => setDType(v)}>{l}</button>)}</span><input inputMode="decimal" aria-label="Discount value" value={dVal} onChange={e => setDVal(e.target.value)} placeholder="0" /></span></div>
+            <label className="f">Delivery charge $<input inputMode="decimal" value={ship} onChange={e => setShip(e.target.value)} placeholder="0" /></label>
+            <div className="f">Manual discount<span className="ei-disc"><span className="ei-unit" role="radiogroup" aria-label="Discount type">{[['fixed', '$'], ['percent', '%']].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={dType === v} className={dType === v ? 'on' : ''} onClick={() => setDType(v)}>{l}</button>)}</span><input inputMode="decimal" aria-label="Discount value" value={dVal} onChange={e => setDVal(e.target.value)} placeholder="0" /></span></div>
           </div>)}
           {canItems && sec('Invoice type', <div className="ei-gst">
             <div className="ei-seg"><button type="button" className={!isGst ? 'on' : ''} onClick={() => setIsGst(false)}>Non-GST</button><button type="button" className={isGst ? 'on' : ''} onClick={() => setIsGst(true)}>GST invoice</button></div>
@@ -263,7 +263,7 @@ export function EditInvoice({ sale, onClose, onSaved }) {
           </div>)}
           {canItems && changed && sec('Payment', <>
             <div className="ei-pay">{[['cash', 'Cash'], ['upi', 'PayNow'], ['card', 'Card'], ['split', 'Split']].map(([k, l]) => <button type="button" key={k} className={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>)}</div>
-            {mode === 'split' && <div className="ei-split"><span>Split between</span>{Object.keys(split).map(k => <button type="button" key={k} className={sOn.includes(k) ? 'on' : ''} onClick={() => setSOn(o => o.includes(k) ? (o.length > 2 ? o.filter(x => x !== k) : o) : [...o.slice(-1), k])}>{sOn.includes(k) ? '✓ ' : ''}{split[k]}</button>)}<label>{split[sOn[0]]} S$<input inputMode="decimal" value={sAmt} onChange={e => setSAmt(e.target.value)} placeholder="0.00" /></label><small>{split[sOn[1]]} takes the rest.</small></div>}
+            {mode === 'split' && <div className="ei-split"><span>Split between</span>{Object.keys(split).map(k => <button type="button" key={k} className={sOn.includes(k) ? 'on' : ''} onClick={() => setSOn(o => o.includes(k) ? (o.length > 2 ? o.filter(x => x !== k) : o) : [...o.slice(-1), k])}>{sOn.includes(k) ? '✓ ' : ''}{split[k]}</button>)}<label>{split[sOn[0]]} $<input inputMode="decimal" value={sAmt} onChange={e => setSAmt(e.target.value)} placeholder="0.00" /></label><small>{split[sOn[1]]} takes the rest.</small></div>}
           </>)}
           {sec('Notes', <textarea rows={2} maxLength={300} value={f.notes} onChange={e => setF({ ...f, notes: e.target.value })} placeholder="Shown on the bill" />)}
           {canItems && sec('Bill total', <div className="ei-sum">
@@ -380,7 +380,7 @@ export function AdvanceModal({ total, onClose, onSave }) {
     <Modal className="adv" title="Save as Advance Order" sub="Not counted as revenue until fully paid" onClose={onClose}>
       <form onSubmit={submit} className="adv-form">
         <div className="adv-total"><span>ORDER TOTAL</span><b>{inr(total)}</b></div>
-        <label className="adv-l">DEPOSIT AMOUNT (S$) *<input autoFocus inputMode="decimal" value={dep} onChange={e => setDep(e.target.value)} placeholder="0.00" />{deposit > 0 && deposit <= total && <small className="adv-due">Balance due: {inr(total - deposit)}</small>}</label>
+        <label className="adv-l">DEPOSIT AMOUNT ($) *<input autoFocus inputMode="decimal" value={dep} onChange={e => setDep(e.target.value)} placeholder="0.00" />{deposit > 0 && deposit <= total && <small className="adv-due">Balance due: {inr(total - deposit)}</small>}</label>
         <div><p className="adv-l">DEPOSIT PAYMENT MODE</p>
           <PayPicker value={pay} onChange={setPay} amount={deposit} label="Deposit payment mode" /></div>
         <label className="adv-l">DUE DATE<input type="date" min={todayStr()} value={date} onChange={e => setDate(e.target.value)} /></label>
@@ -521,7 +521,7 @@ export function AdvanceOrders({ manager, tick, onBilled, initialCode }) {
     <>
       <div className="dpos-bar-tools">
         <PeriodFilter value={per} onChange={setPer} />
-        <TitleActions><ExportCsv name="advance-orders" header={['Deposit ID', 'Date', 'Customer', 'Mobile', 'Due date', 'Items', 'Total (S$)', 'Paid (S$)', 'Balance (S$)', 'Status']} rows={shown.map(r => [r.code, String(r.createdAt || '').slice(0, 10), r.customerName || '', r.customerPhone || '', r.deliveryDate || '', r.itemsText || r.itemCount, (r.total / 100).toFixed(2), (r.deposit / 100).toFixed(2), (r.balance / 100).toFixed(2), ADV_STATUS[r.status]?.[0] || r.status])} /></TitleActions>
+        <TitleActions><ExportCsv name="advance-orders" header={['Deposit ID', 'Date', 'Customer', 'Mobile', 'Due date', 'Items', 'Total ($)', 'Paid ($)', 'Balance ($)', 'Status']} rows={shown.map(r => [r.code, String(r.createdAt || '').slice(0, 10), r.customerName || '', r.customerPhone || '', r.deliveryDate || '', r.itemsText || r.itemCount, (r.total / 100).toFixed(2), (r.deposit / 100).toFixed(2), (r.balance / 100).toFixed(2), ADV_STATUS[r.status]?.[0] || r.status])} /></TitleActions>
       </div>
       <div className="advk">
         <div className="advk-c"><div><span>OUTSTANDING BALANCE</span><b>{rows ? money(sum(openP, 'balance')) : '…'}</b></div><i className="rose"><Ico size={20}><path d="M17 7.5C16 6 14.2 5.2 12 5.2c-2.8 0-5 1.3-5 3.4 0 4.6 10 2 10 6.8 0 2.1-2.2 3.4-5 3.4-2.3 0-4.2-.9-5.2-2.6M12 3v18" /></Ico></i></div>

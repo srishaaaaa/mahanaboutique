@@ -29,7 +29,7 @@ export default function DoneSheet({ label, title, tag, code, headAction, stats =
 // A card inside the window, with a small heading.
 export const DoneCard = ({ title, children, className = '' }) => <section className={`dn-card ${className}`}>{title && <p className="dn-l">{title}</p>}{children}</section>;
 
-// "Cash S$5,000.00 · QR / PayNow S$1,000.00" for a {cash, upi, card} split.
+// "Cash $5,000.00 · QR / PayNow $1,000.00" for a {cash, upi, card} split.
 const PAY = [['cash', 'Cash'], ['upi', 'QR / PayNow'], ['card', 'Card']];
 export const splitLine = s => PAY.filter(([k]) => s?.[k] > 0).map(([k, l]) => `${l} ${money(s[k])}`).join(' · ');
 

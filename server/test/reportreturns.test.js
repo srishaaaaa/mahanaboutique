@@ -34,7 +34,7 @@ test('reports subtract returns; each size can carry its own cost price', async (
   assert.equal(sold.costs.soldCost - before.costs.soldCost, 6000, 'cost uses the size’s own cost');
   assert.equal(sold.revenue - before.revenue, 20000);
   const item = sale.items[0];
-  const ret = (await o('POST', `/admin/pos/sales/${sale.invoiceNo}/returns`, { items: [{ itemId: item.id, qty: 1 }], refundMode: 'cash' })).body;
+  const ret = (await o('POST', `/admin/pos/sales/${sale.invoiceNo}/returns`, { items: [{ itemId: item.id, qty: 1 }], refundMode: 'cash', approval: { self: true } })).body;
   const after = await rep();
   assert.equal(after.returned.count - before.returned.count, 1);
   assert.equal(after.revenue - before.revenue, 20000 - ret.total, 'revenue is net of the refund');

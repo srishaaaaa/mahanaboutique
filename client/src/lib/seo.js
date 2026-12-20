@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
 
-// Per-page <head> tags for search engines and link previews. // index.html carries the homepage's own tags.
+// Per-page <head> tags for search engines and link previews. The server writes the same tags into product and category pages
+// (server/lib/seo.js), so crawlers that do not run JavaScript still see them. index.html carries the homepage's own tags.
 export const SITE = typeof location !== 'undefined' ? location.origin : ''; // whichever domain the site is opened on
 export const BRAND = 'Mahana Boutique & Tailors';
 export const DEFAULT_TITLE = 'Mahana Boutique & Tailors';
 export const DEFAULT_DESC = 'Mahana Boutique & Tailors, Singapore. Traditional Indian wear, accessories, custom design and tailoring. Where fashion finds you.';
-export const SHARE_IMAGE = SITE + '/logo.png';
+export const SHARE_IMAGE = SITE + '/images/og-share.jpg';
 
 export const abs = u => !u ? SHARE_IMAGE : /^https?:\/\//.test(u) ? u : SITE + (u.startsWith('/') ? u : '/' + u);
 export const clip = (s, n = 158) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t };
@@ -32,7 +33,7 @@ export function setSeo({ title, description, path, image, imageAlt, type = 'webs
   else link?.remove();
   meta('property', 'og:title', t); meta('property', 'og:description', d); meta('property', 'og:type', type);
   meta('property', 'og:url', canon); meta('property', 'og:image', abs(image)); meta('property', 'og:image:alt', imageAlt || t);
-  
+  const own = !image; meta('property', 'og:image:width', own ? '1200' : null); meta('property', 'og:image:height', own ? '630' : null);
   meta('name', 'twitter:card', 'summary_large_image'); meta('name', 'twitter:title', t); meta('name', 'twitter:description', d); meta('name', 'twitter:image', abs(image));
   document.head.querySelectorAll('script[type="application/ld+json"]').forEach(s => s.remove());
   for (const data of [].concat(jsonLd || [])) {

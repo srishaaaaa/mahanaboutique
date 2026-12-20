@@ -44,7 +44,7 @@ export default function PayPicker({ value, onChange, amount, label }) {
           <p className="payp-t">SPLIT BETWEEN (PICK 2 OR 3)</p>
           <div className="payp-pick">{KEYS.map(k => <button key={k} type="button" aria-pressed={!!on[k]} className={on[k] ? 'on' : ''} onClick={() => toggle(k)}>{on[k] ? '✓ ' : ''}{k === 'upi' ? 'QR / PAYNOW' : LAB[k].toUpperCase()}</button>)}</div>
           <div className="payp-amts" style={{ gridTemplateColumns: `repeat(${picked.length}, minmax(0, 1fr))` }}>
-            {picked.map(k => <label key={k}>{LAB[k]} S$<input inputMode="decimal" placeholder="0.00" value={value[k]} onChange={e => type(k, e.target.value)} /></label>)}
+            {picked.map(k => <label key={k}>{LAB[k]} $<input inputMode="decimal" placeholder="0.00" value={value[k]} onChange={e => type(k, e.target.value)} /></label>)}
           </div>
           <p className={parts.problem ? 'payp-bad' : 'payp-ok'}>{parts.problem || `Adds up to ${inr(amount)} ✓`}</p>
         </div>)}

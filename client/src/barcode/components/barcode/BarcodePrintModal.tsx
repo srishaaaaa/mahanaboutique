@@ -139,8 +139,8 @@ export const BarcodePrintModal: React.FC<BarcodePrintModalProps> = ({
           ${svgMarkup}
         </div>
         <div class="footer">
-          <span>${mrp && mrp > price ? `<span class="mrp">MRP S$${mrp}</span>` : isNarrow ? '' : `<span class="retail-tag">${BRAND_EN} RETAIL</span>`}</span>
-          <span class="price">S$${price}</span>
+          <span>${mrp && mrp > price ? `<span class="mrp">MRP $${mrp}</span>` : isNarrow ? '' : `<span class="retail-tag">${BRAND_EN} RETAIL</span>`}</span>
+          <span class="price">$${price}</span>
         </div>
       </div>
     `

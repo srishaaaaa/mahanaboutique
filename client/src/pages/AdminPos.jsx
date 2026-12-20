@@ -39,8 +39,8 @@ const ScanRedirect = lazy(() => loadBarcode().then(m => ({ default: m.ScanRedire
 const toPaise = s => { const n = Math.round(parseFloat(String(s || '').replace(/,/g, '')) * 100); return Number.isFinite(n) && n > 0 ? n : 0 };
 const dollars = p => (p / 100).toFixed(2).replace(/\.00$/, '');
 const dmy = d => d ? d.split('-').reverse().join('-') : '';
-// Short amounts for charts (input in cents): S$850 · S$56.3k · S$1.2M.
-const k = p => { const r = (p || 0) / 100, f = (v, u) => `S$${v.toFixed(1).replace(/\.0$/, '')}${u}`; return r >= 1e6 ? f(r / 1e6, 'M') : r >= 1e3 ? f(r / 1e3, 'k') : `S$${Math.round(r)}` };
+// Short amounts for charts (input in cents): $850 · $56.3k · $1.2M.
+const k = p => { const r = (p || 0) / 100, f = (v, u) => `$${v.toFixed(1).replace(/\.0$/, '')}${u}`; return r >= 1e6 ? f(r / 1e6, 'M') : r >= 1e3 ? f(r / 1e3, 'k') : `$${Math.round(r)}` };
 const MODES = [['cash', 'Cash'], ['upi', 'QR / PayNow'], ['card', 'Card'], ['split', 'Split']];
 const MODE_LABEL = { cash: 'Cash', upi: 'QR / PayNow', card: 'Card', split: 'Split' };
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : `k-${Date.now()}-${Math.random().toString(36).slice(2)}`);
@@ -334,7 +334,7 @@ function Billing({ channel, shop, onSale, onAdvance }) {
           {!ws && <Suspense fallback={null}><ScanBox onItemScanned={p => scanCode(p.barcode)} onNotFound={setQaCode} clearSignal={scanTick} onCode={scanCode} /></Suspense>}
           {qaCode && <Suspense fallback={null}><QuickAdd barcode={qaCode} categories={catNames} onClose={() => setQaCode(null)} onCreated={p => { setQaCode(null); setScanTick(t => t + 1); scanCode(p.barcode) }} /></Suspense>}
           {ws && <datalist id="dpos-ws-list">{wsItems.map(i => <option key={i.id} value={[i.code, i.company, i.colour].filter(Boolean).join(' · ')} />)}</datalist>}
-          {lines.length ? <div className={`dpos-lines bp-lines gst ${isGst ? '' : 'gst-off'}`}><div className="dpos-lh"><span>ITEM NAME / DESCRIPTION</span><span>PRICE (S$)</span><span>GST</span><span>QTY</span><span /></div>{lineEls}</div> : <Empty>{ws ? 'No items yet.' : 'No items yet. Press Catalog to pick products, or add a service or custom item.'}</Empty>}
+          {lines.length ? <div className={`dpos-lines bp-lines gst ${isGst ? '' : 'gst-off'}`}><div className="dpos-lh"><span>ITEM NAME / DESCRIPTION</span><span>PRICE ($)</span><span>GST</span><span>QTY</span><span /></div>{lineEls}</div> : <Empty>{ws ? 'No items yet.' : 'No items yet. Press Catalog to pick products, or add a service or custom item.'}</Empty>}
           {catOpen && <CatalogPicker onClose={() => setCatOpen(false)} onPick={addMany} />}
           {measureLine && <MeasureModal itemName={measureLine.name} value={measureLine.measure} charge={lines.find(x => x.chargeFor === measureLine.key)?.priceStr || ''} onClose={() => setMeasureFor(null)} onSave={(m, charge) => {
             // the extra charge for modifications is its own bill line, linked to the item it is for
@@ -361,7 +361,7 @@ function Billing({ channel, shop, onSale, onAdvance }) {
           <div className="bp-disc">
             <div><p className="bp-l">MANUAL DISCOUNT</p>
           <div className="bp-disc-in">
-            <span className="bp-unit" role="radiogroup" aria-label="Discount type">{[['fixed', 'S$'], ['percent', '%']].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={disc.type === v} className={disc.type === v ? 'on' : ''} disabled={!!coupon} onClick={() => setDisc({ ...disc, type: v })}>{l}</button>)}</span>
+            <span className="bp-unit" role="radiogroup" aria-label="Discount type">{[['fixed', '$'], ['percent', '%']].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={disc.type === v} className={disc.type === v ? 'on' : ''} disabled={!!coupon} onClick={() => setDisc({ ...disc, type: v })}>{l}</button>)}</span>
             <input inputMode="decimal" disabled={!!coupon} value={disc.value} onChange={e => setDisc({ ...disc, value: e.target.value })} placeholder="0" aria-label="Discount value" style={{ textAlign: 'right' }} />
           </div></div>
           {!ws && <div className="bp-coupon"><p className="bp-l">COUPON</p>
@@ -397,12 +397,12 @@ function Billing({ channel, shop, onSale, onAdvance }) {
           <div className="dpos-grand"><span>GRAND TOTAL</span><b>{inr(bill.total)}</b></div>
           <div className="dpos-paybox" id="dpos-pay">
             <p className="dpos-pl">{mode === 'upi' ? 'QR / PAYNOW' : mode.toUpperCase()} PAYMENT</p>
-            {mode === 'cash' && <><label className="f">Amount Received (S$)<input className="bigin" inputMode="decimal" value={tendered} onChange={e => setTendered(e.target.value)} placeholder={bill.total ? dollars(bill.total) : '0.00'} /></label>
+            {mode === 'cash' && <><label className="f">Amount Received ($)<input className="bigin" inputMode="decimal" value={tendered} onChange={e => setTendered(e.target.value)} placeholder={bill.total ? dollars(bill.total) : '0.00'} /></label>
               <p className="sub" style={{ marginTop: 8 }}>{tenderedP >= bill.total ? `Change to return: ${inr(tenderedP - bill.total)}` : `Short by ${inr(bill.total - tenderedP)}`}</p></>}
             {mode === 'split' && <>
               <p className="dpos-flabel" style={{ marginTop: 0 }}>SPLIT BETWEEN (PICK 2 OR 3)</p>
               <div className="dpos-splitpick" role="group" aria-label="Split between">{['cash', 'upi', 'card'].map(m => <button key={m} type="button" aria-pressed={splitOn[m]} className={splitOn[m] ? 'on' : ''} onClick={() => toggleSplit(m)}>{splitOn[m] ? '✓ ' : ''}{m === 'upi' ? 'QR / PAYNOW' : MODE_LABEL[m].toUpperCase()}</button>)}</div>
-              <div className="dpos-grid" style={{ gridTemplateColumns: `repeat(${pickedN}, 1fr)` }}>{['cash', 'upi', 'card'].filter(m => splitOn[m]).map(m => <label className="f" key={m}>{m === 'upi' ? 'QR / PayNow' : MODE_LABEL[m]} (S$)<input className="bigin" inputMode="decimal" value={split[m]} onChange={e => typeSplit(m, e.target.value)} placeholder="0.00" /></label>)}</div>
+              <div className="dpos-grid" style={{ gridTemplateColumns: `repeat(${pickedN}, 1fr)` }}>{['cash', 'upi', 'card'].filter(m => splitOn[m]).map(m => <label className="f" key={m}>{m === 'upi' ? 'QR / PayNow' : MODE_LABEL[m]} ($)<input className="bigin" inputMode="decimal" value={split[m]} onChange={e => typeSplit(m, e.target.value)} placeholder="0.00" /></label>)}</div>
               <div className="dpos-recv"><span>TOTAL RECEIVED</span><b className={splitSum >= bill.total && bill.total > 0 ? 'ok' : 'short'}>{inr(splitSum)}</b></div>
               <div className="dpos-recv"><span>CHANGE TO RETURN</span><b className="ok">{inr(splitOver)}</b></div></>}
             {mode !== 'cash' && <label className="f" style={{ marginTop: mode === 'split' ? 12 : 0 }}>{mode === 'card' ? 'Slip / approval no.' : 'Transaction ID'} (optional)<input value={ref} onChange={e => setRef(e.target.value)} maxLength={80} /></label>}
@@ -495,23 +495,23 @@ function exportFor(tab, rep, from, to, f, netOf) {
   const head = [['Period', `${dmy(from)} to ${dmy(to)}`], ['Bills filter', lab[f.gst]], ['Channel filter', lab[f.src]], ['Payment filter', lab[f.pay]], ['', '']];
   if (tab === 'products') {
     const all = rep.allProducts || rep.products || []; const total = all.reduce((s, p) => s + p.revenue, 0) || 1;
-    return { name: 'product-sales', header: ['Rank', 'Product', 'Qty sold', 'Revenue (S$)', 'Market share %'], rows: all.map((p, i) => [i + 1, p.name, p.qty, R2(p.revenue), (p.revenue / total * 100).toFixed(1)]) };
+    return { name: 'product-sales', header: ['Rank', 'Product', 'Qty sold', 'Revenue ($)', 'Market share %'], rows: all.map((p, i) => [i + 1, p.name, p.qty, R2(p.revenue), (p.revenue / total * 100).toFixed(1)]) };
   }
-  if (tab === 'coupons') return { name: 'coupon-usage', header: ['Coupon code', 'Times used', 'Discount given (S$)', 'Revenue (S$)'], rows: (rep.coupons || []).map(c => [c.code, c.uses, R2(c.discount), R2(c.revenue)]) };
+  if (tab === 'coupons') return { name: 'coupon-usage', header: ['Coupon code', 'Times used', 'Discount given ($)', 'Revenue ($)'], rows: (rep.coupons || []).map(c => [c.code, c.uses, R2(c.discount), R2(c.revenue)]) };
   const rb = rep.returnedBy || {};
   const rows = [...head,
     ['Total revenue (after refunds)', R2(rep.revenue)], ['Gross sales before refunds', R2(rep.grossRevenue)], ['GST invoices sales', R2(rep.gstSales)], ['Non-GST sales', R2(rep.nonGstSales)],
     ['GST collected', R2(rep.tax)], ['Discounts given', R2(rep.discounts)],
-    ['', ''], ['PAYMENT METHOD', 'Bills paid (incl. split parts) | Received (S$) | Refunded (S$) | Net (S$)'],
+    ['', ''], ['PAYMENT METHOD', 'Bills paid (incl. split parts) | Received ($) | Refunded ($) | Net ($)'],
     ...[['cash', 'Cash'], ['upi', 'QR / PayNow'], ['card', 'Card']].map(([k, l]) => { const m = rep.byMethod?.[k] || {}; return [l, `${m.bills || 0} | ${R2(m.amount)} | ${R2(m.refunded)} | ${R2((m.amount || 0) - (m.refunded || 0))}`] }), ['', ''],
     ['Refunded amount', R2(rep.returned?.total)], ['Refunded bills', rep.returned?.count || 0], ['  Refunded in cash', R2(rb.cash)], ['  Refunded by QR / PayNow', R2(rb.upi)], ['  Refunded by card', R2(rb.card)],
     ['Offline sales', R2(rep.offlineSales)], ['Offline bills', rep.offlineBills], ['Online sales', R2(rep.onlineSales)], ['Online bills', rep.onlineBills],
     ['Completed bills', rep.bills], ['Voided bills', rep.voided], ['Customers', rep.customers], ['Items sold', rep.units],
     ['Cost of goods sold', R2(rep.cogs)], ['Gross profit', R2(rep.gross)], ['Expenses', R2(rep.expenses)], ['Net profit', R2(netOf(rep))]];
   for (const e of rep.expenseByCategory || []) rows.push([`  Expense: ${e.category}`, R2(e.amount)]);
-  rows.push(['', ''], ['Day', 'Bills / Revenue (S$)']);
+  rows.push(['', ''], ['Day', 'Bills / Revenue ($)']);
   for (const d of rep.daily || []) rows.push([d.day, `${d.bills} bills / ${R2(d.revenue)}`]);
-  return { name: 'analytics-summary', header: ['Measure', 'Value (S$ / count)'], rows };
+  return { name: 'analytics-summary', header: ['Measure', 'Value ($ / count)'], rows };
 }
 
 // "Products" tab: every product ranked by revenue, with its share of all product revenue.
@@ -714,7 +714,7 @@ function Customers({ manager }) {
   const del = async c => { if (!confirm(`Delete ${c.name || c.phone}? Their past bills are kept.`)) return; try { await api('/admin/pos/customers/' + c.id, { method: 'DELETE' }); toast('Customer deleted.'); load() } catch (e) { setErr(e.message) } };
   return (
     <>
-      <TitleActions><div className="advh"><ExportCsv name="customers" header={['Name', 'Mobile', 'Date of birth', 'Bills', 'Spent (S$)']} rows={shown.map(c => [c.name || '', c.phone, c.dob || '', c.bills, (c.spent / 100).toFixed(2)])} /><button className="dpos-btn" onClick={() => setModal({})}><Icon n="plus" size={16} />Add customer</button></div></TitleActions>
+      <TitleActions><div className="advh"><ExportCsv name="customers" header={['Name', 'Mobile', 'Date of birth', 'Bills', 'Spent ($)']} rows={shown.map(c => [c.name || '', c.phone, c.dob || '', c.bills, (c.spent / 100).toFixed(2)])} /><button className="dpos-btn" onClick={() => setModal({})}><Icon n="plus" size={16} />Add customer</button></div></TitleActions>
       <div className="dpos-bar-tools"><input type="search" style={{ maxWidth: 320 }} value={q} onChange={e => setQ(e.target.value)} placeholder="Search name or mobile…" aria-label="Search customers" />
         {manager && <PeriodFilter value={per} onChange={setPer} />}</div>
       <Err>{err}</Err>
@@ -790,15 +790,15 @@ function DeliveryRulesCard() {
               <button type="button" className="bad" disabled={r.regions.length < 2} title={r.regions.length < 2 ? 'Keep at least one region' : undefined} onClick={() => { if (confirm(`Delete the region “${g.name}”?`)) setRegions(r.regions.filter((_, k) => k !== gi), 'Region deleted ✓') }}><Icon n="trash" size={14} />Delete</button>
             </div>
             {isOpen && <div className="dlv2-body">
-              <div className="dlv2-bh"><div><p>WEIGHT TIERS &amp; DELIVERY CHARGES</p><small>Set weight brackets in grams (g) and their delivery fee (S$). Leave “max” empty for no limit.</small></div>
+              <div className="dlv2-bh"><div><p>WEIGHT TIERS &amp; DELIVERY CHARGES</p><small>Set weight brackets in grams (g) and their delivery fee ($). Leave “max” empty for no limit.</small></div>
                 <button type="button" className="dpos-btn ghost" onClick={() => setG({ tiers: [...g.tiers, { minGrams: g.tiers.length ? (g.tiers[g.tiers.length - 1].maxGrams || '') : '0', maxGrams: '', fee: '' }] })}><Icon n="plus" size={14} />Add Weight Bracket</button></div>
               {n > 0 && <div className="dlv2-tw"><table>
-                <thead><tr><th>#</th><th>MIN WEIGHT (G)</th><th>MAX WEIGHT (G)</th><th>DELIVERY FEE (S$)</th><th className="r">ACTION</th></tr></thead>
+                <thead><tr><th>#</th><th>MIN WEIGHT (G)</th><th>MAX WEIGHT (G)</th><th>DELIVERY FEE ($)</th><th className="r">ACTION</th></tr></thead>
                 <tbody>{g.tiers.map((t, ti) => (
                   <tr key={ti}><td className="n">{ti + 1}</td>
                     <td><span className="dlv2-in"><input aria-label="Minimum grams" inputMode="numeric" value={t.minGrams} onChange={e => setT(ti, { minGrams: e.target.value.replace(/\D/g, '') })} /><em>g</em></span></td>
                     <td><span className="dlv2-in"><input aria-label="Maximum grams (empty = no limit)" inputMode="numeric" placeholder="No limit" value={t.maxGrams} onChange={e => setT(ti, { maxGrams: e.target.value.replace(/\D/g, '') })} /><em>{t.maxGrams === '' ? '(Unlimited)' : 'g'}</em></span></td>
-                    <td><span className="dlv2-in fee"><em>S$</em><input aria-label="Delivery fee in dollars" inputMode="decimal" value={t.fee} onChange={e => setT(ti, { fee: e.target.value.replace(/[^\d.]/g, '') })} /></span></td>
+                    <td><span className="dlv2-in fee"><em>$</em><input aria-label="Delivery fee in dollars" inputMode="decimal" value={t.fee} onChange={e => setT(ti, { fee: e.target.value.replace(/[^\d.]/g, '') })} /></span></td>
                     <td className="r"><button type="button" className="dlv2-del" aria-label="Remove bracket" disabled={n < 2} onClick={() => setG({ tiers: g.tiers.filter((_, k) => k !== ti) })}><Icon n="trash" size={16} /></button></td></tr>))}</tbody>
               </table></div>}
               <div className="dlv2-save"><button type="button" className="dpos-btn" disabled={busy} onClick={() => save(r, 'Weight tiers saved ✓')}><Icon n="save" size={15} />{busy ? 'Saving…' : 'Save Weight Tiers'}</button></div>
@@ -815,7 +815,7 @@ function DeliveryRulesCard() {
         {more && <div className="dlv2-body">
           <label className="dlv2-sw"><input type="checkbox" checked={r.enabled} onChange={e => up({ enabled: e.target.checked })} /><span><b>Charge for delivery</b><small>Off: every online order is delivered free.</small></span></label>
           <div className="dlv2-two">
-            <label className="f">Free delivery when the order is at least (S$, 0 = never)<input inputMode="decimal" value={r.freeOver} onChange={e => up({ freeOver: e.target.value })} /></label>
+            <label className="f">Free delivery when the order is at least ($, 0 = never)<input inputMode="decimal" value={r.freeOver} onChange={e => up({ freeOver: e.target.value })} /></label>
             <label className="f">Weight counted for a product with none (grams)<input inputMode="numeric" value={r.defaultWeightGrams} onChange={e => up({ defaultWeightGrams: e.target.value.replace(/\D/g, '') })} /></label>
           </div>
           <div className="dlv2-two">
@@ -887,7 +887,7 @@ function Settings({ onSaved }) {
               {s.deliveryPresets.map((p, i) => (
                 <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
                   <input aria-label="Name" value={p.name} onChange={e => preset(i, { name: e.target.value })} placeholder="e.g. Within Singapore" />
-                  <input aria-label="Fee in dollars" style={{ maxWidth: 140 }} inputMode="decimal" defaultValue={dollars(p.fee)} onBlur={e => preset(i, { fee: toPaise(e.target.value) })} placeholder="S$ fee" />
+                  <input aria-label="Fee in dollars" style={{ maxWidth: 140 }} inputMode="decimal" defaultValue={dollars(p.fee)} onBlur={e => preset(i, { fee: toPaise(e.target.value) })} placeholder="$ fee" />
                   <button type="button" className="dpos-btn ghost sm" aria-label="Remove" onClick={() => setS({ ...s, deliveryPresets: s.deliveryPresets.filter((_, n) => n !== i) })}>✕</button></div>))}
               <button type="button" className="dpos-btn ghost sm" onClick={() => setS({ ...s, deliveryPresets: [...s.deliveryPresets, { name: '', fee: 0 }] })}>+ Add delivery option</button>
               <p className="sub" style={{ marginTop: 10 }}>These appear as a quick pick on the billing screen. Online-store shipping is managed separately.</p>

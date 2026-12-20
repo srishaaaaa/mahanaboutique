@@ -43,6 +43,8 @@ function warmAdmin() {
   (window.requestIdleCallback || (f => setTimeout(f, 1200)))(go, { timeout: 2500 });
 }
 
+const POLICY = { '/privacy': 'Privacy Policy', '/terms': 'Terms and Conditions', '/shipping-returns': 'Shipping and Returns' };
+
 export default function App() {
   const { entered, enter, setBagOpen, setSearchOpen, setMenuOpen, setQuick } = useApp();
   const location = useLocation();
@@ -60,6 +62,7 @@ export default function App() {
     const name = p.startsWith('/admin') ? 'Admin' : p.startsWith('/invoice/') ? 'Invoice' : p.startsWith('/coupon/') ? 'Coupon'
       : { '/cart': 'Your Bag', '/checkout': 'Checkout', '/account': 'My Account', '/wishlist': 'Wishlist', '/login': 'Sign In', '/register': 'Create Account' }[p];
     if (name && !p.startsWith('/invoice/')) setSeo({ title: `${name} | ${BRAND}`, noindex: true });
+    else if (POLICY[p]) setSeo({ path: p, title: `${POLICY[p]} | ${BRAND}` });
     else if (p === '/' || p === '/about' || p === '/gallery' || p === '/reels') setSeo({ path: p, title: { '/about': `About Us | ${BRAND}`, '/gallery': `Gallery | ${BRAND}`, '/reels': `Reels | ${BRAND}` }[p] });
     else if (p.startsWith('/invoice/')) setSeo({ title: document.title, noindex: true }); // the invoice page names itself
   }, [location.pathname]);

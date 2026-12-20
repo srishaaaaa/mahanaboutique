@@ -316,8 +316,8 @@ function ProductEditor({ product: start, categories, onClose, onDone, onPhotos }
             <div className="pe2-g">
               <label className="pe2-f">CATEGORY<select value={f.cat} onChange={e => setF({ ...f, cat: e.target.value })}><option value="">Select category</option>{categories.map(c => <option key={c.id} value={c.slug}>{c.name}</option>)}</select></label>
               <label className="pe2-f">STATUS<select value={f.status} onChange={e => setF({ ...f, status: e.target.value })}><option value="active">Active (on sale)</option><option value="draft">Draft (hidden)</option>{editing && <option value="archived">Archived</option>}</select></label>
-              <label className="pe2-f">COST PRICE (S$)<input inputMode="decimal" value={sized ? '' : f.cost} disabled={sized} onChange={e => setF({ ...f, cost: e.target.value })} placeholder={sized ? 'Set per size below' : 'What you paid'} /></label>
-              <label className="pe2-f">SELLING PRICE (S$)<input required={editing || !lowest('price')} inputMode="decimal" value={sized ? '' : f.price} disabled={sized} onChange={e => setF({ ...f, price: e.target.value })} placeholder={sized ? 'Set per size below' : '0'} /></label>
+              <label className="pe2-f">COST PRICE ($)<input inputMode="decimal" value={sized ? '' : f.cost} disabled={sized} onChange={e => setF({ ...f, cost: e.target.value })} placeholder={sized ? 'Set per size below' : 'What you paid'} /></label>
+              <label className="pe2-f">SELLING PRICE ($)<input required={editing || !lowest('price')} inputMode="decimal" value={sized ? '' : f.price} disabled={sized} onChange={e => setF({ ...f, price: e.target.value })} placeholder={sized ? 'Set per size below' : '0'} /></label>
               <label className="pe2-f">GST %<select value={f.tax} onChange={e => setF({ ...f, tax: e.target.value })}>{[0, 9].map(r => <option key={r} value={r}>{r}%</option>)}</select></label>
               <label className="pe2-f">FABRIC / MATERIAL<input value={f.material} maxLength={80} onChange={e => setF({ ...f, material: e.target.value })} placeholder="e.g. Cotton" /></label>
               <label className="pe2-f">WEIGHT (GRAMS)<input inputMode="numeric" value={f.weight} disabled={sized} onChange={e => setF({ ...f, weight: e.target.value.replace(/\D/g, '') })} placeholder="e.g. 650" /></label>
@@ -333,7 +333,7 @@ function ProductEditor({ product: start, categories, onClose, onDone, onPhotos }
           {editing ? (
             <>
               <div className="acc-scroll"><table className="dpos-table pe-vars">
-                <thead><tr><th>Size</th><th>SKU</th><th>Colour</th><th>Barcode</th>{start.costPrice !== undefined && <th>Cost S$</th>}<th>Selling S$</th><th>Weight g</th><th className="r">Stock</th><th /></tr></thead>
+                <thead><tr><th>Size</th><th>SKU</th><th>Colour</th><th>Barcode</th>{start.costPrice !== undefined && <th>Cost $</th>}<th>Selling $</th><th>Weight g</th><th className="r">Stock</th><th /></tr></thead>
                 <tbody>{(product.variants || []).map(v => <VariantRow key={`${v.id}-${v.size}-${v.color}-${v.sku}-${v.barcode}-${v.priceOverride}-${v.costOverride}-${v.active}`} productId={product.id} v={v} basePrice={product.price} productCost={product.costPrice} canCost={start.costPrice !== undefined} onChanged={reload} setErr={setErr} onlyOne={product.variants.length <= 1} />)}</tbody>
                 <tfoot><tr className="pe-addrow">
                   <td><input aria-label="New size" placeholder="Size" value={nv.size} onChange={e => setNv({ ...nv, size: e.target.value })} /></td>
@@ -350,7 +350,7 @@ function ProductEditor({ product: start, categories, onClose, onDone, onPhotos }
             </>
           ) : (
             <div className="pe2-rows">
-              <div className="pe2-rh"><span>SIZE</span><span>COLOUR</span><span>BARCODE</span><span>COST (S$)</span><span>SELLING (S$)</span><span>WEIGHT (G)</span><span>STOCK</span><span /></div>
+              <div className="pe2-rh"><span>SIZE</span><span>COLOUR</span><span>BARCODE</span><span>COST ($)</span><span>SELLING ($)</span><span>WEIGHT (G)</span><span>STOCK</span><span /></div>
               {vars.map((v, i) => (
                 <div className="pe2-row" key={i}>
                   <input aria-label="Size" placeholder="e.g. M" value={v.size} onChange={e => setV(i, { size: e.target.value })} />
@@ -402,7 +402,7 @@ export default function PosInventory({ manager, stocker }) {
   const [tab, setTab] = useState('products'); const [slot, setSlot] = useState(null);
   const snapshot = async () => {
     const list = await api('/admin/pos/products?q=');
-    downloadCsv('stock-snapshot.csv', ['Product', 'Category', 'Size', 'Colour', 'SKU', 'Barcode', 'Stock', 'Price (S$)'], list.flatMap(p => p.variants.map(v => [p.name, p.category || '', v.size, v.color, v.sku, v.barcode || '', v.stock, ((v.price ?? p.price) / 100).toFixed(2)])));
+    downloadCsv('stock-snapshot.csv', ['Product', 'Category', 'Size', 'Colour', 'SKU', 'Barcode', 'Stock', 'Price ($)'], list.flatMap(p => p.variants.map(v => [p.name, p.category || '', v.size, v.color, v.sku, v.barcode || '', v.stock, ((v.price ?? p.price) / 100).toFixed(2)])));
   };
   return (
     <>

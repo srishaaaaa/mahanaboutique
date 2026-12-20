@@ -79,8 +79,8 @@ function EditModal({ c, onClose, onDone }) {
     <Modal className="cpm" title={`Edit ${c.code}`} sub="The code itself cannot be changed" onClose={onClose} footer={<><button className="dpos-btn ghost" onClick={onClose}>Cancel</button><button className="dpos-btn" onClick={save}>Save changes</button></>}>
       {err && <p className="dpos-err" role="alert">{err}</p>}
       <div className="cp-g2">
-        <label className="f">DISCOUNT {f.type === 'percent' ? '%' : '(S$)'}<input inputMode="decimal" value={f.value} onChange={e => setF({ ...f, value: e.target.value })} /></label>
-        <label className="f">MIN ORDER (S$)<input inputMode="decimal" value={f.min} onChange={e => setF({ ...f, min: e.target.value })} /></label>
+        <label className="f">DISCOUNT {f.type === 'percent' ? '%' : '($)'}<input inputMode="decimal" value={f.value} onChange={e => setF({ ...f, value: e.target.value })} /></label>
+        <label className="f">MIN ORDER ($)<input inputMode="decimal" value={f.min} onChange={e => setF({ ...f, min: e.target.value })} /></label>
         <label className="f">EXPIRY DATE<input type="date" value={f.expires} onChange={e => setF({ ...f, expires: e.target.value })} /></label>
         <label className="f">USAGE LIMIT<input inputMode="numeric" value={f.limit} onChange={e => setF({ ...f, limit: e.target.value.replace(/\D/g, '') })} placeholder="Unlimited" /></label>
       </div>
@@ -124,9 +124,9 @@ export default function PosCoupons({ shop }) {
           <label className="cp2-l">COUPON CODE *
             <span className="cp2-code"><input required value={f.code} maxLength={40} onChange={e => setF({ ...f, code: e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '') })} placeholder="E.G. SUMMER20" /><button type="button" onClick={() => setF({ ...f, code: generate() })}>GENERATE</button></span></label>
           <div className="cp2-g2">
-            <label className="cp2-l">DISCOUNT {f.type === 'percent' ? '%' : '(S$)'} *
-              <span className="cp2-val"><input required inputMode="decimal" value={f.value} onChange={e => setF({ ...f, value: e.target.value })} placeholder={f.type === 'percent' ? 'e.g. 15' : 'e.g. 10'} /><button type="button" title="Switch between % off and S$ off" aria-label="Switch discount type" onClick={() => setF({ ...f, type: f.type === 'percent' ? 'fixed' : 'percent' })}>{f.type === 'percent' ? '%' : 'S$'}</button></span></label>
-            <label className="cp2-l">MIN ORDER (S$)<input inputMode="decimal" value={f.min} onChange={e => setF({ ...f, min: e.target.value })} placeholder="e.g. 100" /></label>
+            <label className="cp2-l">DISCOUNT {f.type === 'percent' ? '%' : '($)'} *
+              <span className="cp2-val"><input required inputMode="decimal" value={f.value} onChange={e => setF({ ...f, value: e.target.value })} placeholder={f.type === 'percent' ? 'e.g. 15' : 'e.g. 10'} /><button type="button" title="Switch between % off and $ off" aria-label="Switch discount type" onClick={() => setF({ ...f, type: f.type === 'percent' ? 'fixed' : 'percent' })}>{f.type === 'percent' ? '%' : '$'}</button></span></label>
+            <label className="cp2-l">MIN ORDER ($)<input inputMode="decimal" value={f.min} onChange={e => setF({ ...f, min: e.target.value })} placeholder="e.g. 100" /></label>
             <label className="cp2-l">EXPIRY DATE<input type="date" value={f.expires} onChange={e => setF({ ...f, expires: e.target.value })} /></label>
             <label className="cp2-l">USAGE LIMIT<input inputMode="numeric" value={f.limit} onChange={e => setF({ ...f, limit: e.target.value.replace(/\D/g, '') })} placeholder="e.g. 50" /></label>
           </div>

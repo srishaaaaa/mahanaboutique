@@ -165,7 +165,7 @@ export default function PosMeasurements() {
     return [b.invoiceNo, b.kind === 'advance' ? 'Advance' : 'Invoice', fmtDate(b.billDate), b.customerName, b.customerPhone, STATUS[b.status]?.[0] || b.status, i.name, i.quantity, (i.unitPrice || 0) / 100,
       m.dueDate ? fmtDate(m.dueDate) : '', m.frontNeck || '', m.backNeck || '', m.sleeveType || '', m.sleeveLength || '', ...CM_FIELDS.map(([k]) => m.cm?.[k] ?? ''), (m.remarks || []).map((r, x) => `${x + 1}. ${r}`).join(' | ')];
   }));
-  const header = ['Order ID', 'Bill Type', 'Date', 'Customer', 'Phone', 'Status', 'Item', 'Qty', 'Price (S$)', 'Due Date', 'Front Neck', 'Back Neck', 'Sleeve Type', 'Sleeve Length', ...CM_FIELDS.map(([, l]) => `${l} (cm)`), 'Remarks'];
+  const header = ['Order ID', 'Bill Type', 'Date', 'Customer', 'Phone', 'Status', 'Item', 'Qty', 'Price ($)', 'Due Date', 'Front Neck', 'Back Neck', 'Sleeve Type', 'Sleeve Length', ...CM_FIELDS.map(([, l]) => `${l} (cm)`), 'Remarks'];
 
   return (
     <div className="mse">

@@ -66,7 +66,7 @@ export function commerceRoutes(ctx) {
     const paid = await payments.confirm(req.body ?? {});
     if (!paid) return res.json({ ok: false, pending: true }); // e.g. a PayNow transfer still clearing: the webhook finishes it
     const result = await markPaid(db, { provider: payments.name, providerOrderId: paid.providerOrderId, providerPaymentId: paid.providerPaymentId });
-    await syncWebOrders(db, { force: true }).catch(() => {}); // the paid order becomes an online bill with an invoice
+    await syncWebOrders(db, { force: true }).catch(e => console.error('invoice for order failed', e.message)); // the paid order becomes an online bill with an invoice
     let invoice = null;
     if (result.status === 'paid') {
       invoice = await one(db, 'SELECT s.share_token AS "invoiceToken", s.invoice_no AS "invoiceNo" FROM pos_sales s JOIN orders o ON o.id = s.web_order_id WHERE o.order_number = $1', [result.orderNumber]).catch(() => null);
@@ -80,7 +80,7 @@ export function commerceRoutes(ctx) {
     let list = await ordersForUser(db, req.user.id);
     // a paid order whose invoice step failed gets its invoice now, so "Download invoice" is always there
     if (list.some(o => o.payment_status === 'paid' && !o.invoiceToken)) {
-      await syncWebOrders(db, { force: true }).catch(() => {});
+      await syncWebOrders(db, { force: true }).catch(e => console.error('invoice for order failed', e.message));
       list = await ordersForUser(db, req.user.id);
     }
     res.json(list);
@@ -98,7 +98,7 @@ export function webhookRoute({ db, payments }) {
   const r = Router();
   r.post('/payments/webhook', express.raw({ type: '*/*', limit: '1mb' }), wrap(async (req, res) => {
     const ev = payments.parseWebhook(req.body, req.get('hitpay-signature'));
-    if (ev?.type === 'captured') { await markPaid(db, { provider: payments.name, providerOrderId: ev.providerOrderId, providerPaymentId: ev.providerPaymentId }); await syncWebOrders(db, { force: true }).catch(() => {}) }
+    if (ev?.type === 'captured') { await markPaid(db, { provider: payments.name, providerOrderId: ev.providerOrderId, providerPaymentId: ev.providerPaymentId }); await syncWebOrders(db, { force: true }).catch(e => console.error('invoice for order failed', e.message)) }
     if (ev?.type === 'failed') {
       const o = await one(db, `SELECT o.order_number FROM payments p JOIN orders o ON o.id = p.order_id WHERE p.provider = $1 AND p.provider_order_id = $2`, [payments.name, ev.providerOrderId]);
       if (o) await releaseOrder(db, o.order_number, 'failed');

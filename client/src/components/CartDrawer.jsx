@@ -38,7 +38,7 @@ export function BagTotals({ mini = false }) {
   );
 }
 
-// "Add S$x more for free shipping" with a progress bar.
+// "Add $x more for free shipping" with a progress bar.
 function FreeShipBar() {
   const { cartInfo } = useApp();
   const need = cartInfo.shipping?.freeOver;
@@ -97,7 +97,7 @@ export default function CartDrawer() {
             </header>
             <div className="drawer-body">
               {cart.length > 0 && <FreeShipBar />}
-              {!cart.length
+              {!cart.length && cartInfo.pending ? <div className="empty" role="status"><p className="muted">Loading your bag…</p></div> : !cart.length
                 ? <div className="empty"><p className="serif big">Your bag is empty.</p><p className="muted">Pieces you add will wait for you here.</p><Link className="btn" to="/shop" onClick={close}>EXPLORE THE SHOP</Link></div>
                 : <BagLines compact />}
             </div>
