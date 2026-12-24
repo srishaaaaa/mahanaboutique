@@ -71,7 +71,7 @@ export default function Home() {
 
   if (phone) return (
     <div className="home d-home">
-      <Phone.BoutiqueHero />
+      <WeddingBanner hero />
       <Phone.PhoneBanner />
       <Phone.FeaturedCollections />
       <Phone.BestSellers />
