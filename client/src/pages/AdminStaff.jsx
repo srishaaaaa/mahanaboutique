@@ -1,33 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
 import { useApp } from '../context/App';
 import { api } from '../lib/api';
-import { reloadAccess, useAccess } from '../lib/access';
-import AdminShell, { Icon, NAV, ROLE_NAME } from '../components/AdminShell';
+import { reloadAccess } from '../lib/access';
+import AdminShell, { Icon } from '../components/AdminShell';
 import StaffOnly from '../components/StaffOnly';
-
-const STAFF = ['owner', 'admin', 'cashier', 'inventory'];
-
-// Staff dashboard: the landing page for every staff role. It lists exactly the pages that role may open.
-export function AdminStaff() {
-  const { user, authReady } = useApp();
-  const access = useAccess(user);
-  if (!authReady) return <div className="page-pad"><p className="muted">Loading…</p></div>;
-  if (!user) return <Navigate to="/login" replace />;
-  if (!STAFF.includes(user.role)) return <StaffOnly />;
-  const groups = NAV.filter(g => g.group !== 'Staff').map(g => ({ group: g.group, items: g.items.filter(i => access.allowed ? access.allowed.includes(i[0]) : false) })).filter(g => g.items.length);
-  return (
-    <AdminShell title="Staff dashboard" sub={`Welcome${user.name ? ', ' + user.name : ''} · signed in as ${ROLE_NAME[user.role] || user.role}`}>
-      {!access.loaded ? <p className="muted">Loading your pages…</p> : !groups.length ? (
-        <section className="dpos-card"><p className="dpos-empty">No pages have been given to your role yet. Ask the owner to open Settings → Staff permissions.</p></section>
-      ) : groups.map(g => (
-        <section key={g.group} className="dpos-card sd-group">
-          <p className="sd-h">{g.group.toUpperCase()}</p>
-          <div className="sd-grid">{g.items.map(([to, label, icon]) => <Link key={to} to={to} className="sd-tile"><span className="sd-ic"><Icon n={icon} size={20} /></span><b>{label}</b></Link>)}</div>
-        </section>))}
-    </AdminShell>
-  );
-}
 
 // Settings -> Staff permissions (owner and admins): the pages every Staff member can open, like Dhanya's tick grid.
 // Staff are the 'cashier' role; older stock-staff accounts ('inventory') get the same list. Admins always see everything.

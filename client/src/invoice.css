@@ -395,6 +395,7 @@ html:has(.inv-page), html:has(.inv-page) body { background: #f6f6f7 }
    clean item table, words on the left and the plum TOTAL bar with the payment lines on the right, thank-you band ===== */
 html body article.bill-doc.bd2 { --plum: #1c284f; --gold: #b08a3e; max-width: 860px; padding: 0; border: 1px solid #e6e8ee; border-radius: 22px; box-shadow: 0 18px 40px -26px rgba(28, 40, 79, .35); background: #fff; color: #131620; font: 400 13px/1.5 var(--sans, 'Inter', system-ui, sans-serif) }
 html body article.bill-doc.bd2 > * { margin-left: 36px; margin-right: 36px }
+html body article.bill-doc.bd2 > .bd-tw > table { margin-left: 36px; margin-right: 36px } /* the tables sit in a .bd-tw wrapper (display: contents on wide screens) */
 html body article.bill-doc.bd2 p { margin: 0 }
 /* header */
 html body article.bill-doc.bd2 .bd-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin: 0; padding: 34px 36px 26px; border-bottom: 1px solid #eaecf1 }
@@ -600,3 +601,40 @@ html body .inv-th.w58 .inv-tr { gap: 6px !important }
 /* customers: one download button above the bill */
 .inv-cust { max-width: 860px; margin: 0 auto 12px; width: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px } .inv-cust .inv-btn { min-height: 44px } .inv-dl-err { color: #b3261e; font-size: 13px }
 @media print { .inv-cust { display: none !important } }
+/* invoice tables: on computers and paper the wrapper changes nothing; on phones the tables keep roomy columns and slide sideways when the screen is too narrow */
+.bd-tw { display: contents }
+@media screen and (max-width: 640px) {
+  html body article.bill-doc.bd2 .bd-tw { display: block; margin: 16px 18px 0; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: thin }
+  html body article.bill-doc.bd2 .bd-tw > table.bd-items.bd-items, html body article.bill-doc.bd2 .bd-tw > table.bd-gst.bd-gst { display: table !important; width: max-content !important; min-width: 100% !important; margin: 0 !important; table-layout: auto !important }
+  html body article.bill-doc.bd2 .bd-tw > table :is(th, td) { width: auto !important }
+  html body article.bill-doc.bd2 .bd-tw :is(th, td) { white-space: nowrap !important; padding-left: 10px !important; padding-right: 10px !important }
+  html body article.bill-doc.bd2 .bd-tw .bd-items td { font-size: 12.5px !important }
+  html body article.bill-doc.bd2 .bd-tw .bd-items :is(td, th):nth-child(2) { white-space: normal !important; min-width: 110px !important; max-width: 170px !important }
+  html body article.bill-doc.bd2 .bd-tw .bd-items :is(td, th):first-child { padding-left: 4px !important; padding-right: 4px !important }
+  html body article.bill-doc.bd2 .bd-tw .bd-gst td small { display: block }
+  html body article.bill-doc.bd2 .bd-pos { white-space: normal !important; overflow: visible !important; text-overflow: clip !important }
+}
+
+/* iPhone printing: the bill as page pictures (InvoicePage IosPics) */
+.ios-pics { position: fixed; inset: 0; z-index: 9999; background: #f1efea; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: none; padding: 0 14px 28px; font-family: inherit }
+.ios-pics .ios-pics-bar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 0 -14px 16px; padding: calc(env(safe-area-inset-top) + 10px) 14px 10px; background: rgba(241,239,234,.94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid #e2ddd3 }
+.ios-pics .ios-pics-bar > span { flex: 1; display: flex; flex-direction: column; line-height: 1.25 }
+.ios-pics .ios-pics-bar b { font-size: 15px; color: #2a0a24 } .ios-pics .ios-pics-bar small { font-size: 12px; color: #7a6f7c }
+.ios-pics .ios-pics-bar button { border: 1px solid #d9d2c7; background: #fff; color: #2a0a24; border-radius: 10px; padding: 9px 16px; font: inherit; font-size: 14px; font-weight: 600 }
+.ios-pics .ios-pics-bar .ios-pics-print { background: #2a0a24; border-color: #2a0a24; color: #fff }
+.ios-pics .ios-pics-bar .ios-pics-print:disabled { opacity: .45 }
+.ios-pics .ios-pg { background: #fff; margin: 0 auto 14px; max-width: 640px; box-shadow: 0 2px 10px rgba(42,10,36,.1); border-radius: 4px; overflow: hidden }
+.ios-pics .ios-pg img { display: block; width: 100%; height: auto }
+.ios-pics .ios-pics-wait { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 28vh auto 0; color: #4a404d; font-size: 15px; text-align: center }
+.ios-pics .ios-pics-wait i { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #e2d9e4; border-top-color: #2a0a24; animation: iospin .8s linear infinite }
+@keyframes iospin { to { transform: rotate(360deg) } }
+@media print {
+  /* only the page pictures: everything else on the page is taken out, so nothing spills onto an extra sheet */
+  html.ios-pics-on body > :not(.ios-pics) { display: none !important }
+  html.ios-pics-on, html.ios-pics-on body { height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important }
+  html.ios-pics-on body > .ios-pics { position: static; padding: 0; margin: 0; background: #fff; overflow: visible; height: auto; min-height: 0 }
+  html.ios-pics-on .ios-pics .ios-pics-bar { display: none !important }
+  html.ios-pics-on .ios-pics .ios-pg { margin: 0; max-width: none; box-shadow: none; border-radius: 0; break-inside: avoid; page-break-inside: avoid; break-after: page; page-break-after: always }
+  html.ios-pics-on .ios-pics .ios-pg:last-child { break-after: auto; page-break-after: auto }
+  html.ios-pics-on .ios-pics .ios-pg img { width: 97%; margin: 0 auto } /* a little room in case the printer's margins are bigger */
+}

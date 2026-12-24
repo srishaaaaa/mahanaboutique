@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import ReturnWindow from '../components/ReturnWindow';
 import { EditInvoice } from './PosOrders';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -10,7 +11,8 @@ import { PrintIcon } from '../components/PrintIcon';
 import { CHANNEL, MODE, clock, inWords, longDate, money, num2 } from '../lib/invoiceFormat';
 import { brand } from '../config/content';
 import InvoiceDownload from '../components/InvoiceDownload';
-import { sheetToPdf } from '../lib/invoicePdf';
+import { sheetToPdf, sheetPages, invoicePages } from '../lib/invoicePdf';
+import { IOS } from '../lib/ios';
 import { measureSummary } from '../components/MeasureModal';
 import { billRows, modeName, returnRows } from '../lib/billSummary';
 import { billMessage, returnMessage } from '../lib/waMessage';
@@ -132,19 +134,19 @@ export function A4Doc({ sale, shop }) {
       <BilledTo name={sale.customerName} phone={sale.customerPhone} address={sale.customerAddress} shop={shop} mode={mode} pills={[
         sale.status === 'voided' ? ['bad', 'VOID'] : open ? (sale.status === 'cancelled' ? ['bad', 'CANCELLED'] : ['warn', 'BALANCE DUE']) : ['ok', 'PAID'],
         ['plain', sale.channel === 'wholesale' ? 'WHOLESALE' : sale.source === 'online' ? 'ONLINE' : 'IN-STORE']]} />
-      <table className="bd-items">
+      <div className="bd-tw"><table className="bd-items">
         <thead><tr><th>#</th><th>ITEM</th>{gst && <th className="c">GST %</th>}{gst && <th className="r">MRP ($)</th>}<th className="c">QTY</th><th className="r">RATE</th><th className="r">AMOUNT</th></tr></thead>
         <tbody>{sale.items.map((i, n) => (
           <Fragment key={n}><tr className={i.variant?.measure ? 'has-msr' : ''}><td className="n">{n + 1}</td>
             <td className="d">{i.name}{variantText(i.variant)}{i.returnedQty > 0 && <em className="bd-retag">{i.returnedQty === i.quantity ? 'RETURNED' : `${i.returnedQty} RETURNED`}</em>}</td>
             {gst && <td className="c" data-l="GST">{rateOf(i)}%</td>}{gst && <td className="r m" data-l="MRP">{rs(Math.round(sale.taxInclusive ? ((i.lineTotal || 0) + (i.tax || 0)) / i.quantity : i.unitPrice * (100 + rateOf(i)) / 100))}</td>}<td className="c" data-l="QTY">{i.quantity}</td><td className="r m" data-l="RATE">{rs(incl ? Math.round(((i.lineTotal || 0) + (i.tax || 0)) / (i.quantity || 1)) : i.unitPrice)}</td><td className="r m b" data-l="TOTAL">{rs(incl ? (i.lineTotal || 0) + (i.tax || 0) : i.lineTotal)}</td></tr>
             {i.variant?.measure && <tr className="msr-row"><td /><td colSpan={4 + (gst ? 2 : 0)}><span className="inv-msr">{measureSummary(i.variant.measure)}</span></td></tr>}</Fragment>))}</tbody>
-      </table>
+      </table></div>
       {gst && gstTable.length > 0 && (
-        <table className="bd-gst">
+        <div className="bd-tw"><table className="bd-gst">
           <thead><tr><th>GST RATE</th><th className="r">TAXABLE VALUE</th><th className="r">GST</th><th className="r">TOTAL</th></tr></thead>
           <tbody>{gstTable.map(g => <tr key={g.rate}><td>{g.rate}%</td><td className="r">{rs(g.taxable)}</td><td className="r">{rs(g.tax)}</td><td className="r">{rs(g.taxable + g.tax)}</td></tr>)}</tbody>
-        </table>)}
+        </table></div>)}
       <section className="bd-foot">
         <div className="bd-left">
           <p className="bd-l">AMOUNT IN WORDS</p>
@@ -293,10 +295,10 @@ function ReturnDoc({ ret, shop }) {
   const t = rows.findIndex(r => r.kind === 'total');
   const split = [['cash', ret.refundCash], ['upi', ret.refundUpi], ['card', ret.refundCard]].filter(([, v]) => v > 0);
   const items = (list, kept) => (
-    <table className="bd-items">
+    <div className="bd-tw"><table className="bd-items">
       <thead><tr><th>#</th><th>ITEM</th><th className="c">QTY</th><th className="r">RATE</th><th className="r">AMOUNT</th></tr></thead>
       <tbody>{list.map((i, n) => <tr key={n}><td className="n">{n + 1}</td><td className="d">{i.name}{variantText(i.variant)}</td><td className="c" data-l="QTY">{i.qty} of {i.sold}</td><td className="r m" data-l="RATE">{rs(i.unitPrice)}</td><td className="r m b" data-l="TOTAL">{kept ? '—' : rs(i.amount)}</td></tr>)}</tbody>
-    </table>);
+    </table></div>);
   return (
     <article className="bill-doc bd2">
       <div className="inv-retbanner" role="note"><b>RETURN INVOICE for bill #{ret.invoiceNo}</b>{ret.origToken && <span><a href={`/invoice/${ret.origToken}`}>View the original bill #{ret.invoiceNo}</a>{ret.otherReturns?.map(o => <i key={o.returnNo}> · {o.returnNo}</i>)}</span>}</div>
@@ -364,11 +366,36 @@ function ReturnThermal({ ret, shop, paper }) {
 export const PAGE = { a4: 'A4; margin: 10mm', a5: 'A5; margin: 8mm', 80: '80mm auto; margin: 2mm', 58: '58mm auto; margin: 2mm' };
 // A4 / A5 print the invoice exactly as it looks on screen (860 px wide), scaled down to the printable width.
 export const FIT = { a4: 190 / 860, a5: 132 / 860 };
-export const SHEET_CSS = z => `@media print { .bill-doc { width: 860px !important; max-width: none !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; zoom: ${(z * 96 / 25.4).toFixed(4)} } }`;
+// iPhone / iPad print with their own ~18 mm margins: A4 leaves ~174 mm, A5 ~112 mm.
+export const IOS_FIT = { a4: 172 / 860, a5: 110 / 860 };
+// iPhone / iPad ignore the margins set here and print A4 with their own ~18 mm margins (about 174 mm usable), so there the sheet is fitted to 172 mm.
+export const SHEET_CSS = (z, iz = z) => `@media print { .bill-doc { width: 860px !important; max-width: none !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; zoom: ${(z * 96 / 25.4).toFixed(4)} } }`
+  + `@supports (-webkit-touch-callout: none) { @media print { .bill-doc { zoom: ${(Math.min(z, iz) * 96 / 25.4).toFixed(4)} !important } } }`;
+
+// iPhone printing: a full-screen print view of the bill's page pictures, the only thing printed while it is open
+function IosPics({ pics, paper, onDone }) { // eslint-disable-line react/prop-types
+  useEffect(() => {
+    if (!pics) return;
+    document.documentElement.classList.add('ios-pics-on'); // stays until Done: iPhone may report "after print" while its print screen is still open
+    return () => document.documentElement.classList.remove('ios-pics-on');
+  }, [pics]);
+  if (!pics) return null;
+  const ready = Array.isArray(pics), size = String(paper || 'a4').toUpperCase();
+  return createPortal(
+    <div className="ios-pics" role="dialog" aria-modal="true" aria-label="Print bill">
+      <div className="ios-pics-bar">
+        <span><b>Print · {size}</b><small>{ready ? `${pics.length} page${pics.length > 1 ? 's' : ''} · ready` : 'Preparing…'}</small></span>
+        <button type="button" className="ios-pics-done" onClick={onDone}>Done</button>
+        <button type="button" className="ios-pics-print" disabled={!ready} onClick={() => window.print()}>Print</button>
+      </div>
+      {ready ? pics.map((pg, i) => <div className="ios-pg" key={i}><img src={pg.src} alt={`Page ${i + 1}`} /></div>)
+        : <div className="ios-pics-wait" role="status"><i aria-hidden="true" />Preparing the {size} bill for printing…</div>}
+    </div>, document.body);
+}
 
 export default function InvoicePage() {
   const { token } = useParams(); const [qs] = useSearchParams(); const { user } = useApp();
-  const [d, setD] = useState(null); const [err, setErr] = useState(); const [copied, setCopied] = useState(false); const [ps, setPs] = useState(false); const [busy, setBusy] = useState(false); const [ret, setRet] = useState(false); const [edit, setEdit] = useState(false); const nav = useNavigate();
+  const [d, setD] = useState(null); const [err, setErr] = useState(); const [copied, setCopied] = useState(false); const [ps, setPs] = useState(false); const [busy, setBusy] = useState(false); const [ret, setRet] = useState(false); const [pics, setPics] = useState(null); /* iPhone printing: the bill as page pictures */ const [edit, setEdit] = useState(false); const nav = useNavigate();
   const wantsThermal = qs.get('fmt') === 'thermal';
   const [fmt, setFmt] = useState(wantsThermal ? 'thermal' : 'a4');
   const [paper, setPaper] = useState(qs.get('size') || (wantsThermal ? readPrintPrefs().paper : 'a4'));
@@ -376,17 +403,30 @@ export default function InvoicePage() {
   useEffect(() => { load() }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { // the paper the browser prints on
     let el = document.getElementById('inv-page-size'); if (!el) { el = document.createElement('style'); el.id = 'inv-page-size'; document.head.appendChild(el) }
-    el.textContent = `@page { size: ${PAGE[paper] || PAGE.a4} }` + (FIT[paper] || !PAGE[paper] ? SHEET_CSS(FIT[paper] || FIT.a4) : '');
+    el.textContent = `@page { size: ${PAGE[paper] || PAGE.a4} }` + (FIT[paper] || !PAGE[paper] ? SHEET_CSS(FIT[paper] || FIT.a4, IOS_FIT[paper] || IOS_FIT.a4) : '');
   }, [paper]);
-  useEffect(() => { if (d && qs.get('print') === '1') { if (!qs.get('size')) { setPs(true); return } const t = setTimeout(() => window.print(), 700); return () => clearTimeout(t) } }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
+  // iPhone / iPad Safari ignore the page size and margins and print the web page at its own scale, so the A4 / A5 bill gets cut off.
+  // There the bill is pictured at desktop width, cut into pages, and the pictures are printed: a picture always fits the paper.
+  const printSheet = (type, p) => {
+    setFmt(type === 'thermal' ? 'thermal' : 'a4'); setPaper(p); setPs(false);
+    if (!IOS || type === 'thermal') { setTimeout(() => window.print(), 350); return }
+    setPics('wait'); invoicePages(token, p).then(setPics).catch(e => { setPics(null); window.alert(e.message) });
+  };
+  useEffect(() => { if (Array.isArray(pics)) { const t = setTimeout(() => window.print(), 400); return () => clearTimeout(t) } }, [pics]);
+  useEffect(() => { if (d && qs.get('print') === '1') { if (!qs.get('size')) { setPs(true); return } const t = setTimeout(() => printSheet(qs.get('fmt') === 'thermal' ? 'thermal' : 'sheet', qs.get('size')), 700); return () => clearTimeout(t) } }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { // Ctrl+P / Cmd+P asks the paper first too
     const k = e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p' && window.self === window.top) { e.preventDefault(); setPs(true) } };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k);
   }, []);
   // ?pdf=1 (hidden frame of "Download invoice"): hand the A4 sheet back as a PDF file
   useEffect(() => {
-    if (!(d || err) || qs.get('pdf') !== '1' || window.parent === window) return;
-    const send = blob => window.parent.postMessage({ type: 'invoice-pdf', blob }, location.origin);
+    if (!(d || err) || !['1', 'img'].includes(qs.get('pdf')) || window.parent === window) return;
+    if (qs.get('pdf') === 'img') { // iPhone printing: the page pictures
+      const send = pages => window.parent.postMessage({ type: 'invoice-pages', pages, key: qs.get('k') }, location.origin);
+      if (err) { send(null); return }
+      const t = setTimeout(() => sheetPages(document.querySelector('.bill-doc'), qs.get('size') || 'a4').then(send).catch(() => send(null)), 250); return () => clearTimeout(t);
+    }
+    const send = blob => window.parent.postMessage({ type: 'invoice-pdf', blob, key: qs.get('k') }, location.origin);
     if (err) { send(null); return }
     const t = setTimeout(() => sheetToPdf(document.querySelector('.bill-doc')).then(send).catch(() => send(null)), 250); return () => clearTimeout(t);
   }, [d, err]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -399,7 +439,8 @@ export default function InvoicePage() {
     <div className="inv-page">
       {window.self === window.top && !!user && ['owner', 'admin', 'cashier'].includes(user.role) && <div className="inv-bar"><Link className="inv-btn" to={`/invoice/${d.ret.origToken || ''}`} onClick={e => { e.preventDefault(); history.back() }}>← Back</Link><span className="inv-grow" />{d.ret.customerPhone && <a className="inv-btn" href={`https://api.whatsapp.com/send?phone=${waNum(d.ret.customerPhone)}&text=${encodeURIComponent(returnMessage(d.ret, { shop, link: `${location.origin}/invoice/${token}` }))}`} target="_blank" rel="noopener noreferrer">Share WhatsApp</a>}<button className="inv-btn dark" onClick={() => setPs(true)}><PrintIcon size={15} /> Print</button></div>}
       {fmt === 'thermal' ? <ReturnThermal ret={d.ret} shop={shop} paper={paper} /> : <ReturnDoc ret={d.ret} shop={shop} />}
-      {ps && <PrintSettings onClose={() => setPs(false)} onPrint={({ type, paper: p }) => { setFmt(type === 'thermal' ? 'thermal' : 'a4'); setPaper(p); setPs(false); setTimeout(() => window.print(), 350) }} />}
+      {ps && <PrintSettings onClose={() => setPs(false)} onPrint={({ type, paper: p }) => printSheet(type, p)} />}
+      <IosPics pics={pics} paper={paper} onDone={() => setPics(null)} />
     </div>
   );
   const { sale } = d;
@@ -407,7 +448,7 @@ export default function InvoicePage() {
   const link = `${location.origin}/invoice/${token}`;
   const wa = `https://api.whatsapp.com/send?phone=${waNum(sale.customerPhone)}&text=${encodeURIComponent(billMessage(sale, { shop, link }))}`;
   const copy = async () => { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { window.prompt('Copy this link', link) } };
-  const printNow = ({ type, paper: p }) => { setFmt(type === 'thermal' ? 'thermal' : 'a4'); setPaper(p); setPs(false); setTimeout(() => window.print(), 350) };
+  const printNow = ({ type, paper: p }) => printSheet(type, p);
   const voidIt = async () => {
     const reason = window.prompt('Reason for voiding this invoice? Stock will be returned.'); if (!reason) return;
     setBusy(true);
@@ -430,6 +471,7 @@ export default function InvoicePage() {
       {ret && <ReturnWindow invoiceNo={sale.invoiceNo} onClose={() => setRet(false)} onDone={r => { setRet(false); nav('/invoice/' + r.shareToken) }} />}
       {edit && <EditInvoice sale={sale} onClose={() => setEdit(false)} onSaved={() => { setEdit(false); load() }} />}
       {ps && <PrintSettings onClose={() => setPs(false)} onPrint={printNow} />}
+      <IosPics pics={pics} paper={paper} onDone={() => setPics(null)} />
     </div>
   );
 }

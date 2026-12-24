@@ -75,10 +75,9 @@ export const NAV = [
     ['/admin/billing/inventory', 'Inventory', 'box', true], ['/admin/billing/customers', 'Customers', 'user'], ['/admin/billing/coupons', 'Coupons', 'tag', true],
     ['/admin/billing/birthdays', 'Date of Birth', 'cake', true], ['/admin/billing/expenses', 'Expenses', 'wallet', true]] },
   { group: 'Website', items: [
-    ['/admin/reviews', 'Reviews', 'star', true], ['/admin/categories', 'Categories', 'tag', true], ['/admin/trending', 'Trending', 'star', true], ['/admin/site-text', 'Site text', 'edit', true], ['/admin/storefront', 'Storefront images', 'image', true], ['/admin/reels', 'Reels & Gallery', 'film', true], ['/admin/enquiries', 'Enquiries', 'mail', true], ['/admin/subscribers', 'Subscribers', 'mail', true],
+    ['/admin/reviews', 'Reviews', 'star', true], ['/admin/categories', 'Categories', 'tag', true], ['/admin/trending', 'Trending', 'star', true], ['/admin/reels', 'Reels & Gallery', 'film', true], ['/admin/enquiries', 'Enquiries', 'mail', true], ['/admin/subscribers', 'Subscribers', 'mail', true],
     ['/admin/users', 'Users', 'users', true], ['/admin/billing/delivery', 'Delivery', 'truck', true], ['/admin/sample', 'Sample data', 'flask', true]] },
   { group: 'Settings', items: [['/admin/billing/settings', 'Settings', 'gear', true]] },
-  { group: 'Staff', items: [['/admin/staff', 'Staff dashboard', 'user']] },
 ];
 export const ROLE_NAME = { owner: 'ADMIN', admin: 'ADMIN', cashier: 'STAFF', inventory: 'STAFF' };
 
@@ -111,7 +110,7 @@ export default function AdminShell({ title, sub, actions, children }) {
   const brand = nm.toUpperCase(); // the same shop name in the top bar and the footer
   const manager = !!user && ['owner', 'admin'].includes(user.role);
   const { allowed } = useAccess(user); const { pathname } = useLocation();
-  const pages = allowed && [...allowed, '/admin/staff']; // the pages the owner ticked for this role (Settings → Staff permissions)
+  const pages = allowed; // the pages the owner ticked for this role (Settings → Staff permissions)
   const allNav = NAV.flatMap(g => g.items.map(i => i[0]));
   const here = pages && allNav.filter(p => pathname === p || pathname.startsWith(p + '/')).sort((a, b) => b.length - a.length)[0];
   const initial = (user?.name || user?.email || 'A').trim()[0].toUpperCase();
@@ -120,7 +119,7 @@ export default function AdminShell({ title, sub, actions, children }) {
   useEffect(() => { setDrawer(false) }, [pathname]);
   useEffect(() => { if (!drawer) return; const k = e => e.key === 'Escape' && setDrawer(false); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [drawer]);
   const toggleSide = () => setHidden(h => { const n = !h; try { localStorage.setItem('mahana.sideHidden', n ? '1' : '0') } catch { /* storage unavailable */ } return n });
-  if (pages && here && !pages.includes(here)) return <Navigate to="/admin/staff" replace />;
+  if (pages && here && !pages.includes(here)) return <Navigate to="/admin" replace />;
   return (
     <div className={`dpos ${hidden ? 'side-off' : ''} ${drawer ? 'drawer-on' : ''}`}>
       {drawer && <div className="dpos-shade" onClick={() => setDrawer(false)} aria-hidden="true" />}

@@ -221,7 +221,7 @@ export function Account() {
           <button type="button" onClick={() => go('addresses')}><span className="ax-st-ic"><Ic n="pin" /></span><b>{data ? data.addresses.length : '–'}</b><span>Addresses</span></button>
           <Link to="/wishlist"><span className="ax-st-ic"><Ic n="heart" /></span><b>{wish.length}</b><span>Wishlist</span></Link>
         </div>
-        {user.role !== 'customer' && <Link className="ax-staff" to="/admin/staff">Staff dashboard <Ic n="arrow" s={14} /></Link>}
+        {user.role !== 'customer' && <Link className="ax-staff" to="/admin">Staff dashboard <Ic n="arrow" s={14} /></Link>}
       </section>
 
       <div className="ax-body">

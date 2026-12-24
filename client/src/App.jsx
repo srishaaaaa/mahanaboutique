@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useApp } from './context/App';
 import FloatingNavbar from './components/FloatingNavbar';
+import { NAV } from './components/AdminShell';
+import { useAccess } from './lib/access';
 import LuxuryFooter from './components/LuxuryFooter';
 import ReloadSplash from './components/ReloadSplash';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -25,21 +27,30 @@ import { BRAND, setSeo } from './lib/seo';
 const lazyEl = (load, name) => { const C = lazy(() => load().then(m => ({ default: name ? m[name] : m.default }))); return <Suspense fallback={null}><C /></Suspense> };
 const store = () => import('./pages/AdminStore'), media = () => import('./pages/AdminMedia'), more = () => import('./pages/AdminMore');
 const A = {
-  staff: lazyEl(() => import('./pages/AdminStaff'), 'AdminStaff'),
   pos: lazyEl(() => import('./pages/AdminPos')), invoice: lazyEl(() => import('./pages/InvoicePage')), coupon: lazyEl(() => import('./pages/CouponCard')),
   orders: lazyEl(store, 'AdminOrders'), reviews: lazyEl(store, 'AdminReviews'), users: lazyEl(store, 'AdminUsers'),
   categories: lazyEl(more, 'AdminCategories'), reels: lazyEl(more, 'AdminReels'),
-  storefront: lazyEl(media, 'AdminStorefront'), trending: lazyEl(media, 'AdminTrending'), sitetext: lazyEl(media, 'AdminSiteText'), enquiries: lazyEl(media, 'AdminEnquiries'), subscribers: lazyEl(media, 'AdminSubscribers'), sample: lazyEl(media, 'AdminSample'),
+  trending: lazyEl(media, 'AdminTrending'), enquiries: lazyEl(media, 'AdminEnquiries'), subscribers: lazyEl(media, 'AdminSubscribers'), sample: lazyEl(media, 'AdminSample'),
 };
 
-// The admin panel opens on Online orders for owners and admins; cashiers and inventory staff have no access to it, so they open Billing.
-function AdminHome() { const { user, authReady } = useApp(); if (!authReady) return null; return <Navigate to={user && ['owner', 'admin'].includes(user.role) ? '/admin/orders' : '/admin/staff'} replace /> }
+// /admin opens Online orders for owners and admins, and the first page a staff member is allowed to see (Settings → Staff permissions).
+function AdminHome() {
+  const { user, authReady } = useApp();
+  const access = useAccess(user);
+  if (!authReady) return null;
+  if (!user) return <Navigate to="/login?next=/admin" replace />;
+  if (user.role === 'customer') return <Navigate to="/account" replace />;
+  if (['owner', 'admin'].includes(user.role)) return <Navigate to="/admin/orders" replace />;
+  if (!access.loaded) return null;
+  const first = NAV.flatMap(g => g.items.map(i => i[0])).find(p => access.can(p));
+  return <Navigate to={first || '/account'} replace />;
+}
 
 // Admin: once the first admin page is up, fetch the code of every other admin page in the background, so moving between panels is instant.
 let adminWarm = false;
 function warmAdmin() {
   if (adminWarm) return; adminWarm = true;
-  const go = () => [store, media, more, () => import('./pages/AdminPos'), () => import('./pages/InvoicePage'), () => import('./pages/AdminStaff')].reduce((p, f) => p.then(() => f()).catch(() => {}), Promise.resolve());
+  const go = () => [store, media, more, () => import('./pages/AdminPos'), () => import('./pages/InvoicePage')].reduce((p, f) => p.then(() => f()).catch(() => {}), Promise.resolve());
   (window.requestIdleCallback || (f => setTimeout(f, 1200)))(go, { timeout: 2500 });
 }
 
@@ -91,7 +102,7 @@ export default function App() {
           <Route path="/register" element={<Auth mode="register" />} />
           <Route path="/account" element={<Account />} />
           <Route path="/admin" element={<AdminHome />} />
-          <Route path="/admin/staff" element={A.staff} />
+          <Route path="/admin/staff" element={<Navigate to="/admin" replace />} />
           <Route path="/admin/orders" element={A.orders} />
           <Route path="/admin/reviews" element={A.reviews} />
           <Route path="/admin/users" element={A.users} />
@@ -99,9 +110,9 @@ export default function App() {
           <Route path="/admin/reels" element={A.reels} />
           <Route path="/admin/settings" element={<Navigate to="/admin/billing/settings" replace />} />
           <Route path="/admin/products" element={<Navigate to="/admin/billing/inventory" replace />} />
-          <Route path="/admin/storefront" element={A.storefront} />
+          <Route path="/admin/storefront" element={<Navigate to="/admin/categories" replace />} />
           <Route path="/admin/trending" element={A.trending} />
-          <Route path="/admin/site-text" element={A.sitetext} />
+          <Route path="/admin/site-text" element={<Navigate to="/admin/orders" replace />} />
           <Route path="/admin/subscribers" element={A.subscribers} />
           <Route path="/admin/delivery" element={<Navigate to="/admin/billing/delivery" replace />} />
           <Route path="/admin/enquiries" element={A.enquiries} />

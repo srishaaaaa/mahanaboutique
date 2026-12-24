@@ -1,11 +1,11 @@
 import { one } from '../db/index.js';
 
-// Which admin pages each staff role can open, set by the owner or an admin in Settings -> Staff dashboard: who sees what.
+// Which admin pages each staff role can open, set by the owner or an admin in Settings -> Staff permissions: who sees what.
 // The setting is real: a page granted to a role also opens the server routes behind that page for that role (see `grants`).
 // `max` is the ceiling. Pages that could hand out more power (Users, Sample data, Settings) stay admin-only.
 const A = ['admin'], ALLR = ['admin', 'cashier', 'inventory'];
 export const SECTIONS = [
-  ['Online store', [['/admin/orders', 'Online orders', ALLR], ['/admin/reviews', 'Reviews', ALLR], ['/admin/categories', 'Categories', ALLR], ['/admin/billing/delivery', 'Delivery', A], ['/admin/trending', 'Trending', ALLR], ['/admin/site-text', 'Site text', ALLR], ['/admin/storefront', 'Storefront images', ALLR], ['/admin/reels', 'Reels & Gallery', ALLR], ['/admin/enquiries', 'Enquiries', ALLR], ['/admin/subscribers', 'Subscribers', ALLR], ['/admin/users', 'Users', A], ['/admin/sample', 'Sample data', A]]],
+  ['Online store', [['/admin/orders', 'Online orders', ALLR], ['/admin/reviews', 'Reviews', ALLR], ['/admin/categories', 'Categories', ALLR], ['/admin/billing/delivery', 'Delivery', A], ['/admin/trending', 'Trending', ALLR], ['/admin/reels', 'Reels & Gallery', ALLR], ['/admin/enquiries', 'Enquiries', ALLR], ['/admin/subscribers', 'Subscribers', ALLR], ['/admin/users', 'Users', A], ['/admin/sample', 'Sample data', A]]],
   ['Retail billing', [['/admin/billing', 'Billing', ALLR], ['/admin/billing/analytics', 'POS Analytics', ALLR], ['/admin/billing/advance', 'Advance Orders', ALLR], ['/admin/billing/orders', 'Order History', ALLR], ['/admin/billing/measurements', 'Measurements', ALLR], ['/admin/billing/inventory', 'Inventory', ALLR], ['/admin/billing/customers', 'Customers', ALLR], ['/admin/billing/coupons', 'Coupons', ALLR], ['/admin/billing/birthdays', 'Date of Birth', ALLR], ['/admin/billing/expenses', 'Expenses', ALLR]]],
   ['Settings', [['/admin/billing/settings', 'Settings', A]]],
 ].map(([group, items]) => ({ group, items: items.map(([path, label, max]) => ({ path, label, max })) }));

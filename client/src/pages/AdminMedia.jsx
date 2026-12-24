@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { POLICY_DEFAULTS } from '../lib/policyDefaults';
 import TrendingBoard from '../components/TrendingBoard';
 import ExportCsv from '../components/ExportCsv';
 import { Link, Navigate, useLocation } from 'react-router-dom';
@@ -7,8 +6,7 @@ import { useAccess } from '../lib/access';
 import { RATIO, api, uploadImage } from '../lib/api';
 import { useApp } from '../context/App';
 import AdminShell, { TitleActions } from '../components/AdminShell';
-import { Drop, FocusImage } from '../components/ProductPhotos';
-import { TEXT_DEFAULTS } from '../lib/siteText';
+import { FocusImage } from '../components/ProductPhotos';
 import { Chips, PeriodFilter, inPeriod, usePeriod } from '../components/PeriodFilter';
 import StaffOnly from '../components/StaffOnly';
 import { shortMessage, useShop } from '../lib/waMessage';
@@ -30,67 +28,8 @@ function Gate({ state, children }) {
 }
 
 // One single-image slot (hero model / story photo): preview, upload, reset.
-function Slot({ title, hint, value, fallback, onUpload, onReset, alt, onAlt, accept, busy, pos, onPos }) {
-  const pt = pos ? pos.split('% ').map(v => parseInt(v, 10)) : null;
-  return (
-    <section className="adm-card">
-      <h2 className="serif adm-h2">{title}</h2>
-      <p className="muted small">{hint}</p>
-      <div className="adm-prev">{(value || fallback) ? (onPos ? <FocusImage src={value || fallback} alt="" x={pt?.[0]} y={pt?.[1]} box={4 / 3} onPick={(x, y) => onPos(`${x}% ${y}%`)} /> : <img src={value || fallback} alt="" />) : <span className="muted small">Blank — nothing added yet</span>}</div>
-      {onPos && (value || fallback) && <p className="muted small">Click the photo on the part that must stay visible (usually her face).{pos && <> <button className="link-u small" onClick={() => onPos(null)}>Reset focus</button></>}</p>}
-      <Drop onFiles={fs => fs[0] && onUpload(fs[0])} multiple={false} accept={accept} busy={busy} label={value ? 'Custom image in use' : 'Using the built-in image'} />
-      <label className="field"><span>Describe the image (for screen readers)</span><input value={alt} onChange={e => onAlt(e.target.value)} /></label>
-      {value && <button className="link-u small" onClick={onReset}>Reset to the built-in image</button>}
-    </section>
-  );
-}
 
 // Which products are "Trending now" (up to 4, in order).
-function HomePicks({ onSaved, toast, only }) {
-  const { site, catalog } = useApp();
-  const hp = site.homepage || { trending: [], collections: [] };
-  const [trend, setTrend] = useState((hp.trending || []).slice(0, 4)); const [colSel, setColSel] = useState(hp.collections); const [catSel, setCatSel] = useState(hp.categories || []);
-  const [names, setNames] = useState({}); const [pics, setPics] = useState({}); const [q, setQ] = useState(''); const [all, setAll] = useState([]); const [cat, setCat] = useState('all');
-  const [busy, setBusy] = useState(false); const [err, setErr] = useState();
-  const auto = !(hp.trending || []).length;
-  const [seeded, setSeeded] = useState(false);
-  const shownNow = (catalog.featured || []).slice(0, 4);
-  useEffect(() => { setTrend((hp.trending || []).slice(0, 4)); setColSel(hp.collections); setCatSel(hp.categories || []) }, [site.homepage]); // eslint-disable-line
-  useEffect(() => { if (auto && shownNow.length && !trend.length && !seeded) { setSeeded(true); setTrend(shownNow.map(p => p.slug)); setNames(n => ({ ...n, ...Object.fromEntries(shownNow.map(p => [p.slug, p.name])) })); setPics(x => ({ ...x, ...Object.fromEntries(shownNow.map(p => [p.slug, p.image])) })) } }, [auto, shownNow.map(p => p.slug).join(',')]); // eslint-disable-line
-  useEffect(() => { if (!trend.length) return; api(`/products?slugs=${encodeURIComponent(trend.join(','))}&limit=48`).then(d => { setNames(n => ({ ...n, ...Object.fromEntries(d.items.map(p => [p.slug, p.name])) })); setPics(x => ({ ...x, ...Object.fromEntries(d.items.map(p => [p.slug, p.image])) })) }).catch(() => {}) }, [trend.join(',')]); // eslint-disable-line
-  useEffect(() => { api('/admin/pos/products?q=').then(r => setAll(r.filter(p => p.status === 'active'))).catch(() => {}) }, []);
-  const cats = [...new Map(all.filter(p => p.categorySlug).map(p => [p.categorySlug, p.category])).entries()];
-  const found = all.filter(p => (cat === 'all' || p.categorySlug === cat) && (!q.trim() || p.name.toLowerCase().includes(q.trim().toLowerCase())) && !trend.includes(p.slug)).slice(0, 40);
-  const move = (list, set, i, d) => { const j = i + d; if (j < 0 || j >= list.length) return; const n = [...list]; [n[i], n[j]] = [n[j], n[i]]; set(n) };
-  const save = async () => { setBusy(true); setErr(); try { await api('/admin/settings/homepage', { method: 'PUT', body: { trending: trend, collections: colSel, categories: catSel } }); toast('Homepage picks saved.'); onSaved() } catch (e) { setErr(e.message) } finally { setBusy(false) } };
-  const catName = s => catalog.categories.find(c => c.slug === s)?.name || s;
-  const colName = s => catalog.collections.find(c => c.slug === s)?.name || s;
-  const row = (label, i, list, set) => (
-    <li key={i} className="adm-pick"><b>{label}</b>
-      <span className="adm-pick-act"><button type="button" aria-label="Move up" disabled={i === 0} onClick={() => move(list, set, i, -1)}>↑</button><button type="button" aria-label="Move down" disabled={i === list.length - 1} onClick={() => move(list, set, i, 1)}>↓</button><button type="button" className="danger" onClick={() => set(list.filter((_, j) => j !== i))}>Remove</button></span></li>
-  );
-  return (
-    <section className="adm-block">
-      {!only && <h2 className="serif adm-h2">Homepage picks</h2>}
-      {err && <p role="alert" className="err">{err}</p>}
-      <h3 className="adm-h3">Trending collections ({trend.length} of 4)</h3>
-      <p className="muted small">The pieces shown in “Trending collections” on the homepage, in this order.</p>
-      {auto && <p className="adm-note">Nothing is saved here yet, so the homepage is showing your <b>featured</b> pieces, listed below. Change them if you like, then press Save to keep this list.</p>}
-      <ol className="adm-picks">{trend.map((s, i) => row(<span className="adm-pick-n">{pics[s] && <img src={pics[s]} alt="" width="40" height="50" />}{names[s] || s}</span>, i, trend, setTrend))}</ol>
-      <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search a product to add to Trending…" aria-label="Search products to add" />
-      <div className="inv-chips" role="group" aria-label="Category" style={{ margin: '10px 0' }}><button type="button" className={cat === 'all' ? 'on' : ''} onClick={() => setCat('all')}>ALL</button>{cats.map(([slug, name]) => <button key={slug} type="button" className={cat === slug ? 'on' : ''} onClick={() => setCat(slug)}>{String(name).toUpperCase()}</button>)}</div>
-      {trend.length >= 4 && <p className="muted small">Trending holds 4 pieces. Remove one above to add another.</p>}
-      <ul className="adm-picks adm-found">{found.map(p => <li key={p.id} className="adm-pick"><span className="adm-pick-n">{p.image ? <img src={p.image} alt="" width="40" height="50" /> : <i className="sg-ph" />}<span><b>{p.name}</b><br /><small className="muted">{p.category || 'Product'}</small></span></span><span className="adm-pick-act"><button type="button" disabled={trend.length >= 4} onClick={() => { setNames(n => ({ ...n, [p.slug]: p.name })); setPics(x => ({ ...x, [p.slug]: p.image })); setTrend([...trend, p.slug]) }}>+ Add</button></span></li>)}</ul>
-      {!only && <>
-      <h3 className="adm-h3">Categories ({catSel.length} of 12)</h3>
-      <p className="muted small">The categories in the “Categories” menu and the “Featured categories” section, in this order. Leave empty to list every category.</p>
-      <ol className="adm-picks">{catSel.map((s, i) => row(catName(s), i, catSel, setCatSel))}</ol>
-      <ul className="adm-picks">{catalog.categories.filter(c => !catSel.includes(c.slug)).map(c => <li key={c.slug} className="adm-pick"><b>{c.name}</b><span className="adm-pick-act"><button type="button" disabled={catSel.length >= 12} onClick={() => setCatSel([...catSel, c.slug])}>Add</button></span></li>)}</ul>
-      </>}
-      <button className="btn dark" onClick={save} disabled={busy}>{busy ? 'SAVING…' : only ? 'SAVE TRENDING' : 'SAVE HOMEPAGE PICKS'}</button>
-    </section>
-  );
-}
 
 // Admin → Trending: just the four "Trending collections" pieces on the homepage.
 export function AdminTrending() {
@@ -103,115 +42,6 @@ export function AdminTrending() {
     </Gate>
   );
 }
-
-export function AdminStorefront() {
-  const state = useStaff();
-  const { site, loadSite, loadCatalog, toast } = useApp();
-  const [b, setB] = useState(null); const [cats, setCats] = useState([]); const [cols, setCols] = useState([]);
-  const [posts, setPosts] = useState([]); const [busy, setBusy] = useState(''); const [err, setErr] = useState();
-
-  useEffect(() => { if (state === 'ok' && site.branding) { setB({ logo: null, logoAlt: '', heroCutout: null, heroDepth: null, heroAlt: '', storyImage: null, storyAlt: '', heroModel: null, textileImage: null, editorialImage: null, showcase: [], ...site.branding, logoAlt: site.branding.logoAlt || '', heroAlt: site.branding.heroAlt || '', storyAlt: site.branding.storyAlt || '', textileAlt: site.branding.textileAlt || '', editorialAlt: site.branding.editorialAlt || '' }); setPosts(site.social?.instagram?.posts || []) } }, [state, site.branding, site.social]);
-  useEffect(() => { if (state !== 'ok') return; api('/admin/categories').then(setCats).catch(() => {}); api('/admin/collections').then(setCols).catch(() => {}) }, [state]);
-
-  const refresh = () => { loadSite(); loadCatalog() };
-  const run = async (key, fn, ok) => { setBusy(key); setErr(); try { await fn(); toast(ok); refresh() } catch (e) { setErr(e.message) } finally { setBusy('') } };
-  const saveBranding = next => api('/admin/settings/branding', { method: 'PUT', body: { ...next, logoAlt: next.logoAlt || null, heroAlt: next.heroAlt || null, storyAlt: next.storyAlt || null, textileAlt: next.textileAlt || null, editorialAlt: next.editorialAlt || null } });
-  const setCover = (kind, id) => async file => run(`${kind}${id}`, async () => { const up = await uploadImage(file); await api(`/admin/${kind}/${id}/image`, { method: 'PUT', body: { url: up.url } }); (kind === 'categories' ? setCats : setCols)(l => l.map(x => x.id === id ? { ...x, image: up.url } : x)) }, 'Cover updated.');
-  const saveCoverFocus = (kind, id, pos) => run(`${kind}${id}`, async () => { await api(`/admin/${kind}/${id}/focus`, { method: 'PUT', body: { pos } }); (kind === 'categories' ? setCats : setCols)(l => l.map(x => x.id === id ? { ...x, pos } : x)) }, pos ? 'Position saved.' : 'Position reset.');
-  const clearCover = (kind, id) => run(`${kind}${id}`, async () => { await api(`/admin/${kind}/${id}/image`, { method: 'PUT', body: { url: null } }); (kind === 'categories' ? setCats : setCols)(l => l.map(x => x.id === id ? { ...x, image: null } : x)) }, 'Cover removed.');
-  const savePosts = next => run('ig', async () => {
-    const s = await api('/store'); const ig = s.social.instagram;
-    await api('/admin/settings/social', { method: 'PUT', body: { ...s.social, instagram: { ...ig, posts: next } } }); setPosts(next);
-  }, 'Instagram photos saved.');
-
-  return (
-    <Gate state={state}>
-      <AdminShell title="Storefront images">
-      <div className="adm sf">
-        {err && <p role="alert" className="err">{err}</p>}
-        {b && (
-          <div className="adm-slots">
-            <Slot title="Logo" accept="image/png,image/webp,image/jpeg" busy={busy === 'logo'} value={b.logo} fallback="" alt={b.logoAlt} onAlt={v => setB({ ...b, logoAlt: v })}
-              hint="Your boutique logo, shown in the site header and menu. A square or round image works best (PNG with a transparent background is ideal). Until you add one, the MAHANA text wordmark is shown. You can replace it whenever you like."
-              onUpload={f => run('logo', async () => { const up = await uploadImage(f); const next = { ...b, logo: up.url }; await saveBranding(next); setB(next) }, 'Logo updated.')}
-              onReset={() => run('logo', async () => { const next = { ...b, logo: null, logoAlt: '' }; await saveBranding(next); setB(next) }, 'Logo removed. The text wordmark is back.')} />
-            <Slot title="Hero model photo" accept="image/png,image/webp,image/jpeg" busy={busy === 'hero'} value={b.heroModel} fallback="" pos={b.heroModelPos} onPos={v => run('hero', async () => { const next = { ...b, heroModelPos: v }; await saveBranding(next); setB(next) }, 'Focus saved.')} alt={b.heroAlt} onAlt={v => setB({ ...b, heroAlt: v })}
-              hint="The photograph that fills the right half of the hero on tablets and desktops (and the arch on phones). A tall, high-quality photo works best; set the focus point so the face stays in view. It is the first photo in the hero arch; add more under Hero slideshow photos below."
-              onUpload={f => run('hero', async () => { const up = await uploadImage(f); const next = { ...b, heroModel: up.url }; await saveBranding(next); setB(next) }, 'Hero model updated.')}
-              onReset={() => run('hero', async () => { const next = { ...b, heroModel: null, heroAlt: '' }; await saveBranding(next); setB(next) }, 'Hero model removed.')} />
-            <Slot title="Textile close-up" accept="image/jpeg,image/png,image/webp" busy={busy === 'textile'} value={b.textileImage} fallback="" pos={b.textilePos} onPos={v => run('textile', async () => { const next = { ...b, textilePos: v }; await saveBranding(next); setB(next) }, 'Position saved.')} alt={b.textileAlt} onAlt={v => setB({ ...b, textileAlt: v })}
-              hint="A square close-up of silk, zari or pleats shown beside the headline as CRAFTED ELEGANCE."
-              onUpload={f => run('textile', async () => { const up = await uploadImage(f); const next = { ...b, textileImage: up.url }; await saveBranding(next); setB(next) }, 'Textile photo updated.')}
-              onReset={() => run('textile', async () => { const next = { ...b, textileImage: null, textileAlt: '' }; await saveBranding(next); setB(next) }, 'Textile photo removed.')} />
-            <Slot title="Banner background" accept="image/jpeg,image/png,image/webp" busy={busy === 'bannerbg'} value={b.bannerBg} fallback="/images/banner-bg.jpg" pos={b.bannerBgPos} onPos={v => run('bannerbg', async () => { const next = { ...b, bannerBgPos: v }; await saveBranding(next); setB(next) }, 'Position saved.')}
-              hint="The scene behind the model at the top of the homepage. A wide photograph (about 2000 px or more) works best; it fills the whole banner edge to edge."
-              onUpload={f => run('bannerbg', async () => { const up = await uploadImage(f); const next = { ...b, bannerBg: up.url }; await saveBranding(next); setB(next) }, 'Banner background updated.')}
-              onReset={() => run('bannerbg', async () => { const next = { ...b, bannerBg: null, bannerBgPos: null }; await saveBranding(next); setB(next) }, 'Banner background reset.')} />
-            <Slot title="Banner model (cut-out)" accept="image/jpeg,image/png,image/webp" busy={busy === 'bannermodel'} value={b.bannerModel} fallback="/images/banner-model.webp" pos={b.bannerModelPos} onPos={v => run('bannermodel', async () => { const next = { ...b, bannerModelPos: v }; await saveBranding(next); setB(next) }, 'Position saved.')}
-              hint="The model standing on the banner background at the top of the homepage: a cut-out with a transparent background (PNG or WebP), best from the waist up. It moves slightly with the pointer."
-              onUpload={f => run('bannermodel', async () => { const up = await uploadImage(f); const next = { ...b, bannerModel: up.url }; await saveBranding(next); setB(next) }, 'Banner model updated.')}
-              onReset={() => run('bannermodel', async () => { const next = { ...b, bannerModel: null, bannerModelPos: null }; await saveBranding(next); setB(next) }, 'Banner model reset.')} />
-            <Slot title="Our Story photo" accept="image/jpeg,image/png,image/webp" busy={busy === 'story'} value={b.storyImage} fallback="/images/story.jpg" pos={b.storyPos} onPos={v => run('story', async () => { const next = { ...b, storyPos: v }; await saveBranding(next); setB(next) }, 'Position saved.')} alt={b.storyAlt} onAlt={v => setB({ ...b, storyAlt: v })}
-              hint="A wide photograph works best (the wine-coloured text panel covers the right half)."
-              onUpload={f => run('story', async () => { const up = await uploadImage(f); const next = { ...b, storyImage: up.url }; await saveBranding(next); setB(next) }, 'Story photo updated.')}
-              onReset={() => run('story', async () => { const next = { ...b, storyImage: null, storyAlt: '' }; await saveBranding(next); setB(next) }, 'Story photo reset.')} />
-            <button className="btn dark" onClick={() => run('alt', () => saveBranding(b), 'Descriptions saved.')} disabled={busy === 'alt'}>SAVE DESCRIPTIONS</button>
-          </div>
-        )}
-
-        {b && (
-          <section className="adm-block">
-            <h2 className="serif adm-h2">Hero slideshow photos</h2>
-            <p className="muted small">Up to 8 photos shown one after another in the hero arch, each fading in with a slow zoom (after the Hero model photo, if you added one). Tall portrait photos work best, with the face in the upper part.</p>
-            <ul className="adm-covers">{Array.from({ length: 8 }, (_, i) => {
-              const ph = (b.showcase || [])[i];
-              const save = list => run(`show${i}`, async () => { const next = { ...b, showcase: list }; await saveBranding(next); setB(next) }, 'Slideshow saved.');
-              const upload = f => run(`show${i}`, async () => { const up = await uploadImage(f); const list = [...(b.showcase || [])]; if (ph) list[i] = { ...ph, image: up.url }; else list.push({ image: up.url, alt: '' }); const next = { ...b, showcase: list }; await saveBranding(next); setB(next) }, 'Photo added to the slideshow.');
-              const pos = ph ? i : (b.showcase || []).length;
-              if (!ph && i > pos) return <li key={i} className="adm-later"><div className="adm-cover"><i>Empty</i></div><b>Photo {i + 1}</b><small className="muted">Fill Photo {pos + 1} first</small></li>; // later slots shown (faded) so the row is complete
-              return (
-                <li key={i}>
-                  <div className="adm-cover">{ph ? <img src={ph.image} alt="" /> : <i>Empty</i>}</div>
-                  <b>Photo {i + 1}</b>
-                  {ph && <input className="adm-alt" placeholder="Describe the photo (for screen readers)" value={ph.alt || ''} maxLength={200} onChange={e => setB({ ...b, showcase: b.showcase.map((x, j) => j === i ? { ...x, alt: e.target.value } : x) })} onBlur={() => save(b.showcase)} />}
-                  <div className="adm-act">
-                    <label className="btn dark pill adm-file">{busy === `show${i}` ? '…' : ph ? 'REPLACE' : 'UPLOAD'}<input type="file" hidden accept="image/jpeg,image/png,image/webp" onChange={e => { const f = e.target.files[0]; e.target.value = ''; f && upload(f) }} /></label>
-                    {ph && <button className="danger" onClick={() => save(b.showcase.filter((_, j) => j !== i))}>Remove</button>}
-                  </div>
-                </li>
-              );
-            })}</ul>
-          </section>
-        )}
-
-        {[['Category covers', 'categories', cats], ['Collection covers', 'collections', cols]].filter(([, , rows]) => rows.length).map(([title, kind, rows]) => (
-          <section key={kind} className="adm-block">
-            <h2 className="serif adm-h2">{title}</h2>
-            <p className="muted small">Click a photo on the part that must stay visible (a face, the zari border). The website frames the photo around that point.</p>
-            <ul className="adm-covers">{rows.map(c => (
-              <li key={c.id}>
-                <div className="adm-cover">{(c.image || c.fallback) ? <FocusImage src={c.image || c.fallback} alt="" x={c.pos ? parseInt(c.pos, 10) : null} y={c.pos ? parseInt(c.pos.split('% ')[1], 10) : null} onPick={(x, y) => saveCoverFocus(kind, c.id, `${x}% ${y}%`)} /> : <i>Generated placeholder</i>}</div>
-                <b>{c.name}</b>
-                {!c.image && c.fallback && <span className="muted small">Showing a product photo</span>}
-                {c.pos && <button className="link-u small" onClick={() => saveCoverFocus(kind, c.id, null)}>Reset position</button>}
-                <div className="adm-act">
-                  <label className="btn dark pill adm-file">{busy === `${kind}${c.id}` ? '…' : c.image ? 'REPLACE' : 'UPLOAD'}<input type="file" hidden accept="image/jpeg,image/png,image/webp" onChange={e => { const f = e.target.files[0]; e.target.value = ''; f && setCover(kind, c.id)(f) }} /></label>
-                  {c.image && <button className="danger" onClick={() => clearCover(kind, c.id)}>Remove</button>}
-                </div>
-              </li>))}</ul>
-          </section>
-        ))}
-
-        <HomePicks onSaved={refresh} toast={toast} />
-
-        <section className="adm-block"><h2 className="serif adm-h2">Reels &amp; photo gallery</h2>
-          <p className="muted small">Up to 24 reels (videos) and 24 photos for “Inside MAHANA BOUTIQUE & TAILORS” now have their own page. <Link className="link-u" to="/admin/reels">Open Reels &amp; Gallery →</Link></p></section>
-      </div>
-      </AdminShell>
-    </Gate>
-  );
-}
-
 
 // Category cover photos (shown on the website). Lives on the Categories page.
 export function CategoryCovers() {
@@ -343,75 +173,6 @@ export function AdminSample() {
           </div>
         )}
       </div>
-      </AdminShell>
-    </Gate>
-  );
-}
-
-// Admin → Site text: the wording of the website's sections and policy pages. An empty box uses the built-in wording (shown greyed as the placeholder).
-const TEXT_GROUPS = [
-  ['Shop Story', [['storyTitle', 'Title'], ['story', 'Story (one paragraph per box)', 'paras']]],
-  ['Trending collections', [['trendingEyebrow', 'Small label'], ['trendingTitle', 'Title'], ['trendingSub', 'Line under the title']]],
-  ['Best sellers', [['bestEyebrow', 'Small label'], ['bestTitle', 'Title'], ['bestSub', 'Line under the title']]],
-  ['Homepage banner (full-width photo)', [['bannerEyebrow', 'Small label'], ['bannerTitle', 'Title (press Enter for a new line)', 'area'], ['bannerDesc', 'Description', 'area'], ['bannerSub', 'Line under the description'], ['bannerCta', 'Main button'], ['bannerCta2', 'Second link'], ['bannerAlt', 'Description of the photo (for screen readers)', 'area']]],
-  ['Inside MAHANA BOUTIQUE & TAILORS (reels & photos)', [['instaTitle', 'Title'], ['instaSub', 'Line under the title', 'area']]],
-  ['Enquiry / contact', [['contactEyebrow', 'Small label'], ['contactTitle', 'Title (press Enter for a new line)', 'area'], ['contactSub', 'Line under the title', 'area']]],
-  ['About page', [['aboutTitle', 'Title (press Enter for a new line)', 'area'], ['aboutLead', 'Main line', 'area'], ['aboutSub', 'Second line', 'area']]],
-];
-const POLICY_PAGES = [['shipping-returns', 'Shipping and returns'], ['terms', 'Terms and conditions'], ['privacy', 'Privacy policy']];
-
-function PolicyEditor({ slug, label, toast }) {
-  const [p, setP] = useState(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState();
-  useEffect(() => { api('/pages/' + slug).then(d => setP({ title: d.title || label, body: d.body || POLICY_DEFAULTS[slug] || '' })).catch(() => setP({ title: label, body: POLICY_DEFAULTS[slug] || '' })) }, [slug, label]);
-  const save = async () => { setBusy(true); setErr(); try { await api('/admin/pages/' + slug, { method: 'PUT', body: { title: p.title.trim() || label, body: p.body } }); toast(`${label} saved.`) } catch (e) { setErr(e.message) } finally { setBusy(false) } };
-  if (!p) return <p className="muted small">Loading…</p>;
-  return (
-    <div className="st-policy">
-      {err && <p role="alert" className="err">{err}</p>}
-      <label className="f">Title<input value={p.title} maxLength={120} onChange={e => setP({ ...p, title: e.target.value })} /></label>
-      <label className="f">Text <span className="muted small">(leave a blank line between paragraphs)</span><textarea rows={10} maxLength={20000} value={p.body} onChange={e => setP({ ...p, body: e.target.value })} /></label>
-      <button className="btn dark" onClick={save} disabled={busy}>{busy ? 'SAVING…' : `SAVE ${label.toUpperCase()}`}</button>
-    </div>
-  );
-}
-
-export function AdminSiteText() {
-  const state = useStaff();
-  const { site, loadSite, toast } = useApp();
-  const [v, setV] = useState(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState();
-  useEffect(() => { if (state === 'ok' && site.status !== 'loading' && !v) { const c = site.content || {}; setV({ ...c, story: c.story?.length ? c.story : [''] }) } }, [state, site, v]);
-  const save = async () => {
-    setBusy(true); setErr();
-    const clean = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Array.isArray(x) ? x.map(s => s.trim()).filter(Boolean) : (x && String(x).trim()) || null]));
-    try { await api('/admin/settings/content', { method: 'PUT', body: clean }); toast('Site text saved.'); loadSite() } catch (e) { setErr(e.issues?.[0]?.message || e.message) } finally { setBusy(false) }
-  };
-  const field = ([k, label, kind]) => {
-    if (kind === 'paras') return (
-      <div key={k} className="f"><span>{label}</span>
-        {v.story.map((para, i) => (
-          <div key={i} className="st-para">
-            <textarea rows={3} maxLength={1200} value={para} placeholder={TEXT_DEFAULTS.story[i] || 'New paragraph'} onChange={e => setV({ ...v, story: v.story.map((x, j) => j === i ? e.target.value : x) })} />
-            {v.story.length > 1 && <button type="button" className="link-u small" onClick={() => setV({ ...v, story: v.story.filter((_, j) => j !== i) })}>Remove</button>}
-          </div>))}
-        {v.story.length < 8 && <button type="button" className="link-u small" onClick={() => setV({ ...v, story: [...v.story, ''] })}>+ Add paragraph</button>}
-      </div>);
-    const props = { value: v[k] || '', placeholder: TEXT_DEFAULTS[k], onChange: e => setV({ ...v, [k]: e.target.value }) };
-    return <label key={k} className="f">{label}{kind === 'area' ? <textarea rows={2} {...props} /> : <input {...props} />}</label>;
-  };
-  return (
-    <Gate state={state}>
-      <AdminShell title="Site text" sub="Change the wording on the website. Leave a box empty to keep the wording shown in grey.">
-        <div className="adm">
-          {err && <p role="alert" className="err">{err}</p>}
-          {!v ? <p className="muted">Loading…</p> : <>
-            {TEXT_GROUPS.map(([title, fields]) => (
-              <section key={title} className="adm-block"><h2 className="serif adm-h2">{title}</h2><div className="st-fields">{fields.map(field)}</div></section>))}
-            <button className="btn dark" onClick={save} disabled={busy}>{busy ? 'SAVING…' : 'SAVE SITE TEXT'}</button>
-            <p className="muted small" style={{ marginTop: 12 }}>Phone, email, address and Instagram are changed in <Link className="link-u" to="/admin/billing/settings">Store settings</Link>. Photos are changed in <Link className="link-u" to="/admin/storefront">Storefront images</Link>.</p>
-          </>}
-          <h2 className="serif adm-h2" style={{ marginTop: 36 }}>Policy pages</h2>
-          {POLICY_PAGES.map(([slug, label]) => <section key={slug} className="adm-block"><h3 className="adm-h3">{label}</h3><PolicyEditor slug={slug} label={label} toast={toast} /></section>)}
-        </div>
       </AdminShell>
     </Gate>
   );

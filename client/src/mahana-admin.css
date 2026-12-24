@@ -69,8 +69,6 @@
 .adm.sf .adm-act { flex-wrap: nowrap; gap: 6px } .adm.sf .adm-act > * { padding: 7px 12px !important; font-size: 11px !important; white-space: nowrap }
 .adm.sf .adm-later { opacity: .45 } .adm.sf .adm-later small { font-size: 11px }
 .adm.sf .adm-alt { width: 100%; box-sizing: border-box }
-div.dpos .dlv2-top { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: -6px }
-div.dpos .dlv2-top .dpos-btn { display: inline-flex; align-items: center; gap: 6px; height: 38px }
 div.dpos .dlv2-sw { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; border: 1px solid #e6e8f2; border-radius: 14px; background: #f8f9fc; cursor: pointer }
 div.dpos .dlv2-sw input { margin-top: 3px; flex: none } div.dpos .dlv2-sw span { display: grid; gap: 2px } div.dpos .dlv2-sw b { font-size: 13.5px } div.dpos .dlv2-sw small { font-size: 11.5px; color: #6f7287 }
 div.dpos .dlv2-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
@@ -119,3 +117,6 @@ html body .dpos-modal .ei-row.g, html body .dpos-modal .ei-row.ei-new.g { grid-t
 html body .dpos-modal > .dpos-sheet.adv > .dpos-mhead b { color: #16203f !important }
 html body .dpos-modal > .dpos-sheet.cpm .mfoot .cp-b { padding: 0 10px !important; font-size: 12px !important; min-width: 0 }
 html body div.dpos-modal .dpos-sheet:has(.dpos-types) > .dpos-mhead { margin-top: 0 !important }
+/* Delivery & Shipping Rules on phones: the two header buttons stacked full width, like Dhanya */
+div.dpos .dlv2-acts { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end }
+@media (max-width: 760px) { html body div.dpos main.dpos-main .dpos-titlebar:not(#dlv-boost):has(> .tslot .dlv2-acts) > .tslot { height: auto !important; display: block !important } html body div.dpos main.dpos-main .dpos-titlebar:not(#dlv-boost):has(> .tslot .dlv2-acts) > .tslot > .dlv2-acts { display: grid !important; grid-template-columns: 1fr; gap: 10px; width: 100% !important; height: auto !important; padding: 0 !important } html body div.dpos main.dpos-main .dpos-titlebar:not(#dlv-boost):has(> .tslot .dlv2-acts) > .tslot > .dlv2-acts > * { width: 100% !important; height: 40px !important; justify-content: center } }

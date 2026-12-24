@@ -18,7 +18,7 @@ export const downloadCsv = (name, header, lines) => {
 const Glyph = ({ children }) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
 
 // Stock Movements: every change to stock (restocks, sales, returns, losses and counts) with the level before and after.
-export default function StockMovements({ onSnapshot }) {
+export default function StockMovements() {
   const [per, setPer] = usePeriod('all'); const [q, setQ] = useState(''); const [type, setType] = useState('all'); const [data, setData] = useState(null); const [err, setErr] = useState(); const [n, setN] = useState(0);
   const [from, to] = periodRange(per);
   useEffect(() => {
@@ -28,14 +28,31 @@ export default function StockMovements({ onSnapshot }) {
   const s = data?.summary;
   const exportRows = () => downloadCsv('stock-movements.csv', ['Date', 'Time', 'Product', 'Size', 'Colour', 'SKU', 'Type', 'Change', 'Before', 'After', 'Reference / note'],
     (data?.rows || []).map(r => [istDay(r.at), clock(r.at), r.name, r.size, r.color, r.sku, label(r.reason)[0], r.change, r.before, r.after, r.ref]));
+  // Stock CSV: every product and size as it stands now, with prices, stock value and low-stock status
+  const [busy, setBusy] = useState(false);
+  const exportStock = async () => {
+    setBusy(true);
+    try {
+      const list = await api('/admin/pos/products?q=');
+      const r2 = p => (p / 100).toFixed(2); let units = 0, sellV = 0, costV = 0;
+      const lines = list.flatMap(p => (p.variants.length ? p.variants : [{ size: '', color: '', sku: '', stock: 0, price: p.price, cost: p.costPrice, active: true }]).map(v => {
+        const low = p.lowAlert ?? 3, cost = v.cost ?? p.costPrice ?? 0, sell = v.price ?? p.price;
+        units += v.stock; sellV += sell * v.stock; costV += cost * v.stock;
+        return [p.name, p.category || '', p.status, v.size, v.color, v.sku, v.barcode || '', v.active === false ? 'No' : 'Yes', v.stock, low, v.stock < 1 ? 'Out of stock' : v.stock <= low ? 'Low stock' : 'In stock',
+          r2(sell), cost ? r2(cost) : '', p.taxRate, v.weightGrams ?? p.weightGrams ?? '', r2(sell * v.stock), cost ? r2(cost * v.stock) : '', p.featured ? 'Yes' : 'No', p.bestSeller ? 'Yes' : 'No'];
+      }));
+      lines.push(['TOTAL', '', '', '', '', '', '', '', units, '', '', '', '', '', '', r2(sellV), costV ? r2(costV) : '', '', '']);
+      downloadCsv(`stock-${istDay(new Date().toISOString())}.csv`, ['Product', 'Category', 'Status', 'Size', 'Colour', 'SKU', 'Barcode', 'Size on sale', 'Stock', 'Low-stock alert at', 'Stock status', 'Selling price ($)', 'Cost price ($)', 'GST %', 'Weight (g)', 'Stock value at selling ($)', 'Stock value at cost ($)', 'Featured', 'Best seller'], lines);
+    } catch (e) { setErr(e.message) } finally { setBusy(false) }
+  };
   return (
     <>
       <div className="sm-bar">
         <PeriodFilter value={per} onChange={setPer} />
         <span className="sm-sp" />
         <button type="button" className="sm-ic" aria-label="Refresh" onClick={() => setN(x => x + 1)}><Glyph><path d="M20 11a8 8 0 0 0-14-4M4 5v3h3M4 13a8 8 0 0 0 14 4M20 19v-3h-3" /></Glyph></button>
-        <button type="button" className="sm-btn green" onClick={onSnapshot}><Glyph><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></Glyph>STOCK SNAPSHOT CSV</button>
         <button type="button" className="sm-btn red" onClick={exportRows} disabled={!data?.rows.length}><Glyph><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></Glyph>MOVEMENTS CSV</button>
+        <button type="button" className="sm-btn red" onClick={exportStock} disabled={busy}><Glyph><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></Glyph>{busy ? 'PREPARING…' : 'STOCK CSV'}</button>
       </div>
       {err && <p className="dpos-err" role="alert">{err}</p>}
       <div className="sm-kpis">

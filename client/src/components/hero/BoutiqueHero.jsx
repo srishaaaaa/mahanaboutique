@@ -99,7 +99,6 @@ export default function BoutiqueHero() {
         <motion.figure className={`bh-model has-photo ${slides.length ? "is-photo" : "is-empty"}`} initial={{ opacity: 0, y: 40 }} animate={show ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 1.1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}>
           <span className={`bh-arch ${site.status === 'loading' ? 'skel' : ''}`}>
             {site.status !== 'loading' && slides.length > 0 && <HeroSlides photos={slides} reduced={reduced} />}
-            {site.status !== 'loading' && !slides.length && staff && <Link className="bh-addphoto" to="/admin/storefront">+ ADD HERO PHOTOS</Link>}
           </span>
         </motion.figure>
       </div>
