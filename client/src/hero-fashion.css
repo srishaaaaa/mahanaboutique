@@ -1,0 +1,137 @@
+/* ==========================================================================
+   Homepage hero (WeddingBanner.jsx): text on the left, the model large at the extreme right,
+   cropped by the right and bottom edges; soft petals drift across the pastel florals.
+   Scoped to .hf and its hf-* children; nothing else on the site is styled here.
+   ========================================================================== */
+.hf {
+  --navy: #1f2a4e; --text: #2f3654; --rose: #c9897a; --blush: #f0c9b8; --cream: #fcf1e8; --line: rgba(31, 42, 78, .28);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --hh: clamp(620px, 100svh, 75vw);               /* hero height: the window, within sensible limits */
+  position: relative; isolation: isolate; overflow: hidden; overflow: clip;
+  width: 100%; max-width: none; height: var(--hh); margin: 0; padding: 0;
+  color: var(--text);
+  background:
+    radial-gradient(60% 55% at 30% 45%, rgba(255, 246, 238, .75), rgba(255, 246, 238, 0) 70%),
+    var(--pastel) 0 50% / cover no-repeat,
+    linear-gradient(120deg, #fdf3ea 0%, #fbe6da 55%, #f7dccd 100%);
+}
+/* faint watercolour blooms behind the text */
+.hf-wash { position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(22% 30% at 38% 22%, rgba(240, 170, 160, .16), transparent 70%),
+    radial-gradient(18% 26% at 52% 62%, rgba(240, 170, 160, .13), transparent 70%),
+    radial-gradient(16% 22% at 46% 88%, rgba(160, 178, 214, .12), transparent 70%) }
+
+/* ---------- the model: right edge, full height, about half the width ---------- */
+.hf-model { position: absolute; z-index: 1; top: 0; right: 0; bottom: 0; margin: 0;
+  width: min(58%, calc(var(--hh) * 912 / 941));   /* her own proportions; on narrower screens the left (background) is cropped */
+  /* the image's own background melts into the hero on the left */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 3%, rgba(0, 0, 0, .55) 9%, #000 18%);
+  mask-image: linear-gradient(90deg, transparent 0, transparent 3%, rgba(0, 0, 0, .55) 9%, #000 18%) }
+.hf-model img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 100% 0;
+  opacity: 0; transition: opacity 1.2s var(--ease) }
+.hf.is-in .hf-model img { opacity: 1 }
+
+/* ---------- the copy: left column ---------- */
+.hf-copy { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  height: 100%; width: min(44%, 760px); padding: 82px 0 clamp(24px, 4vh, 48px) 7.7vw; box-sizing: border-box }
+.hf-copy > * { opacity: 0; translate: 0 16px; transition: opacity 1s var(--ease), translate 1s var(--ease) }
+.hf.is-in .hf-copy > * { opacity: 1; translate: 0 0 }
+.hf.is-in .hf-copy > :nth-child(2) { transition-delay: .1s } .hf.is-in .hf-copy > :nth-child(3) { transition-delay: .2s }
+.hf.is-in .hf-copy > :nth-child(4) { transition-delay: .28s } .hf.is-in .hf-copy > :nth-child(5) { transition-delay: .34s }
+.hf.is-in .hf-copy > :nth-child(6) { transition-delay: .42s } .hf.is-in .hf-copy > :nth-child(7) { transition-delay: .52s }
+
+.hf-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 12px; border: 1px solid rgba(201, 137, 122, .55); border-radius: 999px;
+  background: rgba(255, 250, 246, .7); color: var(--navy); font: 600 clamp(11px, .85vw, 14px)/1 'Archivo', system-ui, sans-serif; letter-spacing: .06em }
+.hf-badge i { width: 14px; height: 14px; border-radius: 50%; background: #e99a8c }
+
+.hf-title { margin: clamp(16px, 1.8vw, 30px) 0 0; display: flex; flex-direction: column;
+  font: 500 clamp(44px, 5.4vw, 104px)/1.04 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  letter-spacing: -.005em; text-transform: none; color: var(--navy); white-space: nowrap }
+
+.hf-orn { display: flex; align-items: center; gap: 14px; margin: clamp(12px, 1.3vw, 22px) 0 0; color: var(--navy) }
+.hf-orn i { width: clamp(70px, 8.4vw, 150px); height: 1px; background: var(--line) }
+.hf-orn svg { opacity: .75 }
+
+.hf-desc { margin: clamp(12px, 1.3vw, 22px) 0 0; max-width: 30em; font: 400 clamp(15px, 1.3vw, 22px)/1.55 'Archivo', system-ui, sans-serif; color: var(--text) }
+.hf-sub { margin: clamp(10px, 1vw, 16px) 0 0; font: 700 clamp(11px, .95vw, 16px)/1.3 'Archivo', system-ui, sans-serif; letter-spacing: .12em; color: var(--navy); white-space: pre }
+
+.hf-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 14px clamp(24px, 2.6vw, 44px); margin: clamp(20px, 2.2vw, 36px) 0 0 }
+.hf-btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 22px; min-height: 52px; padding: 7px 8px 7px 30px; border-radius: 999px;
+  background: linear-gradient(135deg, #f8d9cc 0%, #efbcac 55%, #e2a595 100%); color: var(--navy); text-decoration: none; white-space: nowrap;
+  font: 700 clamp(12px, .95vw, 15px)/1 'Archivo', system-ui, sans-serif; letter-spacing: .14em;
+  box-shadow: 0 14px 30px rgba(196, 118, 100, .3), inset 0 1px 0 rgba(255, 255, 255, .6); transition: box-shadow .35s, translate .35s var(--ease) }
+.hf-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .5) 50%, transparent 70%); translate: -120% 0; transition: translate .9s var(--ease) }
+.hf-btn b { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 17px; font-weight: 400; transition: translate .35s var(--ease) }
+.hf-btn:hover { translate: 0 -2px; box-shadow: 0 18px 36px rgba(196, 118, 100, .4), inset 0 1px 0 rgba(255, 255, 255, .6) }
+.hf-btn:hover::after { translate: 120% 0 }
+.hf-btn:hover b { translate: 3px 0 }
+.hf-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--navy); text-decoration: none; white-space: nowrap;
+  font: 700 clamp(12px, .95vw, 15px)/1 'Archivo', system-ui, sans-serif; letter-spacing: .14em;
+  background: linear-gradient(var(--navy), var(--navy)) 0 calc(100% - 8px) / 100% 1.5px no-repeat; transition: color .3s, background-size .4s var(--ease) }
+.hf-link:hover { color: #b3635c; background-size: 40% 1.5px }
+
+.hf-trust { display: flex; align-items: center; margin: clamp(26px, 3.4vw, 60px) 0 0 -12px; padding: 12px 22px; list-style: none;
+  border-radius: 999px; background: rgba(255, 250, 246, .8); border: 1px solid rgba(201, 137, 122, .22); box-shadow: 0 8px 24px rgba(160, 100, 84, .1) }
+.hf-trust li { display: flex; align-items: center; gap: 8px; padding: 0 clamp(10px, 1.1vw, 20px); color: var(--navy); white-space: nowrap;
+  font: 600 clamp(10px, .82vw, 14px)/1 'Archivo', system-ui, sans-serif; letter-spacing: .06em }
+.hf-trust svg { flex: none; width: 18px; height: 18px; color: var(--navy) }
+.hf-trust li + li { border-left: 1px solid var(--line) }
+.hf-trust li:first-child { padding-left: 0 } .hf-trust li:last-child { padding-right: 0 }
+
+/* ---------- floating petals: only the petals move; they never take clicks ---------- */
+.hf-petals { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; container-type: size }
+.hf-petals i { position: absolute; top: -40px; width: calc(var(--s) + 4px); height: calc((var(--s) + 4px) * .72); opacity: 0;
+  animation: hf-fall var(--d) linear var(--o) infinite; will-change: transform, opacity }
+.hf-petals b { display: block; width: 100%; height: 100%; border-radius: 85% 0 70% 30% / 70% 0 85% 30%;
+  background: linear-gradient(135deg, #fbd3cc 0%, #f0a9a2 60%, #e3908c 100%); box-shadow: inset -1px -1px 2px rgba(190, 100, 100, .25);
+  animation: hf-sway calc(var(--d) / 4) ease-in-out var(--o) infinite alternate }
+.hf-petals i:nth-child(3n) b { background: linear-gradient(135deg, #fde3d6 0%, #f3bfae 70%) }
+@keyframes hf-fall {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0 }
+  8%   { opacity: var(--a) }
+  88%  { opacity: var(--a) }
+  100% { transform: translate3d(var(--dx), calc(100cqh + 80px), 0); opacity: 0 }
+}
+@keyframes hf-sway {
+  from { transform: translateX(-14px) rotate(0deg) rotateX(0deg) }
+  to   { transform: translateX(14px) rotate(var(--r)) rotateX(55deg) }
+}
+
+/* ---------- mid widths: tighter text ---------- */
+@media (max-width: 1280px) and (min-width: 900px) {
+  .hf-copy { width: 46% } .hf-trust { padding: 11px 16px } .hf-trust li { padding: 0 9px; letter-spacing: .03em }
+}
+@media (max-width: 1100px) and (min-width: 900px) { .hf-copy { width: 50%; padding-left: 6vw } .hf-trust { padding: 10px 14px; margin-left: -8px } .hf-trust li { padding: 0 7px; font-size: 10px; letter-spacing: .02em; gap: 6px } .hf-trust svg { width: 15px; height: 15px } .hf-sub { white-space: normal } }
+
+/* ---------- side-by-side layouts: the promotional copy sits a little further in from the left edge (trust strip stays) ---------- */
+@media (min-width: 1101px), (min-width: 900px) and (orientation: landscape) {
+  .hf-copy > :not(.hf-trust) { margin-left: clamp(25px, 1.8vw, 35px) }
+  .hf-copy { margin-left: clamp(22px, 1.8vw, 34px) }   /* the whole group, trust strip included */
+}
+
+/* ---------- stacked: phones and portrait tablets — the model on top, the copy beneath ---------- */
+@media (max-width: 899px), (max-width: 1100px) and (orientation: portrait) {
+  .hf { height: auto; display: flex; flex-direction: column; padding: 82px 0 32px }
+  .hf-model { position: relative; inset: auto; width: 100%; height: auto; aspect-ratio: 5 / 5.4; max-height: 70svh;
+    -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent 100%); mask-image: linear-gradient(180deg, #000 82%, transparent 100%) }
+  .hf-model img { object-position: 68% 0 }
+  .hf-copy { width: 100%; height: auto; align-items: center; text-align: center; padding: 0 22px; margin-top: -24px }
+  .hf-title { white-space: normal; font-size: clamp(42px, 11.5vw, 72px); align-items: center }
+  .hf-desc { font-size: 16px; max-width: 26em }
+  .hf-sub { white-space: normal; font-size: 12px }
+  .hf-acts { flex-direction: column; width: 100%; max-width: 420px; gap: 8px }
+  .hf-btn { width: 100%; justify-content: space-between }
+  .hf-trust { flex-wrap: wrap; justify-content: center; row-gap: 10px; margin: 22px 0 0; padding: 0; background: none; border: 0; box-shadow: none }
+  .hf-trust li { font-size: 11px; padding: 0 10px !important }
+  .hf-trust li:nth-child(3) { border-left: 0 }
+}
+@media (min-width: 600px) and (max-width: 1100px) and (orientation: portrait) { .hf { padding-top: 96px } .hf-model { aspect-ratio: 4 / 3.4 } }
+/* phones use the 60px phone header (Home.jsx phone layout) */
+@media (max-width: 699px) { .hf { padding-top: 60px } }
+
+/* ---------- reduced motion: no drifting petals, no entrance ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hf-petals { display: none }
+  .hf-model img, .hf-copy > * { transition: none; opacity: 1; translate: none }
+}
