@@ -11,9 +11,8 @@ import Modal from '../components/Modal';
 import CatalogPicker from '../components/CatalogPicker';
 import MeasureModal, { measureSummary } from '../components/MeasureModal';
 import { billMessage } from '../lib/waMessage';
-import LogoCard from '../components/LogoCard';
 import PosInventory from './PosInventory';
-import { AccentPicker, LoginPasswordCard, StaffAccessCard as StaffAccountsCard, StockAlertsCard } from '../components/PosSettingsParts';
+import { StockAlertsCard } from '../components/PosSettingsParts';
 import { StaffAccessCard as StaffPermissionsCard } from './AdminStaff';
 import { EasyParcelCard } from '../components/EasyParcel';
 import PosExpenses from './PosExpenses';
@@ -842,65 +841,25 @@ function DeliveryRulesCard() {
   );
 }
 
-// ============================ settings ============================
-function Settings({ onSaved }) {
-  const [s, setS] = useState(null); const [err, setErr] = useState(); const [ok, setOk] = useState(false); const [busy, setBusy] = useState(false);
+// ============================ settings (laid out like Dhanya: stock alerts and page access on the left, store details on the right) ============================
+function Settings() {
+  const [s, setS] = useState(null); const [err, setErr] = useState();
   useEffect(() => { api('/admin/pos/settings').then(setS).catch(e => setErr(e.message)) }, []);
   useEffect(() => { if (s) document.documentElement.style.setProperty('--pos-accent', s.accent || '') }, [s?.accent]); // eslint-disable-line
   if (!s) return err ? <Err>{err}</Err> : <Empty>Loading…</Empty>;
-  const preset = (i, p) => setS({ ...s, deliveryPresets: s.deliveryPresets.map((x, n) => n === i ? { ...x, ...p } : x) });
-  const save = async e => {
-    e.preventDefault(); setBusy(true); setErr(); setOk(false);
-    try { const out = await api('/admin/pos/settings', { method: 'PUT', body: { ...s, gstin: s.gstin.trim().toUpperCase(), deliveryPresets: s.deliveryPresets.filter(p => p.name.trim()).map(p => ({ name: p.name.trim(), fee: p.fee })) } }); setS(out); setOk(true); onSaved() }
-    catch (x) { setErr(x.issues?.[0]?.message || x.message) } finally { setBusy(false) }
-  };
-  const f = (k, label, extra = {}) => <label className="f">{label}<input value={s[k] || ''} maxLength={extra.max || 80} inputMode={extra.mode} type={extra.type} placeholder={extra.ph} onChange={e => setS({ ...s, [k]: e.target.value })} /></label>;
   return (
     <div className="pset">
-      <section className="dpos-card pset-top"><span className="pset-ico"><Icon n="gear" /></span><div><h2 style={{ margin: 0 }}>Shop settings</h2><p className="sub">Stock alerts, staff access, bill details and store details for the POS.</p></div></section>
+      <section className="dpos-card pset-top"><span className="pset-ico"><Icon n="gear" /></span><div><h2 style={{ margin: 0 }}>Shop settings</h2><p className="sub">Stock alerts, store details and page access for the POS.</p></div></section>
       <div className="pset-left">
       <div className="pset-grid">
         <div className="pset-col">
           <StockAlertsCard />
           <StaffPermissionsCard />
-          <StaffAccountsCard />
-          <form onSubmit={save} className="pset-col">
-            <section className="dpos-card"><h2><Icon n="shop" />Shop profile</h2>
-              <p className="sub" style={{ marginBottom: 10 }}>Printed on POS bills. Leave a box empty to use your website’s store details.</p>
-              <div className="dpos-grid">{f('ownerName', 'Shop owner name')}{f('shopName', 'Shop name')}</div>
-              <div className="dpos-grid">{f('shopPhone', 'Contact number', { max: 30, mode: 'tel', ph: '9123 4567' })}{f('shopEmail', 'Email ID', { max: 120, type: 'email', ph: 'shop@example.com' })}</div>
-              <div className="dpos-grid">{f('ownerPhone', 'Owner phone number', { max: 30, mode: 'tel' })}{f('whatsapp', 'WhatsApp number', { max: 30, mode: 'tel', ph: 'Same as contact number' })}</div>
-              <label className="f">Shop address (one line per row)<textarea rows={3} maxLength={400} value={s.shopAddress || ''} onChange={e => setS({ ...s, shopAddress: e.target.value })} placeholder={'Street, area\nSingapore 000000'} /></label>
-              <div className="dpos-grid">{f('city', 'City / location', { max: 80 })}{f('hours', 'Business hours', { max: 120, ph: 'e.g. Open daily, 10 AM – 9 PM' })}</div>
-              <div className="dpos-grid">{f('shopNameTamil', 'Shop name (second language)')}{f('instagram', 'Instagram ID', { max: 60, ph: 'yourshop.official' })}</div>
-              <label className="f">GST Reg. No. (on GST invoices)<input value={s.gstin} onChange={e => setS({ ...s, gstin: e.target.value })} maxLength={15} placeholder="Optional · e.g. M90312345A" style={{ fontFamily: 'monospace' }} /></label>
-              <LogoCard />
-            </section>
-            <section className="dpos-card"><h2><Icon n="doc" />GST &amp; invoice number</h2>
-              <p className="sub" style={{ marginBottom: 12 }}>Your GST registration number is in Shop profile above. Turn it on per bill type here. Amounts are unchanged.</p>
-              <label style={{ display: 'flex', gap: 10, alignItems: 'center' }}><input type="checkbox" checked={s.showGstRetail} onChange={e => setS({ ...s, showGstRetail: e.target.checked })} /><span><b>Show on retail invoices</b><br /><span className="muted small">POS bills</span></span></label>
-              <label className="f" style={{ marginTop: 14 }}>Terms &amp; notes printed on the invoice (one point per line)<textarea rows={3} maxLength={600} value={s.terms || ''} onChange={e => setS({ ...s, terms: e.target.value })} placeholder="e.g. Custom-stitched and altered garments are made to order and are non-returnable." /></label>
-              <p className="sub" style={{ marginTop: 12 }}>Invoice numbers are created automatically, like INV-2026-G3AKL.</p>
-            </section>
-            <section className="dpos-card"><h2><Icon n="truck" />Delivery &amp; packing quick picks</h2>
-              {s.deliveryPresets.map((p, i) => (
-                <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-                  <input aria-label="Name" value={p.name} onChange={e => preset(i, { name: e.target.value })} placeholder="e.g. Within Singapore" />
-                  <input aria-label="Fee in dollars" style={{ maxWidth: 140 }} inputMode="decimal" defaultValue={dollars(p.fee)} onBlur={e => preset(i, { fee: toPaise(e.target.value) })} placeholder="$ fee" />
-                  <button type="button" className="dpos-btn ghost sm" aria-label="Remove" onClick={() => setS({ ...s, deliveryPresets: s.deliveryPresets.filter((_, n) => n !== i) })}>✕</button></div>))}
-              <button type="button" className="dpos-btn ghost sm" onClick={() => setS({ ...s, deliveryPresets: [...s.deliveryPresets, { name: '', fee: 0 }] })}>+ Add delivery option</button>
-              <p className="sub" style={{ marginTop: 10 }}>These appear as a quick pick on the billing screen. Online-store shipping is managed separately.</p>
-            </section>
-            <AccentPicker value={s.accent || ''} onChange={v => setS({ ...s, accent: v })} />
-            <Err>{err}</Err>{ok && <p className="dpos-ok" role="status">Saved.</p>}
-            <div><button className="dpos-btn" disabled={busy} type="submit">{busy ? 'Saving…' : 'Save settings'}</button></div>
-          </form>
         </div>
       </div>
       </div>
       <div className="pset-flow">
         <StoreSettingsCard />
-        <LoginPasswordCard />
       </div>
     </div>
   );
@@ -968,13 +927,13 @@ export default function AdminPos() {
     measurements: <PosMeasurements />,
     orders: <OrderHistory manager={manager} tick={tick} openInvoice={openInvoice} onChanged={() => setTick(t => t + 1)} />,
     inventory: <PosInventory manager={manager} stocker={stocker} />, customers: <Customers manager={manager} />, coupons: <PosCoupons shop={shop} />, birthdays: <PosBirthdays shop={shop} CustomerModal={CustomerModal} />,
-    expenses: <PosExpenses />, delivery: <div className="dl-page"><DeliveryRulesCard /><EasyParcelCard /></div>, settings: <Settings onSaved={loadShop} />,
+    expenses: <PosExpenses />, delivery: <div className="dl-page"><DeliveryRulesCard /><EasyParcelCard /></div>, settings: <Settings />,
   }[tab];
   const sub = {
     billing: 'Quick invoice generator · stock synced with the online store · for in-store (offline) and online-order billing', analytics: 'Real-time store & channel insights', advance: 'Manage deposits and collect balances', orders: 'Manage and track past invoices',
     measurements: 'Tailoring measurements for each saved bill',
     inventory: 'Manage products and stock — add, edit and adjust', customers: 'Customer details with date of birth', coupons: 'Create discount codes and send them to customers on WhatsApp. Applies to the product subtotal only.', birthdays: 'Customers to wish and reward',
-    expenses: 'Record spending by category and see your real net profit', delivery: 'Configure delivery regions and weight-bracket shipping charges (0–1 kg, 1–3 kg, etc.)', settings: 'Stock alerts, bill details, store details and staff access',
+    expenses: 'Record spending by category and see your real net profit', delivery: 'Configure delivery regions and weight-bracket shipping charges (0–1 kg, 1–3 kg, etc.)', settings: 'Stock alerts, store details and staff access',
   }[tab];
   const title = { billing: 'POS Billing Panel', analytics: 'POS Analytics', orders: 'Order History', measurements: 'Measurements', inventory: 'Inventory', advance: 'Advance Orders', customers: 'Customers', coupons: 'Coupon Management', birthdays: 'Date of Birth', expenses: 'Expense Tracker', delivery: 'Delivery & Shipping Rules', settings: 'Settings' }[tab];
   return (
