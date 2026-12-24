@@ -179,13 +179,11 @@
       linear-gradient(120deg, #fdf5ee 0%, #f9e8de 100%) }
   .hf-petals { display: none }
 
-  /* the arch: about two-thirds of the height, its right edge 7% in from the window */
-  .hf-model { top: auto; bottom: 0; right: 7.5vw; height: calc(var(--hh) * .7); width: auto; aspect-ratio: 0.76;
-    border-radius: 999px 999px 0 0; overflow: visible; -webkit-mask-image: none; mask-image: none;
-    box-shadow: 0 40px 80px -30px rgba(31, 42, 78, .35) }
-  .hf-model img { border-radius: inherit; object-fit: cover; object-position: 63% 6%; height: 100% }
-  .hf-arch-line { display: block; position: absolute; inset: -16px -16px 0 -16px; border: 1px solid var(--gold); border-bottom: 0;
-    border-radius: 999px 999px 0 0; opacity: .7; pointer-events: none; z-index: -1 }
+  /* the model like Dhanya's: full height on the right, her photo melting into the page on its left; about half the width */
+  .hf-model { top: 0; bottom: 0; right: 0; height: auto; width: min(50%, calc(var(--hh) * 912 / 941)); aspect-ratio: auto; border-radius: 0; box-shadow: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .5) 12%, #000 26%); mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .5) 12%, #000 26%) }
+  .hf-model img { object-position: 70% 0; height: 100% }
+  .hf-arch-line { display: none }
 
   /* MAHANA in outline, behind everything */
   .hf-word { display: block; position: absolute; z-index: 0; left: 50%; bottom: 0; translate: -50% 31%; white-space: nowrap; pointer-events: none;
@@ -197,11 +195,11 @@
   .hf-side { display: block; position: absolute; z-index: 3; top: 50%; writing-mode: vertical-rl; white-space: nowrap;
     font: 500 11px/1 'Archivo', system-ui, sans-serif; letter-spacing: .42em; text-transform: uppercase; color: rgba(31, 42, 78, .55) }
   .hf-side-l { left: 2.1vw; rotate: 180deg; translate: 0 -50% }
-  .hf-side-r { right: 2.1vw; translate: 0 -50% }
+  .hf-side-r { display: none }
 
   /* the seal: a slowly turning ring of text on the arch's shoulder, links to the shop */
   .hf-seal { display: grid; place-items: center; position: absolute; z-index: 4; width: 118px; height: 118px; border-radius: 50%;
-    right: calc(7.5vw + var(--hh) * .7 * .76 - 50px); top: calc(var(--hh) * .44);
+    right: calc(min(50%, var(--hh) * 912 / 941) - 92px); top: calc(var(--hh) * .58);
     background: rgba(255, 250, 246, .92); border: 1px solid rgba(184, 147, 106, .45); color: var(--navy); text-decoration: none;
     box-shadow: 0 12px 30px rgba(31, 42, 78, .12); transition: scale .4s var(--ease) }
   .hf-seal svg { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); animation: hf-spin 22s linear infinite; overflow: visible }
@@ -239,8 +237,52 @@
   .hf-trust svg { width: 15px; height: 15px; color: var(--gold) }
 }
 @media (min-width: 900px) and (max-width: 1280px) and (orientation: landscape), (min-width: 1101px) and (max-width: 1280px) {
-  .hf-model { right: 6vw; height: calc(var(--hh) * .66) }
-  .hf-seal { width: 96px; height: 96px; right: calc(6vw + var(--hh) * .66 * .76 - 42px) }
+  .hf-model { width: min(52%, calc(var(--hh) * 912 / 941)) }
+  .hf-seal { display: none }
   .hf-copy { width: 50% } .hf-side { display: none }
 }
 @media (prefers-reduced-motion: reduce) { .hf-seal svg { animation: none } .hf-word { transition: none; opacity: 1 } }
+
+/* ==========================================================================
+   Phones: one full screen. The model fills the top, fading into cream; beneath her the copy sits centred in one
+   ordered column (label, headline, line, words, full-width button, enquire link, promises on a fine rule).
+   The turning seal rests on the photo's lower edge.
+   ========================================================================== */
+@media (max-width: 699px) {
+  .hf { --ph: 52svh; display: flex; flex-direction: column; height: 100svh; min-height: 640px; max-height: 980px; padding: 60px 0 0;
+    background: linear-gradient(180deg, #fbefe6 0%, #fcf4ee 60%, #fdf7f2 100%) }
+  .hf-petals { display: none }
+  .hf-model { position: relative; inset: auto; flex: none; width: 100%; height: var(--ph); aspect-ratio: auto; max-height: none;
+    -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+    -webkit-mask-composite: source-over; mask-composite: add }
+  .hf-model img { object-position: 64% 4% }
+  .hf-copy { flex: 1; width: 100%; height: auto; margin: -34px 0 0; padding: 0 24px max(18px, env(safe-area-inset-bottom)); box-sizing: border-box;
+    align-items: center; justify-content: space-evenly; text-align: center; gap: 0 }
+  .hf-copy > :not(.hf-trust) { max-width: none; margin-left: 0 }
+  .hf-badge { padding: 0; border: 0; background: none; gap: 10px; font: 500 10px/1 'Archivo', system-ui, sans-serif; letter-spacing: .34em; text-transform: uppercase; color: var(--navy) }
+  .hf-badge i { width: 22px; height: 1px; border-radius: 0; background: #b8936a }
+  .hf-badge::after { content: ''; width: 22px; height: 1px; background: #b8936a }
+  .hf-title { margin: 0; align-items: center; white-space: nowrap; font-weight: 400; font-size: clamp(36px, 10.6vw, 48px); line-height: 1; letter-spacing: -.01em }
+  .hf-title span:nth-child(2) { font-style: italic; color: #a5645a }
+  .hf-orn { display: none }
+  .hf-desc { margin: 0; max-width: 22em; font-size: 14px; line-height: 1.6; color: rgba(47, 54, 84, .85) }
+  .hf-sub { display: none }
+  .hf-acts { flex-direction: column; align-items: stretch; width: 100%; max-width: 360px; gap: 4px; margin: 0 }
+  .hf-btn { width: 100%; justify-content: space-between; border-radius: 2px; background: var(--navy); color: #fdf6ef; min-height: 52px; padding: 0 8px 0 24px;
+    font-weight: 600; font-size: 11.5px; letter-spacing: .24em; box-shadow: 0 16px 30px -14px rgba(31, 42, 78, .6) }
+  .hf-btn b { width: 44px; height: 36px; border-radius: 0; background: none; border-left: 1px solid rgba(253, 246, 239, .3); color: #fdf6ef }
+  .hf-link { align-self: center; font-size: 11px; letter-spacing: .24em; font-weight: 600 }
+  .hf-trust { display: flex; justify-content: center; width: 100%; margin: 0; padding: 12px 0 0; border: 0; border-top: 1px solid rgba(31, 42, 78, .12);
+    border-radius: 0; background: none; box-shadow: none }
+  .hf-trust { flex-wrap: nowrap } .hf-trust li { flex-direction: row; gap: 4px; padding: 0 6px !important; font-size: clamp(7.4px, 2.1vw, 8.6px); font-weight: 600; letter-spacing: .06em; white-space: nowrap; color: rgba(31, 42, 78, .8) }
+  .hf-trust li + li, .hf-trust li:nth-child(3) { border-left: 1px solid rgba(31, 42, 78, .18) }
+  .hf-trust svg { width: 12px; height: 12px; color: #b8936a }
+
+  .hf-seal { display: grid; place-items: center; position: absolute; z-index: 4; width: 78px; height: 78px; border-radius: 50%; right: 16px; top: calc(60px + var(--ph) - 96px);
+    background: rgba(255, 250, 246, .92); border: 1px solid rgba(184, 147, 106, .5); color: var(--navy); text-decoration: none; box-shadow: 0 10px 24px rgba(31, 42, 78, .16) }
+  .hf-seal svg { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); animation: hf-spin 22s linear infinite; overflow: visible }
+  .hf-seal text { font: 600 9px 'Archivo', system-ui, sans-serif; letter-spacing: .18em; fill: currentColor }
+  .hf-seal b { font-size: 18px; font-weight: 300 }
+}
+@media (max-width: 699px) and (max-height: 760px) { .hf { --ph: 46svh } .hf-desc { font-size: 13px } .hf-seal { width: 66px; height: 66px; top: calc(60px + var(--ph) - 104px) } }
+@keyframes hf-spin { to { rotate: 360deg } }
