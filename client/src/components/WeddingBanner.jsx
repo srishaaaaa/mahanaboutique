@@ -64,8 +64,18 @@ export default function WeddingBanner({ hero = false }) {
   return (
     <section className={`hf ${splashDone || reduced ? 'is-in' : ''}`} style={{ '--pastel': `url("${b.bannerBg || PASTEL_BG}")` }} aria-labelledby="wb-h" data-hero>
       <span className="hf-wash" aria-hidden="true" />
+      {/* editorial layer (wide screens): the house name in huge outline letters, side captions, a rotating seal, an index line */}
+      <span className="hf-word" aria-hidden="true">MAHANA</span>
+      <span className="hf-side hf-side-l" aria-hidden="true">Sarees · Lehengas · Custom tailoring</span>
+      <span className="hf-side hf-side-r" aria-hidden="true">1°18′ N — 103°51′ E · Singapore</span>
+      <Link className="hf-seal" to="/shop" aria-label="Shop the collection" data-cursor="SHOP">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="hf-ring" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1 -92 0" /></defs>
+          <text><textPath href="#hf-ring" textLength="284" lengthAdjust="spacingAndGlyphs">MAHANA · BOUTIQUE &amp; TAILORS · SINGAPORE · </textPath></text></svg>
+        <b aria-hidden="true">↗</b>
+      </Link>
+      <span className="hf-index" aria-hidden="true"><i>01</i><em />Scroll to discover</span>
 
-      <figure className="hf-model">
+      <figure className="hf-model"><span className="hf-arch-line" aria-hidden="true" />
         <img src={MODEL.src} srcSet={MODEL.srcSet} sizes={MODEL.sizes} width={MODEL.w} height={MODEL.h} fetchpriority="high" decoding="async"
           alt={t.bannerAlt || 'A model in a blush-pink embroidered saree'} />
       </figure>
