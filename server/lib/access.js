@@ -5,8 +5,8 @@ import { one } from '../db/index.js';
 // `max` is the ceiling. Pages that could hand out more power (Users, Sample data, Settings) stay admin-only.
 const A = ['admin'], ALLR = ['admin', 'cashier', 'inventory'];
 export const SECTIONS = [
-  ['Online store', [['/admin/orders', 'Online orders', ALLR], ['/admin/reviews', 'Reviews', ALLR], ['/admin/categories', 'Categories', ALLR], ['/admin/billing/delivery', 'Delivery', A], ['/admin/trending', 'Trending', ALLR], ['/admin/site-text', 'Site text', ALLR], ['/admin/storefront', 'Storefront images', ALLR], ['/admin/reels', 'Reels & Gallery', ALLR], ['/admin/enquiries', 'Enquiries', ALLR], ['/admin/users', 'Users', A], ['/admin/sample', 'Sample data', A]]],
-  ['Retail billing', [['/admin/billing', 'Billing', ALLR], ['/admin/billing/analytics', 'POS Analytics', ALLR], ['/admin/billing/advance', 'Advance Orders', ALLR], ['/admin/billing/orders', 'Order History', ALLR], ['/admin/billing/measurements', 'Measurements', ALLR], ['/admin/billing/inventory', 'Inventory', ALLR], ['/admin/billing/customers', 'Customers', ALLR], ['/admin/billing/coupons', 'Coupons', ALLR], ['/admin/billing/expenses', 'Expenses', ALLR]]],
+  ['Online store', [['/admin/orders', 'Online orders', ALLR], ['/admin/reviews', 'Reviews', ALLR], ['/admin/categories', 'Categories', ALLR], ['/admin/billing/delivery', 'Delivery', A], ['/admin/trending', 'Trending', ALLR], ['/admin/site-text', 'Site text', ALLR], ['/admin/storefront', 'Storefront images', ALLR], ['/admin/reels', 'Reels & Gallery', ALLR], ['/admin/enquiries', 'Enquiries', ALLR], ['/admin/subscribers', 'Subscribers', ALLR], ['/admin/users', 'Users', A], ['/admin/sample', 'Sample data', A]]],
+  ['Retail billing', [['/admin/billing', 'Billing', ALLR], ['/admin/billing/analytics', 'POS Analytics', ALLR], ['/admin/billing/advance', 'Advance Orders', ALLR], ['/admin/billing/orders', 'Order History', ALLR], ['/admin/billing/measurements', 'Measurements', ALLR], ['/admin/billing/inventory', 'Inventory', ALLR], ['/admin/billing/customers', 'Customers', ALLR], ['/admin/billing/coupons', 'Coupons', ALLR], ['/admin/billing/birthdays', 'Date of Birth', ALLR], ['/admin/billing/expenses', 'Expenses', ALLR]]],
   ['Settings', [['/admin/billing/settings', 'Settings', A]]],
 ].map(([group, items]) => ({ group, items: items.map(([path, label, max]) => ({ path, label, max })) }));
 const ALL = SECTIONS.flatMap(g => g.items);
@@ -43,6 +43,10 @@ const ROUTES = [
   [/^\/users/, []],
   [/^\/pos\/reports/, [B + '/analytics']],
   [/^\/pos\/(expenses|expense-categories)/, [B + '/expenses']],
+  [/^\/pos\/(expense-deduct|mode-balances)/, [B + '/expenses']],
+  [/^\/pos\/(birthdays|birthday-offer)/, [B + '/birthdays']],
+  [/^\/pos\/(measure-options|alert-settings)/, STITCH],
+  [/^\/subscribers/, ['/admin/subscribers']],
   [/^\/pos\/coupons\/check/, [...BILL, B + '/coupons']],
   [/^\/pos\/coupons/, [B + '/coupons']],
   [/^\/pos\/customers\/lookup/, [...BILL, B + '/customers']],

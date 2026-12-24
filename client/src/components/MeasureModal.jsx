@@ -1,16 +1,14 @@
-import { useEffect, useState } from 'react';
-import { api } from '../lib/api';
+import { useState } from 'react';
 import Modal from './Modal';
-import { BACK_NECKS, FRONT_NECKS, Sheet } from './NeckPicker';
+import { NECKS, SLEEVE_L, SLEEVE_T, Sheet, neckDrawing, useDesigns } from './NeckPicker';
 
-// Measurements for a bill line in Billing, laid out like HM Boutique's: a new line opens on "Select Front Neck Type",
-// then one column of Patterns (neck types, sleeve, due date, extra charge), Measurements (cm) two across, and Remarks.
-export const SLEEVE_TYPES = ['Sleeveless', 'Short', '3/4', 'Full', 'Puff', 'Bell', 'Custom'];
-export const SLEEVE_LENGTHS = ['Short', 'Elbow', '3/4', 'Full'];
-export const CM_FIELDS = [['front_neck', 'Front neck'], ['back_neck', 'Back neck'], ['shoulder', 'Shoulder'], ['sleeve_length', 'Sleeve length'], ['arm_hole_curve', 'Arm hole curve'], ['shoulder_to_waist', 'Shoulder to waist'],
-  ['chest', 'Chest'], ['waist', 'Waist'], ['blouse_length', 'Blouse length'], ['side_cut', 'Side cut'], ['front_cut', 'Front cut'], ['back_cut', 'Back cut']];
+// Measurements for one billing line, in the HM Boutique flow:
+// a new measurement opens on the front-neck picker (Skip / Next), then one form with
+// Patterns (front and back neck, sleeve type, sleeve length, due date), Measurements (cm) and Remarks.
+export const CM_FIELDS = [['front_neck', 'Front Neck'], ['back_neck', 'Back Neck'], ['shoulder', 'Shoulder'], ['sleeve_length', 'Sleeve Length'], ['arm_hole_curve', 'Arm Hole Curve'], ['shoulder_to_waist', 'Shoulder to Waist'],
+  ['chest', 'Chest'], ['waist', 'Waist'], ['blouse_length', 'Blouse Length'], ['side_cut', 'Side Cut'], ['front_cut', 'Front Cut'], ['back_cut', 'Back Cut']];
 
-// One line of text for the bill / invoice, e.g. "Front: V Neck · Back: U Neck · Sleeve: Puff, Elbow · Chest 86 cm".
+// One line of text for the bill / invoice, e.g. "Front neck: V Neck · Back neck: U Neck · Sleeve: Puff, Elbow · Chest 86 cm".
 export const measureSummary = m => {
   if (!m) return '';
   const parts = [m.frontNeck && `Front neck: ${m.frontNeck}`, m.backNeck && `Back neck: ${m.backNeck}`, (m.sleeveType || m.sleeveLength) && `Sleeve: ${[m.sleeveType, m.sleeveLength].filter(Boolean).join(', ')}`,
@@ -20,37 +18,27 @@ export const measureSummary = m => {
 
 function Chips({ options, value, onChange, label }) {
   return (
-    <div className="msr-f"><span className="msr-l">{label}</span>
-      <div className="msr-chips" role="group" aria-label={label}>
-        {options.map(o => <button key={o} type="button" className={value === o ? 'on' : ''} aria-pressed={value === o} onClick={() => onChange(value === o ? '' : o)}>{o}</button>)}
-      </div>
+    <div className="msr-chips" role="group" aria-label={label}>
+      {options.map(o => <button key={o} type="button" className={value === o ? 'on' : ''} aria-pressed={value === o} onClick={() => onChange(value === o ? '' : o)}>{o}</button>)}
     </div>
   );
 }
 
-// itemName: the bill line (shown under the title). charge: the extra charge for modifications already on the bill for
-// this item (dollars text, '' = none). onSave(measure, charge).
-export default function MeasureModal({ value, onSave, onClose, charge = '', itemName = '' }) {
-  const [extra, setExtra] = useState(charge ? 'extra' : 'free'); const [amt, setAmt] = useState(charge || '');
-  const [m, setM] = useState(() => ({ frontNeck: '', backNeck: '', sleeveType: '', sleeveLength: '', dueDate: '', ...value, cm: { ...(value?.cm || {}) }, remarks: [...(value?.remarks || [])] }));
-  const hasDraft = !!(value || charge);
-  // a new measurement starts on the front neck picker; Cancel there closes the window (later it just goes back)
-  const [sheet, setSheet] = useState(hasDraft ? null : 'front'); const [firstPick, setFirstPick] = useState(!hasDraft);
-  const [mine, setMine] = useState({ front: [], back: [], sleeveTypes: [], sleeveLengths: [] });
-  useEffect(() => { api('/admin/pos/stitch-designs').then(setMine).catch(() => {}) }, []);
-  const withMine = (base, list) => [...base, ...list.map(d => [d.name, d.image ? <img src={d.image} alt={d.name} style={{ width: 64, height: 48, objectFit: 'contain' }} /> : <span className="pick-init">{d.name.slice(0, 2).toUpperCase()}</span>])];
-  const FRONT = withMine(FRONT_NECKS, mine.front), BACK = withMine(BACK_NECKS, mine.back);
-  const set = p => setM(x => ({ ...x, ...p }));
-  const icon = (list, v) => list.find(([l]) => l === v)?.[1];
+const Pencil = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg>;
+const Trash = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg>;
 
-  const neck = (label, key, list, step) => (
-    <div className="msr-f"><span className="msr-l">{label}</span>
-      <button type="button" className="msr-neck" onClick={() => setSheet(step)}>
-        {m[key] ? <>{icon(list, m[key])}<b>{m[key]}</b></> : <span className="muted">Select {label.toLowerCase()}</span>}
-        <span aria-hidden="true">✎</span>
-      </button>
-    </div>
-  );
+// value: the saved measurement for this line (or null). charge: the extra charge for modifications already on the bill for this line (dollars text, '' = none).
+// itemName: the bill line, shown under the title.
+// onSave(measure, charge); onSave(null, '') removes the measurement.
+export default function MeasureModal({ value, onSave, onClose, charge = '', itemName = '' }) {
+  const [extra, setExtra] = useState(!!charge); const [amt, setAmt] = useState(charge || '');
+  useDesigns();
+  const hasDraft = !!(value || charge);
+  const [m, setM] = useState(() => ({ frontNeck: '', backNeck: '', sleeveType: '', sleeveLength: '', dueDate: '', ...value, cm: { ...(value?.cm || {}) }, remarks: [...(value?.remarks || [])] }));
+  const [step, setStep] = useState(hasDraft ? 'form' : 'front'); // 'front' | 'back' | 'form'
+  const [firstPick, setFirstPick] = useState(!hasDraft);
+  const set = p => setM(x => ({ ...x, ...p }));
+  const sleeveTypes = SLEEVE_T, sleeveLengths = SLEEVE_L;
 
   const save = () => {
     const cm = Object.fromEntries(Object.entries(m.cm).map(([k, v]) => [k, parseFloat(v)]).filter(([, v]) => v > 0));
@@ -60,36 +48,47 @@ export default function MeasureModal({ value, onSave, onClose, charge = '', item
       ...(m.dueDate ? { dueDate: m.dueDate } : {}), cm, remarks: m.remarks.map(r => r.trim()).filter(Boolean),
     };
     const empty = !Object.keys(cm).length && !out.remarks.length && Object.keys(out).length === 2;
-    onSave(empty ? null : out, extra === 'extra' && parseFloat(amt) > 0 ? String(parseFloat(amt)) : ''); onClose();
+    onSave(empty ? null : out, extra && parseFloat(amt) > 0 ? String(parseFloat(amt)) : ''); onClose();
   };
   const remove = () => { onSave(null, ''); onClose() };
 
-  if (sheet === 'front' && firstPick) {
-    // the very first screen of a new measurement: just the front neck picker
-    return <Sheet title="Select Front Neck Type" options={FRONT} value={m.frontNeck} onCancel={onClose} onNext={v => { set({ frontNeck: v }); setFirstPick(false); setSheet(null) }} />;
+  // Step 1 for a new measurement (and whenever a neck is being changed): the picker on its own.
+  if (step === 'front' || step === 'back') {
+    const front = step === 'front';
+    return <Sheet title={`Select ${front ? 'Front' : 'Back'} Neck Type`} options={NECKS} value={front ? m.frontNeck : m.backNeck} cancelLabel={firstPick ? 'Cancel' : 'Back'}
+      onCancel={() => (firstPick ? onClose() : setStep('form'))}
+      onNext={v => { set(front ? { frontNeck: v } : { backNeck: v }); setFirstPick(false); setStep('form') }} />;
   }
 
+  const neck = (label, key, target) => (
+    <div className="msr-f"><span className="msr-l">{label}</span>
+      <button type="button" className="msr-neck" onClick={() => setStep(target)}>
+        {m[key] ? <>{neckDrawing(m[key])}<b>{m[key]}</b></> : <span className="muted">Select {target} neck type</span>}
+        <Pencil />
+      </button>
+    </div>
+  );
+
   return (
-    <Modal title="Measurements" sub={itemName || 'For this stitching service. Sizes in cm.'} className="msr-modal msr-hm" onClose={onClose}
-      footer={<>{hasDraft && <button type="button" className="dpos-btn ghost msr-remove" onClick={remove}>Remove</button>}
-        <button type="button" className="dpos-btn msr-save" onClick={save}>Save measurements</button></>}>
-      <div className="msr">
+    <Modal title="Measurements" sub={itemName || undefined} className="msr-modal hm" onClose={onClose}
+      footer={<>{hasDraft && <button type="button" className="msr-remove" onClick={remove}>Remove</button>}<button type="button" className="msr-save" onClick={save}>SAVE MEASUREMENTS</button></>}>
+      <div className="msr hm">
         <section className="msr-sec">
           <h4 className="msr-h">Patterns</h4>
-          {neck('Front neck type', 'frontNeck', FRONT, 'front')}
-          {neck('Back neck type', 'backNeck', BACK, 'back')}
-          <Chips label="Sleeve type" options={[...SLEEVE_TYPES, ...(mine.sleeveTypes || []).filter(o => !SLEEVE_TYPES.includes(o))]} value={m.sleeveType} onChange={v => set({ sleeveType: v })} />
-          <Chips label="Sleeve length" options={[...SLEEVE_LENGTHS, ...(mine.sleeveLengths || []).filter(o => !SLEEVE_LENGTHS.includes(o))]} value={m.sleeveLength} onChange={v => set({ sleeveLength: v })} />
-          <label className="msr-f"><span className="msr-l">Due date (optional)</span><input type="date" value={m.dueDate} onChange={e => set({ dueDate: e.target.value })} /></label>
+          {neck('Front Neck Type', 'frontNeck', 'front')}
+          {neck('Back Neck Type', 'backNeck', 'back')}
+          <div className="msr-f"><span className="msr-l">Sleeve Type</span><Chips label="Sleeve type" options={sleeveTypes} value={m.sleeveType} onChange={v => set({ sleeveType: v })} /></div>
+          <div className="msr-f"><span className="msr-l">Sleeve Length</span><Chips label="Sleeve length" options={sleeveLengths} value={m.sleeveLength} onChange={v => set({ sleeveLength: v })} /></div>
+          <label className="msr-f"><span className="msr-l">Due Date (optional)</span><input type="date" value={m.dueDate} onChange={e => set({ dueDate: e.target.value })} /></label>
           <div className="msr-f"><span className="msr-l">Extra charge for modifications</span>
             <div className="msr-charge">
               <div className="msr-chips" role="radiogroup" aria-label="Extra charge for modifications">
-                <button type="button" role="radio" aria-checked={extra === 'free'} className={extra === 'free' ? 'on' : ''} onClick={() => setExtra('free')}>No extra charge</button>
-                <button type="button" role="radio" aria-checked={extra === 'extra'} className={extra === 'extra' ? 'on' : ''} onClick={() => setExtra('extra')}>Extra charge</button>
+                <button type="button" role="radio" aria-checked={!extra} className={!extra ? 'on' : ''} onClick={() => setExtra(false)}>No extra charge</button>
+                <button type="button" role="radio" aria-checked={extra} className={extra ? 'on' : ''} onClick={() => setExtra(true)}>Extra charge</button>
               </div>
-              {extra === 'extra' && <span className="msr-cm msr-amt"><em>S$</em><input autoFocus inputMode="decimal" aria-label="Extra charge in dollars" placeholder="0" value={amt} onChange={e => setAmt(e.target.value.replace(/[^\d.]/g, '').slice(0, 8))} /></span>}
+              {extra && <span className="msr-cm msr-amt"><em>$</em><input autoFocus={!amt} inputMode="decimal" aria-label="Extra charge in dollars" placeholder="0" value={amt} onChange={e => setAmt(e.target.value.replace(/[^\d.]/g, '').slice(0, 8))} /></span>}
             </div>
-            {extra === 'extra' && <small className="msr-note">Added to the bill and the invoice as a separate “Modification charge” line.</small>}
+            {extra && <small className="msr-none">Added to the bill and the invoice as a separate “Modification charge” line.</small>}
           </div>
         </section>
 
@@ -104,17 +103,15 @@ export default function MeasureModal({ value, onSave, onClose, charge = '', item
         </section>
 
         <section className="msr-sec">
-          <div className="msr-rh"><h4 className="msr-h">Remarks</h4><button type="button" className="msr-addrem" onClick={() => set({ remarks: [...m.remarks, ''] })}>+ Add remark</button></div>
-          {!m.remarks.length && <p className="muted small" style={{ margin: 0 }}>No remarks added.</p>}
+          <div className="msr-rh"><h4 className="msr-h">Remarks</h4><button type="button" className="msr-addrem" onClick={() => set({ remarks: [...m.remarks, ''] })}>+ ADD REMARK</button></div>
+          {!m.remarks.length && <p className="msr-none">No remarks added.</p>}
           {m.remarks.map((r, i) => (
             <div key={i} className="msr-remrow">
-              <textarea rows={2} maxLength={200} value={r} placeholder={`Remark ${i + 1}`} autoFocus={!r} onChange={e => set({ remarks: m.remarks.map((x, j) => j === i ? e.target.value : x) })} />
-              <button type="button" aria-label="Remove remark" onClick={() => set({ remarks: m.remarks.filter((_, j) => j !== i) })}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg></button>
+              <textarea rows={2} value={r} maxLength={200} placeholder={`Remark ${i + 1}`} onChange={e => set({ remarks: m.remarks.map((x, j) => (j === i ? e.target.value : x)) })} />
+              <button type="button" aria-label="Remove remark" onClick={() => set({ remarks: m.remarks.filter((_, j) => j !== i) })}><Trash /></button>
             </div>))}
         </section>
       </div>
-      {sheet === 'front' && <Sheet title="Select Front Neck Type" options={FRONT} value={m.frontNeck} onCancel={() => setSheet(null)} onNext={v => { set({ frontNeck: v }); setSheet(null) }} />}
-      {sheet === 'back' && <Sheet title="Select Back Neck Type" options={BACK} value={m.backNeck} last onCancel={() => setSheet(null)} onNext={v => { set({ backNeck: v }); setSheet(null) }} />}
     </Modal>
   );
 }

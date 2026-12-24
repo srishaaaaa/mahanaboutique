@@ -13,6 +13,9 @@ import './boutique.css';
 import './nav.css';
 import './mahana.css';
 import './night.css';
+import './shopfront.css';
+import './shop.css';
+import './phonehome.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

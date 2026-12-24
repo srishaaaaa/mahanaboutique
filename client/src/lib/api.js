@@ -19,7 +19,7 @@ export async function api(path, opts = {}) {
     body: opts.body && JSON.stringify(opts.body),
   }) } catch { throw Object.assign(new Error('Cannot reach the server. Check your connection and try again.'), { status: 0 }) }
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(d.error || (r.status >= 500 ? `The server had a problem (error ${r.status}). Check /api/health on this site.` : r.status === 404 ? 'The server API was not found (404). The site may not be deployed with its API.' : `Request failed (${r.status})`)), { status: r.status, code: d.code, issues: d.issues });
+  if (!r.ok) throw Object.assign(new Error(d.issues?.[0]?.message || d.error || (r.status >= 500 ? `The server had a problem (error ${r.status}). Check /api/health on this site.` : r.status === 404 ? 'The server API was not found (404). The site may not be deployed with its API.' : `Request failed (${r.status})`)), { status: r.status, code: d.code, issues: d.issues });
   if (!reading && typeof window !== 'undefined') window.__freshUntil = Date.now() + 120000;
   return d;
 }
@@ -35,25 +35,45 @@ export async function apiRetry(path, tries = 4) {
 }
 
 const LIMIT = 3.9 * 1024 * 1024; // the API accepts up to 4 MB per image
+const TARGET = 800 * 1024; // photos are shrunk to about this size before upload (keeps the shop fast)
+const MAX_PICK = 15 * 1024 * 1024; // bigger originals are refused with a clear message
+const MAX_SIDE = 1600; // longest side in pixels
 
-// Shrinks large photos in the browser before upload (keeps PNG/WebP transparency), then returns a Blob.
-async function shrink(file, max = 2000) {
-  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('Please choose a JPEG, PNG or WebP image.');
-  const bmp = await createImageBitmap(file);
-  const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
-  if (scale === 1 && file.size <= LIMIT) return file;
-  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
-  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+// The shape each kind of photo is shown in on the website (width / height). Photos are cropped to it on upload so every card lines up.
+export const RATIO = { product: 3 / 4, cover: 3 / 4 };
+
+// Shrinks photos in the browser before upload (keeps PNG/WebP transparency), then returns a Blob of about 800 KB or less.
+// With a ratio, the photo is cropped to that shape first: centred across, and a little towards the top on tall photos (faces and necklines stay in).
+async function shrink(file, max = MAX_SIDE, ratio = null) {
+  const ok = /^image\/(jpeg|png|webp)$/.test(file.type);
+  if (!ok && !/^image\//.test(file.type) && !/\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name || '')) throw new Error('Please choose a photo (JPG, PNG or WebP).');
+  if (file.size > MAX_PICK) throw new Error(`That photo is ${(file.size / 1048576).toFixed(1)} MB. The largest photo allowed is ${MAX_PICK / 1048576} MB. Please choose a smaller one.`);
+  let bmp; try { bmp = await createImageBitmap(file) } catch { throw new Error('This photo format cannot be read here (iPhone HEIC?). Please choose a JPG, PNG or WebP photo.') }
+  let sx = 0, sy = 0, sw = bmp.width, sh = bmp.height;
+  if (ratio && Math.abs(sw / sh - ratio) > 0.01) {
+    if (sw / sh > ratio) { sw = Math.round(sh * ratio); sx = Math.round((bmp.width - sw) / 2) } // too wide: trim both sides equally
+    else { sh = Math.round(sw / ratio); sy = Math.round((bmp.height - sh) * 0.3) } // too tall: trim more from the bottom than the top
+  }
+  const cropped = sw !== bmp.width || sh !== bmp.height;
+  const scale = Math.min(1, max / Math.max(sw, sh));
+  if (ok && !cropped && scale === 1 && file.size <= TARGET) return file;
+  const c = document.createElement('canvas'); c.width = Math.round(sw * scale); c.height = Math.round(sh * scale);
+  c.getContext('2d').drawImage(bmp, sx, sy, sw, sh, 0, 0, c.width, c.height);
   const toBlob = (type, q) => new Promise(r => c.toBlob(r, type, q));
-  let blob = await toBlob(file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.88);
-  if (blob.size > LIMIT) blob = await toBlob('image/webp', 0.88); // alpha-safe and much smaller
+  const keepAlpha = file.type === 'image/png' || file.type === 'image/gif';
+  let blob = await toBlob(keepAlpha ? 'image/png' : 'image/jpeg', 0.86);
+  for (const q of [0.86, 0.76, 0.66, 0.56]) { // lighter and lighter until it is small enough
+    if (blob.size <= TARGET) break;
+    blob = await toBlob(keepAlpha ? 'image/webp' : 'image/jpeg', q);
+  }
   if (blob.size > LIMIT) throw new Error('That image is too large even after shrinking. Try a smaller one.');
   return blob;
 }
 
 // Admin: uploads one image and returns { id, url, bytes }.
-export async function uploadImage(file) {
-  const blob = await shrink(file);
+// ratio (optional): crop to that width / height first (see RATIO).
+export async function uploadImage(file, ratio = null) {
+  const blob = await shrink(file, MAX_SIDE, ratio);
   const r = await fetch('/api/admin/media?name=' + encodeURIComponent(file.name || 'image'), {
     method: 'POST', credentials: 'include', headers: { 'Content-Type': blob.type, 'X-Requested-With': 'dhanya' }, body: blob,
   });

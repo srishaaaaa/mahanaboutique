@@ -20,6 +20,7 @@ export function LogoTile({ size = 38 }) {
   return <span className="logo-tile" style={{ width: size, height: size }}><Emblem size={Math.round(size * 0.62)} /></span>;
 }
 
+// Wide screens: the script logo. Phones (top bar and side menu): a round badge with the name beside it.
 // Script "Mahana" over a small, widely spaced BOUTIQUE & TAILORS, as on the business card.
 export default function Wordmark({ to = '/', className = '', onClick }) {
   const { site } = useApp();
@@ -27,7 +28,8 @@ export default function Wordmark({ to = '/', className = '', onClick }) {
   if (logo) return (
     <Link to={to} onClick={onClick} className={`wordmark has-logo ${className}`} aria-label="Home" data-cursor="HOME">
       <img className="wm-logo" src={logo} fetchpriority="high" decoding="async" alt={site.branding?.logoAlt || site.store?.name || 'MAHANA BOUTIQUE & TAILORS'} />
-      <span className="wm-text" aria-hidden="true"><span className="wm-a">Mahana</span><span className="wm-b">BOUTIQUE &amp; TAILORS</span></span>
+      <img className="wm-badge" src="/icon-192.png" alt="" aria-hidden="true" width="40" height="40" />
+      <span className="wm-text" aria-hidden="true"><b>MAHANA</b><i>BOUTIQUE &amp; TAILORS</i></span>
     </Link>
   );
   return (

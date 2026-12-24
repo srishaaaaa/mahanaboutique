@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { api, uploadImage } from '../lib/api';
+import { RATIO, api, uploadImage } from '../lib/api';
 import { useApp } from '../context/App';
 
 // A photo you can click: the dot marks the part that must stay visible when the site crops the photo to fit a frame.
@@ -18,7 +18,7 @@ export function FocusImage({ src, alt, x, y, onPick, box = 0.75, children }) {
 }
 
 // A small drop zone + file picker. Calls onFiles(File[]).
-export function Drop({ onFiles, multiple = true, accept = 'image/jpeg,image/png,image/webp', label = 'Drop photos here or click to choose', busy }) {
+export function Drop({ onFiles, multiple = true, accept = 'image/*', label = 'Drop photos here or click to choose', busy }) {
   const [over, setOver] = useState(false); const input = useRef();
   return (
     <div className={`adm-drop ${over ? 'over' : ''}`} onDragOver={e => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
@@ -31,7 +31,7 @@ export function Drop({ onFiles, multiple = true, accept = 'image/jpeg,image/png,
 }
 
 // The photos of one product, shown inside its Edit window: upload, reorder, remove, alt text, colour, focus point.
-export default function ProductPhotos({ product, onChanged }) {
+export default function ProductPhotos({ product, onChanged, compact }) {
   const { toast, loadCatalog } = useApp();
   const [imgs, setImgs] = useState(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState();
   const colors = [...new Set((product.variants || []).map(v => v.color).concat(product.colors || []))].filter(c => c && c !== 'Default');
@@ -41,7 +41,7 @@ export default function ProductPhotos({ product, onChanged }) {
     if (!files.length) return; setBusy(true); setErr();
     try {
       let rows = imgs;
-      for (const f of files) { const up = await uploadImage(f); rows = await api(`/admin/products/${product.id}/images`, { method: 'POST', body: { url: up.url, alt: product.name } }) }
+      for (const f of files) { const up = await uploadImage(f, RATIO.product); rows = await api(`/admin/products/${product.id}/images`, { method: 'POST', body: { url: up.url, alt: product.name } }) }
       changed(rows); toast(`${files.length} photo${files.length > 1 ? 's' : ''} added.`);
     } catch (e) { setErr(e.message) } finally { setBusy(false) }
   };
@@ -50,12 +50,14 @@ export default function ProductPhotos({ product, onChanged }) {
     [ids[i], ids[j]] = [ids[j], ids[i]];
     try { changed(await api(`/admin/products/${product.id}/images/order`, { method: 'PUT', body: { ids } })) } catch (e) { setErr(e.message) }
   };
+  const first = async i => { const ids = imgs.map(x => x.id); const [m] = ids.splice(i, 1); ids.unshift(m); try { changed(await api(`/admin/products/${product.id}/images/order`, { method: 'PUT', body: { ids } })) } catch (e) { setErr(e.message) } };
+  const pick = useRef();
   const del = async im => { if (!confirm('Remove this photo?')) return; try { changed(await api(`/admin/images/${im.id}`, { method: 'DELETE' })) } catch (e) { setErr(e.message) } };
   const patch = async (im, body, msg) => { try { setImgs(await api(`/admin/images/${im.id}`, { method: 'PATCH', body })); loadCatalog?.(); if (msg) toast(msg) } catch (e) { setErr(e.message) } };
-  return (
+  const gallery = (
     <div className="dpos-box pphotos">
       <b>Photos {imgs && <span className="muted small">({imgs.length})</span>}</b>
-      <p className="muted small" style={{ margin: '4px 0 10px' }}>3 photos recommended (full view, detail, back), portrait 3:4. The <b>first</b> is the card image; the <b>second</b> shows on hover. Click a photo on the part that must always stay visible.</p>
+      <p className="muted small" style={{ margin: '4px 0 10px' }}>3 photos recommended (full view, detail, back), portrait 3:4. The <b>first</b> is the card image. Click a photo on the part that must always stay visible.</p>
       {err && <p role="alert" className="dpos-err">{err}</p>}
       <Drop onFiles={add} busy={busy} />
       {!imgs ? <p className="muted small">Loading…</p> : !imgs.length ? <p className="muted small">No photos yet.</p> : (
@@ -76,4 +78,18 @@ export default function ProductPhotos({ product, onChanged }) {
         </ul>)}
     </div>
   );
+  const strip = compact && (
+    <div className="pe2-ph">
+      {(imgs || []).map((im, i) => <span key={im.id} className="pe2-th"><img src={im.url} alt={im.alt || `Photo ${i + 1}`} /><button type="button" aria-label="Remove photo" onClick={() => del(im)}>✕</button>
+        {i === 0 ? <b className="pe2-cover">1 · Main</b> : <button type="button" className="pe2-first" title="Show this photo first" onClick={() => first(i)}>{i + 1} · Make main</button>}</span>)}
+      <button type="button" className="pe2-plus" aria-label="Add photos" disabled={busy} onClick={() => pick.current.click()}>{busy ? '…' : '+'}</button>
+      <input ref={pick} type="file" hidden multiple accept="image/*" onChange={e => { add([...e.target.files]); e.target.value = '' }} />
+      {err && <p role="alert" className="dpos-err" style={{ flexBasis: '100%' }}>{err}</p>}
+    </div>);
+  if (compact) return (
+    <>
+      {strip}
+      {!!imgs?.length && <details className="pph-more"><summary>Photo details · focus point, colour, alt text</summary>{gallery}</details>}
+    </>);
+  return gallery;
 }

@@ -5,7 +5,9 @@ import { api } from '../lib/api';
 import { inr } from '../lib/format';
 import ProductCard from '../components/ProductCard3D';
 import { BagLines, BagTotals, ShippingNote } from '../components/CartDrawer';
+import InvoiceDownload from '../components/InvoiceDownload';
 import GoogleSignIn from '../components/GoogleSignIn';
+import { ReviewModal } from '../components/CustomerReviews';
 
 export function Wishlist() {
   const { wish } = useApp();
@@ -18,32 +20,48 @@ export function Wishlist() {
     return () => { dead = true };
   }, [key]); // eslint-disable-line
   const shown = items?.filter(p => wish.includes(p.slug));
+  // Every best seller under the saved pieces, so a short (or empty) wishlist never looks bare. Featured pieces only stand in when there are no best sellers.
+  // Eight show at first (two rows on desktop); LOAD MORE adds eight more.
+  const [picks, setPicks] = useState([]); const [count, setCount] = useState(8);
+  useEffect(() => {
+    let dead = false;
+    api('/products?flag=best&limit=48').catch(() => ({}))
+      .then(best => best.items?.length ? best : api('/products?featured=1&stock=1&limit=48').catch(() => ({})))
+      .then(d => { if (!dead) setPicks(d.items || []) });
+    return () => { dead = true };
+  }, []);
+  const all = picks.filter(p => !wish.includes(p.slug)); const more = all.slice(0, count);
   return (
     <div className="catalog">
-      <header className="cat-hero"><div className="cat-hero-in"><p className="eyebrow">WISHLIST</p><h1 className="serif">Saved for later.</h1></div></header>
+      <header className="cat-hero"><div className="cat-hero-in"><p className="eyebrow">WISHLIST</p><h1 className="serif">Saved for <em>later.</em></h1><p className="ph-title">My Wishlist {shown ? `(${shown.length})` : ''}</p></div></header>
       {!shown && <p className="muted page-pad">Loading…</p>}
       {shown && !shown.length && <div className="empty"><p className="serif big">Nothing saved yet.</p><p className="muted">Tap the heart on any piece to keep it here.</p><Link className="btn" to="/shop">EXPLORE THE COLLECTION</Link></div>}
       <div className="pgrid cols-3">{shown?.map(p => <ProductCard key={p.id} p={p} />)}</div>
+      {shown && more.length > 0 && (
+        <section className="related wish-more" aria-labelledby="wish-more-h">
+          <h2 id="wish-more-h" className="serif">{shown.length ? 'You may also love' : 'Our best sellers'}</h2>
+          <div className="pgrid cols-4">{more.map(p => <ProductCard key={p.id} p={p} />)}</div>
+          {all.length > count && <div className="center wish-load"><button type="button" className="btn dark" onClick={() => setCount(c => c + 8)}>LOAD MORE</button></div>}
+        </section>)}
     </div>
   );
 }
 
 export function CartPage() {
-  const { cart, bagSubtotal, cartInfo } = useApp();
+  const { cart, bagSubtotal, cartInfo, user } = useApp();
   return (
     <div className="cart-page">
-      <h1 className="serif">Your Bag</h1>
-      {!cart.length ? (
+      <h1 className="serif">Your Bag</h1><p className="ph-title">Your Cart{cartInfo.pending ? '' : ` (${cart.reduce((a, i) => a + i.qty, 0)})`}</p>
+      {!cart.length && cartInfo.pending ? <div className="empty" role="status"><p className="muted">Loading your bag…</p></div> : !cart.length ? (
         <div className="empty"><p className="serif big">Your bag is empty.</p><Link className="btn dark" to="/shop">EXPLORE THE COLLECTION</Link></div>
       ) : (
         <div className="cart-cols">
           <BagLines />
           <aside className="summary">
             <h2 className="eyebrow">Summary</h2>
-            <div className="row between"><span>Subtotal</span><strong>{inr(bagSubtotal)}</strong></div>
-            <ShippingNote subtotal={bagSubtotal} />
+            <BagTotals />
             {cartInfo.hasIssues && <p role="alert" className="err small">Some items in your bag need attention before checkout.</p>}
-            <Link className="btn solid wide" to="/checkout" aria-disabled={cartInfo.hasIssues}>PROCEED TO CHECKOUT</Link>
+            <Link className="btn solid wide" to={user ? '/checkout' : '/login?next=/checkout'} aria-disabled={cartInfo.hasIssues}>{user ? 'PROCEED TO CHECKOUT' : 'SIGN IN TO CHECKOUT'}</Link>
           </aside>
         </div>
       )}
@@ -55,9 +73,33 @@ const FIELDS = [['email', 'Email', 'email'], ['name', 'Full name', 'name'], ['ph
 
 // The order is built from the SERVER cart; the browser sends only contact + address.
 // Phase 4 rebuilds this into the full multi-step checkout.
+// Right after a paid order: the pieces just bought can be reviewed straight away (the review window also opens by itself, once).
+function ReviewPrompt({ order }) {
+  const { user, setReviewOpen } = useApp();
+  const [list, setList] = useState(null); const [sent, setSent] = useState(false);
+  useEffect(() => { const f = e => { setSent(true); setList(l => (l || []).filter(p => p.slug !== e.detail)) }; addEventListener('mahana:reviewed', f); return () => removeEventListener('mahana:reviewed', f) }, []);
+  useEffect(() => {
+    if (!user) return undefined;
+    let t;
+    api('/reviews/eligible').then(all => { const l = all.filter(p => p.orderNumber === order); setList(l); if (l.length) t = setTimeout(() => setReviewOpen(true), 1100) }).catch(() => setList([]));
+    return () => clearTimeout(t);
+  }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!list?.length && !sent) return null;
+  return (
+    <section className="od-rev" aria-labelledby="od-rev-h">
+      <h2 id="od-rev-h">Review your purchase</h2>
+      {sent && <p className="od-sent" role="status">Thank you! Your review has been sent and will appear in our reviews once approved.</p>}
+      {list.length > 0 && <ul>{list.slice(0, 4).map(p => <li key={p.slug}>{p.name}</li>)}</ul>}
+      {list.length > 0 && <button type="button" className="od-link" onClick={() => setReviewOpen(true)}><span aria-hidden="true">★</span> Write a review</button>}
+      {sent && <a className="od-link" href="/#reviews">See customer reviews</a>}
+    </section>
+  );
+}
+
 export function Checkout() {
-  const { cart, cartInfo, clearCart, loadCart, bagSubtotal, user } = useApp();
-  const [f, setF] = useState({ email: user?.email || '', name: user?.name || '', phone: '', line1: '', city: '', state: '', pin: '' });
+  const { cart, cartInfo, clearCart, loadCart, bagSubtotal, user, authReady } = useApp();
+  const nav = useNavigate();
+  const [f, setF] = useState({ email: user?.email || '', name: user?.name || '', phone: '', line1: '', city: '', state: '', pin: '', birthday: '' });
   const [err, setErr] = useState(); const [busy, setBusy] = useState(false); const [done, setDone] = useState();
   // Back from the HitPay payment page: ?hitpay_order=…&reference=…&status=…, or ?cancelled=<order> after pressing back.
   const [params, setParams] = useSearchParams();
@@ -70,7 +112,7 @@ export function Checkout() {
     if (!sessionId) return;
     let alive = true;
     api('/payments/verify', { method: 'POST', body: verifyBody })
-      .then(async v => { if (!alive) return; if (v.ok) { await loadCart(); setDone(v.orderNumber || true) } else setPending(true) })
+      .then(async v => { if (!alive) return; if (v.ok) { await loadCart(); setDone({ no: v.orderNumber || '', token: v.invoiceToken, inv: v.invoiceNo }) } else setPending(true) })
       .catch(x => alive && setErr(x.message))
       .finally(() => alive && setConfirming(false));
     return () => { alive = false };
@@ -82,57 +124,72 @@ export function Checkout() {
     if (!user) return;
     api('/auth/profile').then(({ profile, addresses }) => {
       const a = addresses[0];
-      setF(cur => ({ ...cur, name: cur.name || a?.name || profile.name || '', phone: cur.phone || a?.phone || profile.phone || '',
-        line1: cur.line1 || a?.line1 || '', city: cur.city || a?.city || '', state: cur.state || a?.state || '', pin: cur.pin || a?.pin || '' }));
+      setF(cur => ({ ...cur, email: cur.email || user.email || '', name: cur.name || a?.name || profile.name || '', phone: cur.phone || a?.phone || profile.phone || '',
+        line1: cur.line1 || a?.line1 || '', city: cur.city || a?.city || '', state: cur.state || a?.state || '', pin: cur.pin || a?.pin || '', birthday: cur.birthday || profile.birthday || '' }));
     }).catch(() => {});
   }, [user?.id]); // eslint-disable-line
 
-  // Delivery is priced by distance: once the postal code is complete, ask the server for the delivery charge.
+  // Delivery is priced by region and weight: ask the server again when either changes.
   const [region, setRegion] = useState('');
   useEffect(() => { loadCart(region) }, [region, cartInfo.subtotal]); // eslint-disable-line
   const [confirm, setConfirm] = useState(false);
   async function pay() {
     setErr(); setBusy(true);
     try {
-      const { email, ...address } = f;
-      const o = await api('/checkout', { method: 'POST', body: { email, address: { ...address, regionId: region || cartInfo.shipping?.region?.id || undefined } } });
+      const { email, birthday, ...address } = f;
+      const o = await api('/checkout', { method: 'POST', body: { email, ...(birthday ? { birthday } : {}), address: { ...address, regionId: region || cartInfo.shipping?.region?.id || undefined } } });
       window.location.assign(o.redirectUrl); // HitPay's secure payment page: PayNow, cards ...
-    } catch (x) { setErr(x.message); setBusy(false); loadCart() }
+    } catch (x) {
+      if (x.status === 401) { nav('/login?next=/checkout', { replace: true }); return } // signed out meanwhile: sign in again, the bag stays
+      setErr(x.message); setBusy(false); loadCart()
+    }
   }
   if (confirming) return <div className="empty page-pad" role="status"><p className="serif big">Confirming your payment…</p><p className="muted">Please keep this page open.</p></div>;
-  if (done) return <div className="empty page-pad"><p className="serif big">Thank you.</p><p>{done === true ? 'Your order is confirmed.' : <>Order {done} is confirmed.</>}</p><Link className="btn dark" to="/shop">CONTINUE SHOPPING</Link></div>;
+  if (done) return (
+    <div className="od-page">
+      <div className="od-card">
+        <span className="od-tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
+        <h1 className="serif">Thank you!</h1>
+        <p className="od-sub">Your order is confirmed.</p>
+        {done.no && <p className="od-no"><span>Order number</span><b>{done.no}</b></p>}
+        <div className="od-btns"><InvoiceDownload token={done.token} number={done.inv} className="od-btn solid">Download invoice</InvoiceDownload><Link className={`od-btn ${done.token ? '' : 'solid'}`} to="/account?tab=orders">View my orders</Link><Link className="od-btn" to="/shop">Continue shopping</Link></div>
+        <ReviewPrompt order={done.no} />
+      </div>
+      <ReviewModal />
+    </div>);
   if (pending) return <div className="empty page-pad"><p className="serif big">Payment received, confirming.</p><p className="muted">Your bank is still clearing the payment (PayNow can take a moment). Your order is reserved and will be confirmed automatically.{user ? ' You can follow it under My Account.' : ''}</p><Link className="btn dark" to="/shop">CONTINUE SHOPPING</Link></div>;
+  if (!authReady || cartInfo.pending) return null; // the bag is still loading
   if (!cart.length) return <Navigate to="/shop" replace />;
+  // Buying needs an account. The bag is kept and merged on sign-in.
+  if (!user) return <Navigate to="/login?next=/checkout" replace />;
   return (
-    <div className="checkout">
-      <header className="co-head"><h1 className="serif">Checkout</h1>
-        <ol className="co-steps" aria-label="Checkout steps"><li className="done">Bag</li><li className="on">Details</li><li>Payment</li></ol></header>
-      <section className="co-bag" aria-label="Your bag">
-        <h2 className="eyebrow">Your bag · {cartInfo.count} {cartInfo.count === 1 ? 'item' : 'items'}</h2>
-        <BagLines compact />
-        <BagTotals />
-        <ul className="co-trust"><li>Prices include GST</li><li>Secure payment by HitPay</li><li>Totals calculated on our server</li></ul>
-      </section>
-      <form onSubmit={e => { e.preventDefault(); setErr(); setConfirm(true) }} className="co-form">
-        <h2 className="eyebrow">Delivery details</h2>
-        {(cartInfo.shipping?.regions?.length || 0) > 1 && <label className="field"><span>Delivery region</span><select value={region || cartInfo.shipping.region?.id || ''} onChange={e => setRegion(e.target.value)}>{cartInfo.shipping.regions.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>}
+    <div className="checkout co2">
+      <aside className="co-bag"><h2 className="eyebrow">Your bag</h2><BagLines compact /><BagTotals />
+        <ul className="co-trust"><li>✓ Prices include GST</li><li>✓ Secure payment by HitPay</li><li>✓ Totals calculated on our server</li></ul></aside>
+      <form className="co-form" onSubmit={e => { e.preventDefault(); setErr(); setConfirm(true) }}>
+        <div className="co-head"><h1 className="serif">Checkout</h1><p className="co-pb-h co-ship">Shipping Address</p>
+          <ol className="co-steps" aria-label="Steps"><li className="done">Bag</li><li className="on">Details</li><li>Payment</li></ol></div>
         {FIELDS.map(([k, l, ac]) => <label key={k} className="field"><span>{l}</span><input required autoComplete={ac} type={k === 'email' ? 'email' : 'text'} value={f[k]} onChange={set(k)} /></label>)}
+        <label className="field co-dob"><span>Date of birth (optional)</span><input type="date" autoComplete="bday" min="1900-01-02" max={new Date().toISOString().slice(0, 10)} value={f.birthday} onChange={set('birthday')} />
+          <small className="muted">Add your date of birth and we will send you birthday offers on WhatsApp.</small></label>
+        {(cartInfo.shipping?.regions?.length || 0) > 1 && <label className="field co-region"><span>Delivery region</span>
+          <select value={region || cartInfo.shipping.region?.id || ''} onChange={e => setRegion(e.target.value)}>{cartInfo.shipping.regions.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
+          <small className="muted">Delivery is charged by your region and the weight of your bag: {cartInfo.shipping?.amount ? inr(cartInfo.shipping.amount) : 'Complimentary'}</small></label>}
         {cartInfo.hasIssues && <p role="alert" className="err">Some items in your bag are no longer available in the requested quantity. Please review your bag.</p>}
         {err && <p role="alert" className="err">{err}</p>}
+        <div className="co-paybox" aria-label="Payment methods"><p className="co-pb-h">Payment Method</p>
+          {[['PayNow', 'Scan the QR with any Singapore bank app'], ['Credit / Debit Card', 'Visa · Mastercard']].map(([t, s2]) => <div key={t}><i aria-hidden="true" /><b>{t}</b><small>{s2}</small></div>)}
+          <p className="co-pb-note">You choose the method on the secure HitPay page.</p></div>
         <button className="btn solid wide" disabled={busy || cartInfo.hasIssues}>{`PAY ${inr(cartInfo.total ?? bagSubtotal)}`}</button>
         <p className="muted small">You will pay on HitPay's secure page by PayNow or card. Totals and delivery are calculated on our server, and an order is confirmed only after HitPay confirms the payment.</p>
       </form>
       {confirm && (
-        <div className="co-modal" role="dialog" aria-modal="true" aria-labelledby="co-m-h" onClick={e => { if (e.target === e.currentTarget && !busy) setConfirm(false) }}>
-          <div className="co-modal-card">
-            <button type="button" className="co-x" aria-label="Close" onClick={() => !busy && setConfirm(false)}>✕</button>
-            <h2 id="co-m-h">SECURE CHECKOUT</h2>
-            <p>You will be securely redirected to HitPay to complete your payment.</p>
-            <div className="co-method"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5" /><path d="M3 10.5h18" /></svg>
-              <div><strong>PayNow &amp; Cards</strong><small>100% secure payments powered by HitPay</small></div></div>
+        <div className="co-modal" role="dialog" aria-modal="true" aria-label="Secure checkout" onMouseDown={e => e.target === e.currentTarget && !busy && setConfirm(false)}>
+          <div className="co-sheet"><button type="button" className="co-x" aria-label="Close" onClick={() => !busy && setConfirm(false)}>✕</button>
+            <h2>SECURE CHECKOUT</h2><p>You will be securely redirected to HitPay to complete your payment.</p>
+            <div className="co-method"><b>PayNow &amp; Cards</b><span>100% secure payments powered by HitPay</span></div>
             {err && <p role="alert" className="err">{err}</p>}
-            <button type="button" className="co-confirm" disabled={busy || cartInfo.hasIssues} onClick={pay}>{busy ? 'OPENING SECURE PAYMENT…' : `CONFIRM ORDER ${inr(cartInfo.total ?? bagSubtotal)}`}</button>
-          </div>
+            <button type="button" className="co-confirm" disabled={busy || cartInfo.hasIssues} onClick={pay}>{busy ? 'OPENING SECURE PAYMENT…' : `CONFIRM ORDER ${inr(cartInfo.total ?? bagSubtotal)}`}</button></div>
         </div>)}
     </div>
   );
@@ -142,33 +199,37 @@ export function Auth({ mode }) {
   const { signIn, toast, user } = useApp();
   const nav = useNavigate();
   const reg = mode === 'register';
+  const [qs] = useSearchParams(); const next = qs.get('next'); // where to go after signing in (only our own pages)
+  const back = /^\/(?!\/)/.test(next || '') ? next : null; const buying = back === '/checkout';
+  const dest = u => u.role === 'customer' ? (back || '/account') : (back === '/checkout' ? back : '/admin');
   const [f, setF] = useState({ name: '', email: '', password: '' }); const [err, setErr] = useState(); const [busy, setBusy] = useState(false); const [show, setShow] = useState(false);
-  if (user) return <Navigate to={user.role === 'customer' ? '/account' : '/admin'} replace />;
+  if (user) return <Navigate to={dest(user)} replace />;
   async function submit(e) {
     e.preventDefault(); setErr(); setBusy(true);
     try {
       const d = await api(reg ? '/auth/register' : '/auth/login', { method: 'POST', body: reg ? f : { email: f.email, password: f.password } });
       signIn(d.user); toast(reg ? 'Welcome to MAHANA.' : 'Welcome back.');
-      nav(d.user.role === 'customer' ? '/account' : '/admin');
+      nav(dest(d.user), { replace: !!back });
     } catch (x) { setErr(x.message === 'Validation failed' ? 'Please enter a valid email and a password of at least 8 characters.' : x.message); setBusy(false) }
   }
   return (
-    <div className="auth auth-split">
-      <aside className="auth-brand" aria-hidden="true">
-        <img src="/logo.png" alt="" />
+    <div className="auth auth2">
+      <aside className="auth-side" aria-hidden={false}>
+        <div className="auth-mark"><img src="/logo.png" alt="Mahana Boutique &amp; Tailors" /></div>
         <p className="auth-tag">{reg ? 'Join the Mahana family' : 'Welcome back'}</p>
         <ul><li>Track your orders and bills</li><li>Save addresses for one-tap checkout</li><li>Keep a wishlist of pieces you love</li></ul>
       </aside>
-      <form onSubmit={submit} noValidate className="auth-card">
+      <form onSubmit={submit} noValidate>
         <p className="eyebrow">{reg ? 'JOIN' : 'WELCOME BACK'}</p>
         <h1 className="serif">{reg ? 'Create your account' : 'Sign in'}</h1>
+        {buying && <p className="auth-need" role="status">Please {reg ? 'create an account' : 'sign in'} to complete your purchase. Your bag is saved.</p>}
+        <GoogleSignIn or={reg ? 'or sign up with email' : 'or sign in with email'} onError={setErr} onDone={u => { signIn(u); toast('Welcome to MAHANA.'); nav(dest(u), { replace: !!back }) }} />
         {reg && <label className="field"><span>Full name</span><input autoComplete="name" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></label>}
         <label className="field"><span>Email</span><input type="email" required autoComplete="email" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} /></label>
         <label className="field"><span>Password</span><span className="pw"><input type={show ? 'text' : 'password'} required minLength={8} autoComplete={reg ? 'new-password' : 'current-password'} value={f.password} onChange={e => setF({ ...f, password: e.target.value })} /><button type="button" className="pw-eye" aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show} onClick={() => setShow(v => !v)}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" />{show && <path d="M3 3l18 18" />}</svg></button></span></label>
         {err && <p role="alert" className="err">{err}</p>}
         <button className="btn solid wide" disabled={busy}>{busy ? 'ONE MOMENT…' : reg ? 'CREATE ACCOUNT' : 'SIGN IN'}</button>
-        <GoogleSignIn onError={setErr} onDone={u => { signIn(u); toast('Welcome to MAHANA.'); nav(u.role === 'customer' ? '/account' : '/admin') }} />
-        <p className="muted small center">{reg ? <>Already have an account? <Link className="link-u" to="/login">Sign in</Link></> : <>New to MAHANA? <Link className="link-u" to="/register">Create an account</Link></>}</p>
+        <p className="muted small center">{reg ? <>Already have an account? <Link className="link-u" to={back ? `/login?next=${encodeURIComponent(back)}` : '/login'}>Sign in</Link></> : <>New to MAHANA? <Link className="link-u" to={back ? `/register?next=${encodeURIComponent(back)}` : '/register'}>Create an account</Link></>}</p>
       </form>
     </div>
   );

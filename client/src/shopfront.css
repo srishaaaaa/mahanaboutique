@@ -1,0 +1,212 @@
+/* Reel gallery, photo gallery and review carousel: same layout, sizes and spacing as the reference shop, in navy. Loaded after the other site styles. */
+.insta-head { display: grid; justify-items: center; gap: 14px; text-align: center; padding: 0 var(--pad); margin-bottom: clamp(30px, 4vw, 60px) }
+.insta-head h2 { font-size: clamp(38px, 6vw, 92px); line-height: 1; font-weight: 800 }
+.insta-handle { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: .3em; font-weight: 500 }
+.insta-head h2 em { font-style: italic }
+.insta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 400px)); justify-content: center; gap: clamp(14px, 2.6vw, 50px); padding: 0 var(--pad) }
+.insta-tile { display: block; aspect-ratio: 4/5.4; border-radius: 26px; overflow: hidden; box-shadow: 0 18px 50px rgba(9, 9, 13, .12); background: var(--plum); transition: transform .6s var(--ease) }
+a.insta-tile:hover { transform: translateY(-6px) } .insta-tile img { width: 100%; height: 100%; object-fit: cover; display: block }
+@media (max-width: 767px) {
+  .insta-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 72vw; justify-content: start; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 18px } .insta-grid > li { scroll-snap-align: center }
+}
+.insta-head { display: grid; justify-items: center; gap: 14px; text-align: center; padding: 0 var(--pad); margin-bottom: clamp(30px, 4vw, 60px) }
+.insta-handle { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: .3em; font-weight: 600 }
+.insta-head h2 { font-size: clamp(38px, 6vw, 92px); text-transform: none; font-family: var(--quote); font-weight: 400; letter-spacing: -.01em }
+.insta-head h2 em { font-style: italic }
+.insta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 400px)); justify-content: center; gap: clamp(14px, 2.6vw, 50px); padding: 0 var(--pad) }
+.insta-tile { display: block; aspect-ratio: 4/5.4; border-radius: 26px; overflow: hidden; box-shadow: 0 18px 50px rgba(9, 9, 13, .12); background: var(--plum); transition: transform .6s var(--ease) }
+a.insta-tile:hover { transform: translateY(-6px) } .insta-tile img { width: 100%; height: 100%; object-fit: cover; display: block }
+@media (max-width: 767px) { .insta-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 72vw; justify-content: start; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 18px } .insta-grid > li { scroll-snap-align: center } } .insta-tile { border-radius: 28px }
+.insta-grid { grid-template-columns: repeat(3, minmax(0, 380px)); gap: clamp(14px, 2.4vw, 44px) }
+.insta-tile { position: relative; aspect-ratio: 9 / 16; border-radius: 30px; background: #121520; box-shadow: 0 22px 54px rgba(60, 35, 35, .18) }
+.insta-tile video, .insta-tile img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit }
+.reel-mute { position: absolute; right: 14px; bottom: 14px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(14, 16, 22, .55); backdrop-filter: blur(8px); transition: background .3s, transform .3s var(--ease) }
+.reel-mute:hover { background: rgba(14, 16, 22, .8); transform: scale(1.06) }
+.insta-open { position: absolute; left: 14px; top: 14px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(14, 16, 22, .45); backdrop-filter: blur(8px) }
+@media (max-width: 767px) { .insta-grid { grid-auto-columns: 68vw } }
+.insta-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 380px)); justify-content: center }
+@media (max-width: 767px) { .insta-grid { grid-template-columns: none; grid-auto-flow: column; justify-content: start } }
+.insta-empty { display: grid; place-items: center; background: repeating-linear-gradient(135deg, #efe6da 0 14px, #f4ede2 14px 28px); box-shadow: none; border: 1.5px dashed rgba(9,9,13,.25) } .insta-empty span { font-size: 12px; letter-spacing: .2em; font-weight: 700; text-transform: uppercase; opacity: .5 }
+.insta-more { display: flex; justify-content: center; margin-top: 26px }
+.insta-more-btn { padding: 14px 30px; border-radius: 999px; border: 1px solid rgba(176, 138, 62, .6); background: #fffdf8; color: #1c284f; font-size: 12px; font-weight: 700; letter-spacing: .2em; cursor: pointer; transition: background .2s, color .2s, border-color .2s }
+.insta-more-btn span { opacity: .6; margin-left: 4px }
+.insta-more-btn:hover { background: #1c284f; border-color: #1c284f; color: #fff }
+.insta-head h2 { font-family: var(--serif); font-style: normal; font-weight: 700; text-transform: uppercase; letter-spacing: -.01em; font-size: clamp(30px, 4.6vw, 70px) }
+.insta-sub { max-width: 50ch; color: rgba(33, 23, 20, .7); line-height: 1.7 }
+.insta-handle { color: var(--red) }
+.insta-tile.insta-empty { background: none; border: 0; box-shadow: none; display: block; overflow: visible } .insta-tile .blank { border-radius: 30px; min-height: 0 }
+.insta-tile { background: var(--sand); box-shadow: 0 22px 54px rgba(28, 40, 79, .14) }
+.reel-fail { height: 100%; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; color: var(--ink-d) }
+@media (hover: none), (max-width: 767px) {
+  .reel-mute, .insta-open { backdrop-filter: none !important; -webkit-backdrop-filter: none !important }
+}
+.insta-h3 { max-width: 1500px; margin: clamp(28px, 4vw, 52px) auto 14px; padding-inline: var(--pad, 24px); font-size: 12px; font-weight: 700; letter-spacing: .3em; opacity: .65 }
+.insta-block { max-width: 1300px; margin: clamp(36px, 5vw, 72px) auto 0; padding-inline: var(--pad, 24px) }
+.insta-bh { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: clamp(18px, 2vw, 28px); padding-bottom: 14px; border-bottom: 1px solid rgba(33, 23, 20, .12) }
+.insta-bh h3 { font-family: var(--serif); font-size: clamp(24px, 2.6vw, 38px); font-weight: 700; letter-spacing: -.01em; margin: 0 }
+.insta-bh span { font-size: 11px; font-weight: 700; letter-spacing: .24em; opacity: .55 }
+.insta-block .insta-grid { padding: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: stretch; gap: clamp(14px, 2vw, 32px) }
+.insta-photos .insta-tile { aspect-ratio: 4 / 5; border-radius: 22px }
+.insta-photos .insta-tile .blank { border-radius: 22px }
+.insta-photos .insta-tile img { transition: transform 1s var(--ease, ease) } .insta-photos .insta-tile:hover img { transform: scale(1.05) }
+@media (max-width: 767px) {
+  .insta-block .insta-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 68vw; justify-content: start; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 16px }
+  .insta-block .insta-grid > li { scroll-snap-align: start }
+}
+.insta-block .insta-tile, .insta-photos .insta-tile { aspect-ratio: 9 / 16 }
+.insta-click { cursor: pointer }
+.insta-click:focus-visible { outline: 2px solid var(--antique, #c6a052); outline-offset: 3px }
+.reel-embed { position: relative; width: 100%; height: 100%; display: grid; place-items: center; background: linear-gradient(160deg, #1c284f, #2d3e76) }
+.reel-embed img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.reel-play { position: relative; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .9); color: #1c284f; font-size: 20px; padding-left: 4px }
+.viewer { position: fixed; inset: 0; z-index: 1000; background: #000; display: grid; place-items: center; animation: viewer-in .35s var(--ease, ease) }
+.viewer-stage { height: 100%; width: 100%; display: grid; place-items: center }
+.viewer-stage img, .viewer-stage video { max-width: 100%; max-height: 100%; width: auto; height: 100%; object-fit: contain; background: #000 }
+.viewer-stage iframe { height: 100%; width: min(100%, 56.25vh); border: 0; background: #000 }
+.viewer-back { position: absolute; top: 18px; left: 18px; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 11px 18px 11px 14px; border-radius: 999px; color: #fff; background: rgba(0, 0, 0, .45); font-size: 11px; font-weight: 700; letter-spacing: .22em; transition: background .3s }
+.viewer-back:hover { background: rgba(255, 255, 255, .3) }
+.viewer-count { position: absolute; top: 28px; right: 24px; z-index: 3; color: rgba(255, 255, 255, .75); font-size: 12px; letter-spacing: .2em }
+.viewer-nav { position: absolute; top: 50%; z-index: 3; width: 48px; height: 48px; margin-top: -24px; border-radius: 50%; color: #fff; background: rgba(255, 255, 255, .16); font-size: 28px; line-height: 1; display: grid; place-items: center; transition: background .3s }
+.viewer-nav:hover { background: rgba(255, 255, 255, .32) } .viewer-nav.prev { left: 18px } .viewer-nav.next { right: 18px }
+@media (max-width: 640px) { .viewer-nav { display: none } }
+@media (prefers-reduced-motion: reduce) { .viewer { animation: none } }
+.insta-tile video { transform: translateZ(0); will-change: transform }
+.reel-mute { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(14, 16, 22, .7) }
+@media (min-width: 768px) { .insta-block .insta-grid { display: flex; flex-wrap: wrap; justify-content: center } .insta-block .insta-grid > li { width: calc((100% - 2 * clamp(14px, 2vw, 32px)) / 3) } }
+.insta-cap { display: none }
+@media (max-width: 767px) {
+  html body .insta-block .insta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; grid-auto-columns: auto; gap: 12px; overflow: visible; scroll-snap-type: none; padding: 0 0 4px }
+  html body .insta-block .insta-grid > li { width: auto; min-width: 0 }
+  html body .insta-block .insta-tile, html body .insta-photos .insta-tile { position: relative; aspect-ratio: 3 / 4.3; border-radius: 18px; box-shadow: 0 10px 24px -10px rgba(28, 40, 79, .35) }
+  html body .insta-block .insta-tile::after { content: ''; position: absolute; inset: auto 0 0; height: 46%; border-radius: 0 0 18px 18px; background: linear-gradient(180deg, transparent, rgba(10, 15, 30, .82)); pointer-events: none }
+  html body .insta-cap { position: absolute; z-index: 2; left: 10px; right: 10px; bottom: 10px; display: grid; justify-items: start; gap: 5px; pointer-events: none }
+  html body .insta-cap b { padding: 4px 8px; border-radius: 5px; background: #1c284f; border: 1px solid rgba(232, 200, 136, .55); color: #f3d9a0; font-family: Archivo, system-ui, sans-serif; font-size: 8.5px; font-weight: 800; letter-spacing: .14em }
+  html body .insta-cap span { color: #fff; font-family: var(--serif); font-size: 13.5px; font-weight: 700; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 6px rgba(0, 0, 0, .35) }
+  html body .insta-reels .reel-mute { top: 10px; bottom: auto; right: 10px; width: 34px; height: 34px; z-index: 3 }
+  html body .insta-block .insta-open { width: 30px; height: 30px; left: 10px; top: 10px; z-index: 3 }
+}
+.gallery-page .gal-all { margin-top: 26px; padding-bottom: 72px }
+@media (max-width: 699px) { .gallery-page .gal-all { margin-top: 14px; padding-bottom: 96px } }
+.reel-anchor { position: absolute; inset: 0; pointer-events: none }
+
+/* ---- reviews ---- */
+.stars { display: inline-flex; gap: 2px; color: #d9a441 }
+.reviews { padding-bottom: clamp(60px, 8vw, 120px) }
+.rev-head { display: grid; justify-items: center; gap: 14px; text-align: center; padding: 0 var(--pad); margin-bottom: clamp(30px, 4vw, 60px) }
+.rev-head h2 { font-size: clamp(38px, 6vw, 92px); line-height: 1; font-weight: 800 }
+.rev-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; align-items: center }
+.rev-pill { display: inline-flex; align-items: center; gap: 12px; padding: 12px 22px; background: #fff; border-radius: 999px; box-shadow: 0 4px 24px rgba(9, 9, 13, .06); font-size: 13px; letter-spacing: .06em; flex-wrap: wrap; justify-content: center }
+.rev-empty { margin-bottom: 20px }
+.rev-track { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px var(--pad) 26px; scrollbar-width: none }
+.rev-track::-webkit-scrollbar { display: none }
+.rev-card { position: relative; flex: 0 0 min(320px, 80vw); min-height: 440px; border-radius: 22px; overflow: hidden; color: var(--ivory); scroll-snap-align: start; display: flex; flex-direction: column; justify-content: space-between; padding: 18px; isolation: isolate }
+.rev-bg { position: absolute; inset: 0; z-index: -2 } .rev-card::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(9, 9, 13, .86) 8%, rgba(9, 9, 13, .12) 62%, rgba(9, 9, 13, .35)) }
+.rev-top { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+.rev-stars { background: #fff; padding: 5px 10px; border-radius: 999px; display: inline-flex }
+.rev-tag { font-size: 11px; font-weight: 600; background: rgba(9, 9, 13, .55); backdrop-filter: blur(6px); padding: 6px 12px; border-radius: 999px }
+.rev-card blockquote { margin: 0; font-style: italic; font-size: 22px; line-height: 1.25 }
+.rev-by { display: grid; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-top: 12px } .rev-by span { font-size: 11px; opacity: .7; text-transform: none; letter-spacing: .02em }
+.rev-nav { display: flex; justify-content: center; gap: 12px }
+.review-modal { position: absolute; inset: 0; margin: auto; width: min(520px, calc(100% - 28px)); height: fit-content; max-height: calc(100% - 28px); overflow: auto; padding: 34px; display: grid; gap: 10px }
+.review-modal h2 { font-size: 40px } .review-modal .close { position: absolute; top: 10px; right: 10px }
+.review-modal select, .review-modal textarea { width: 100%; padding: 12px; background: transparent; border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); font: inherit; color: inherit }
+.review-modal select option { color: #09090D }
+@media (max-width: 767px) {
+  .rev-pill { border-radius: 24px }
+}
+.reviews { padding-bottom: clamp(60px, 8vw, 120px) }
+.rev-head { display: grid; justify-items: center; gap: 16px; text-align: center; padding: 0 var(--pad); margin-bottom: clamp(30px, 4vw, 56px) }
+.rev-head h2 { font-size: clamp(40px, 6.6vw, 108px); letter-spacing: -.035em }
+.rev-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; align-items: center }
+.rev-pill { display: inline-flex; align-items: center; gap: 12px; padding: 12px 22px; background: #fff; border-radius: 999px; box-shadow: 0 4px 24px rgba(9, 9, 13, .06); font-size: 12px; letter-spacing: .1em; flex-wrap: wrap; justify-content: center }
+.stars { display: inline-flex; gap: 2px; color: #e09a1e }
+.rev-empty { margin-bottom: 20px }
+.rv-track { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px var(--pad) 26px; scrollbar-width: none }
+.rv-track::-webkit-scrollbar { display: none }
+.rv-card { position: relative; flex: 0 0 min(340px, 80vw); height: 440px; border-radius: 24px; overflow: hidden; color: #fff; scroll-snap-align: start; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; isolation: isolate; box-shadow: 0 16px 40px rgba(9, 9, 13, .14) }
+.rv-bg { position: absolute; inset: 0; z-index: -2 }
+.rv-card::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(9, 9, 13, .88) 6%, rgba(9, 9, 13, .1) 58%, rgba(9, 9, 13, .3)) }
+.rv-top { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+.rv-stars { background: #fff; padding: 5px 10px; border-radius: 999px; display: inline-flex }
+.rv-tag { font-size: 11px; font-weight: 700; background: rgba(9, 9, 13, .55); backdrop-filter: blur(6px); padding: 6px 12px; border-radius: 999px; max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.rv-body blockquote { margin: 0 0 14px; font-size: 22px; line-height: 1.25 }
+.rv-by { display: grid; gap: 2px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase }
+.rv-by span { font-size: 11px; opacity: .72; text-transform: none; letter-spacing: .02em }
+.rv-nav { display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap }
+.review-modal { position: absolute; inset: 0; margin: auto; width: min(520px, calc(100% - 28px)); height: fit-content; max-height: calc(100% - 28px); overflow: auto; padding: 34px; display: grid; gap: 10px }
+.review-modal h2 { font-size: 36px } .review-modal .close { position: absolute; top: 10px; right: 10px }
+.review-modal select, .review-modal textarea { width: 100%; padding: 12px; background: transparent; border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); font: inherit; color: inherit }
+.review-modal select option { color: #09090D }
+.rev-head h2 { font-size: clamp(38px, 5.8vw, 96px) }
+.reviews .btn.solid { background: var(--ob); color: var(--ivory); border-color: var(--ob) }
+.reviews { background: linear-gradient(180deg, var(--cream) 0, #f2ebe0 100%) } .rev-thumb { border-radius: 12px }
+.reviews { background: linear-gradient(180deg, var(--cream) 0, #f2ebe0 100%) }
+.rev-pill { color: var(--ink-d) }
+@media (max-width: 699px) {
+  html body .rv-track { gap: 12px !important; padding: 8px 8vw 18px !important; scroll-padding: 0 8vw }
+  html body .rv-card { flex: 0 0 74vw !important; height: 340px !important; scroll-snap-align: center !important; padding: 16px !important }
+  html body .rv-card .rv-top { gap: 8px }
+  html body .rv-card .rv-tag { color: #fff !important; max-width: 62% }
+  html body .rv-card .quote { color: #fff !important; font-size: 16px !important; line-height: 1.35 !important }
+  html body .rv-card .rv-by strong { color: #fff !important }
+  html body .rv-card .rv-by span { color: rgba(255, 255, 255, .8) !important; opacity: 1 !important }
+  html body .rv-nav { gap: 16px }
+  html body .rv-nav .icon-btn.lg { width: 46px !important; height: 46px !important; min-width: 46px }
+  html body .rv-track { gap: 12px !important; padding: 8px 18px 18px !important; scroll-padding: 0 18px }
+  html body .rv-card { flex: 0 0 calc((100vw - 48px) / 2) !important; height: auto !important; aspect-ratio: 3 / 4.3; border-radius: 18px !important; padding: 10px !important; scroll-snap-align: start !important; box-shadow: 0 10px 24px -10px rgba(28, 40, 79, .35) !important }
+  html body .rv-card .rv-top { flex-direction: column; align-items: flex-start; gap: 6px }
+  html body .rv-card .rv-stars { padding: 3px 7px }
+  html body .rv-card .rv-stars svg { width: 10px; height: 10px }
+  html body .rv-card .rv-tag { font-size: 9px; padding: 4px 8px; max-width: 100% }
+  html body .rv-card .rv-body blockquote, html body .rv-card .quote { font-size: 12.5px !important; line-height: 1.3 !important; margin: 0 0 8px !important; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden }
+  html body .rv-card .rv-by { font-size: 10.5px; letter-spacing: .06em }
+  html body .rv-card .rv-by span { font-size: 9.5px }
+  html body .rev-bar { gap: 10px !important }
+  html body .rev-pill { padding: 7px 16px !important; gap: 2px 8px !important; font-size: 10px !important; border-radius: 18px !important; box-shadow: 0 3px 14px rgba(9, 9, 13, .06) !important }
+  html body .rev-pill .stars svg { width: 11px; height: 11px }
+  html body .rev-pill strong { font-size: 11px }
+  html body .rev-pill .muted { font-size: 9px; letter-spacing: .08em }
+  html body .rev-bar .btn.solid.pill { padding: 10px 22px !important; min-height: 0 !important; height: auto !important; font-size: 10px !important; letter-spacing: .14em }
+}
+.rv-track { overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch }
+@media (hover: none), (max-width: 767px) {
+  .rv-tag { backdrop-filter: none !important; -webkit-backdrop-filter: none !important }
+  .rv-tag { background: rgba(9, 9, 13, .78) }
+}
+.review-modal select, .review-modal textarea { border-radius: 14px }
+.review-modal { background: #fff; color: #211714; border: 1px solid rgba(198, 160, 82, .45); border-radius: 24px; box-shadow: 0 40px 90px -30px rgba(28, 40, 79, .55); gap: 14px; --ink: #211714; --paper: #fff }
+.review-modal h2 { margin: 0 34px 0 0; font-size: clamp(28px, 4vw, 36px); text-transform: none; color: #1c284f }
+.review-modal .close { width: 40px; height: 40px; border-radius: 50%; color: #1c284f; background: #e8ecf7; font-size: 16px }
+.review-modal .rvm-p { margin: 0; font-size: 16px; line-height: 1.6; color: #2a2e3a; opacity: 1 }
+.rvm-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px }
+.review-modal .btn { min-height: 46px; padding: 12px 22px; border-radius: 999px; border: 1.5px solid #1c284f; background: #fff; color: #1c284f; font-weight: 700; letter-spacing: .1em; font-size: 12.5px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer }
+.review-modal .btn.solid { background: linear-gradient(135deg, #2d3e76, #1c284f); color: #fff; border-color: #1c284f }
+.review-modal .btn.ghost { border-color: transparent; text-decoration: underline; text-underline-offset: 3px }
+.review-modal .btn:hover:not(:disabled) { background: #1c284f; color: #fff } .review-modal .btn:disabled { opacity: .6; cursor: not-allowed }
+.review-modal .btn:focus-visible, .review-modal .close:focus-visible, .review-modal .rate button:focus-visible, .review-modal select:focus-visible, .review-modal textarea:focus-visible { outline: 3px solid #C6A052; outline-offset: 2px }
+.review-modal .field span, .review-modal .eyebrow { color: #3a3e4a; opacity: 1 }
+.review-modal select, .review-modal textarea { background: #fcf9f8; color: #211714; border: 1px solid #bfc2cb; border-radius: 14px }
+.review-modal .rate { border: 0; padding: 0; margin: 4px 0 } .review-modal .rate button { width: 44px; height: 44px; font-size: 26px; color: #bfc1c9; border-radius: 10px } .review-modal .rate button.on { color: #C6A052 }
+.review-modal .err { color: #b3261e; font-weight: 600 }
+.overlay-root > .review-modal { position: absolute; z-index: 2; -webkit-overflow-scrolling: touch; overscroll-behavior: contain }
+.overlay-root > .review-modal select, .overlay-root > .review-modal textarea, .overlay-root > .review-modal button { touch-action: manipulation }
+@media (max-width: 640px) { .overlay-root > .review-modal select, .overlay-root > .review-modal textarea { font-size: 16px } .overlay-root > .review-modal { padding: 26px 20px } .review-modal h2 { font-size: 28px } }
+.review-modal { width: min(560px, calc(100% - 28px)); padding: 38px 40px 34px; gap: 6px }
+.review-modal h2 { margin: 0 44px 8px 0; font-size: clamp(30px, 4vw, 40px) }
+.review-modal form { display: grid; gap: 22px; margin-top: 8px }
+.review-modal .field { display: grid; gap: 8px; margin: 0 }
+.review-modal .field > span, .review-modal .rate legend { font-size: 11px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: #5a5e6b; padding: 0 }
+.review-modal select { height: 54px; padding: 0 16px; border-radius: 14px; background: #fdf8f6; border: 1px solid rgba(198, 160, 82, .55); font-size: 15px; font-weight: 600; color: #211714 }
+.review-modal textarea { min-height: 130px; padding: 14px 16px; border-radius: 14px; background: #fdf8f6; border: 1px solid rgba(198, 160, 82, .55); font-size: 15px; line-height: 1.55; resize: vertical }
+.review-modal select:focus, .review-modal textarea:focus { outline: 0; border-color: #2d3e76; box-shadow: 0 0 0 4px rgba(45, 62, 118, .12) }
+.review-modal .rate { margin: 0; display: grid; gap: 10px }
+.review-modal .rate > div { display: flex; align-items: center; gap: 4px }
+.review-modal .rate button { width: 44px; height: 44px; padding: 0; border-radius: 12px; display: grid; place-items: center; font-size: 28px; line-height: 1; color: #d8cfc6; opacity: 1; transition: transform .15s, background .15s }
+.review-modal .rate button.on { color: #d9a21b; background: rgba(217, 162, 27, .1) }
+.review-modal .rate button:hover { transform: translateY(-2px) scale(1.08) }
+.review-modal .rate-t { margin-left: 14px; font-size: 14px; font-weight: 700; color: #1c284f; letter-spacing: .02em }
+.review-modal .rvm-count { justify-self: end; font-size: 11.5px; color: #7a7e8a; letter-spacing: .04em }
+.review-modal .rvm-actions { margin-top: 2px; align-items: center; gap: 22px }
+.review-modal .rvm-actions .btn.solid { min-width: 190px; min-height: 52px }
+.review-modal .rvm-actions .btn.ghost { border: 0; background: none; text-decoration: underline; text-underline-offset: 5px; min-height: 0; padding: 0 }
+@media (max-width: 520px) { .review-modal { padding: 30px 22px 26px } .review-modal .rate button { width: 40px; height: 40px } }

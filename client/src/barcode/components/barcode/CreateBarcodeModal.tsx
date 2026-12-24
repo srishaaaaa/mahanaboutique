@@ -135,7 +135,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
     setItemCode(code)
     setLine1(prod.name)
     setLine2(prod.category || '')
-    setLine3(settings.showDiscount ? 'Discount: 0%' : `Price: S$${prod.price}`)
+    setLine3(settings.showDiscount ? 'Discount: 0%' : `Price: $${prod.price}`)
 
     // Fetch variants if applicable
     if (prod.has_variants) {
@@ -150,7 +150,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
           setItemCode(chosen.barcode || `${BRAND_MONOGRAM}${Math.floor(1000000 + Math.random() * 9000000)}`)
           setLine2(`Size: ${chosen.variantName}`)
           if (chosen.price) {
-            setLine3(settings.showDiscount ? 'Discount: 0%' : `Price: S$${chosen.price}`)
+            setLine3(settings.showDiscount ? 'Discount: 0%' : `Price: $${chosen.price}`)
           }
         }
       } catch (err) {
@@ -235,7 +235,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
     setItemCode(v.barcode || `${BRAND_MONOGRAM}${Math.floor(1000000 + Math.random() * 9000000)}`)
     setLine2(`Size: ${v.variantName}`)
     if (v.price) {
-      setLine3(settings.showDiscount ? 'Discount: 0%' : `Price: S$${v.price}`)
+      setLine3(settings.showDiscount ? 'Discount: 0%' : `Price: $${v.price}`)
     }
   }
 
@@ -441,7 +441,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
             </div>
             <div class="footer">
               <span>${item.line2 ? `<span class="tag">${item.line2}</span>` : isNarrow ? '' : `<span class="tag">${BRAND_EN} RETAIL</span>`}</span>
-              ${settings.showSalePrice ? `<span class="price">S$${item.price}</span>` : ''}
+              ${settings.showSalePrice ? `<span class="price">$${item.price}</span>` : ''}
             </div>
           </div>
         `)
@@ -826,7 +826,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                                       </p>
                                     </div>
                                     <div className="text-right shrink-0">
-                                      <span className="font-black text-gray-900">S${p.price}</span>
+                                      <span className="font-black text-gray-900">${p.price}</span>
                                       <span className="block text-[10px] text-gray-500 font-semibold">
                                         Stock: {p.stock_quantity ?? 0}
                                       </span>
@@ -901,7 +901,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                               header: header || BRAND_EN,
                               line1: selectedProduct.name,
                               line2: `Size: ${v.variantName}`,
-                              line3: settings.showDiscount ? 'Discount: 0%' : `Price: S$${v.price || selectedProduct.price}`,
+                              line3: settings.showDiscount ? 'Discount: 0%' : `Price: $${v.price || selectedProduct.price}`,
                               line4: line4.trim(),
                               selected: true,
                             }))
@@ -935,7 +935,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                           const hasVarBarcode = Boolean(v.barcode && v.barcode.trim())
                           return (
                             <option key={v.id} value={v.id}>
-                              {v.variantName} {hasVarBarcode ? `— [Barcode: ${v.barcode}] (Already Assigned)` : '— [No Barcode]'} — S${v.price} — Stock: {v.stock}
+                              {v.variantName} {hasVarBarcode ? `— [Barcode: ${v.barcode}] (Already Assigned)` : '— [No Barcode]'} — ${v.price} — Stock: {v.stock}
                             </option>
                           )
                         })}
@@ -1109,7 +1109,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                               className="font-black text-black truncate max-w-full leading-none"
                               style={{ fontSize: `${Math.max(8.5, Math.round(previewHeightPx * 0.095))}px` }}
                             >
-                              {line3 || (settings.showDiscount ? 'Discount: 0%' : 'Price: S$0')}
+                              {line3 || (settings.showDiscount ? 'Discount: 0%' : 'Price: $0')}
                             </span>
                           )}
 

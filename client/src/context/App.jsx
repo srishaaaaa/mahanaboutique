@@ -6,7 +6,8 @@ export const useApp = () => useContext(Ctx);
 
 const read = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch { return d } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* storage unavailable */ } };
-const EMPTY_CART = { items: [], count: 0, subtotal: 0, shipping: { amount: 0, freeOver: null }, hasIssues: false };
+const EMPTY_CART = { pending: true, // not fetched yet
+  items: [], count: 0, subtotal: 0, shipping: { amount: 0, freeOver: null }, hasIssues: false };
 
 export function AppProvider({ children }) {
   // --- entry: there is no intro screen any more; the homepage shows the name splash on open / refresh -------------
@@ -53,7 +54,7 @@ export function AppProvider({ children }) {
   // --- bag: persisted on the server (guest cookie or customer account) -----------
   const [cartState, setCart] = useState(EMPTY_CART);
   const [bagOpen, setBagOpen] = useState(false);
-  const loadCart = useCallback(region => api('/cart' + (typeof region === 'string' && region ? '?region=' + encodeURIComponent(region) : '')).then(setCart).catch(() => {}), []);
+  const loadCart = useCallback(region => api('/cart' + (typeof region === 'string' && region ? '?region=' + encodeURIComponent(region) : '')).then(setCart).catch(() => setCart(c => ({ ...c, pending: false }))), []);
   useEffect(() => {
     if (!authReady) return;
     (async () => {

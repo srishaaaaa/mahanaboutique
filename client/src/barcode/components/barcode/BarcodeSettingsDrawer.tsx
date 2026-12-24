@@ -188,7 +188,7 @@ export const BarcodeSettingsDrawer: React.FC<BarcodeSettingsDrawerProps> = ({
                     onChange={() => handleFieldToggle('showSalePrice')}
                     className="accent-[var(--bc-ink)] w-4 h-4 rounded cursor-pointer"
                   />
-                  Sale Price (S$)
+                  Sale Price ($)
                 </label>
                 <label className="flex items-center gap-2.5 text-xs font-bold text-gray-700 cursor-pointer">
                   <input

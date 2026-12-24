@@ -122,18 +122,32 @@ test('payments: totals computed server-side; only a valid signature marks an ord
   assert.equal(again.body.already, true, 'verification is idempotent');
 });
 
+test('a date of birth given at checkout is kept on the account and in the customer list', async () => {
+  const c = client(); await c('POST', '/auth/register', { email: 'dob@test.dev', password: 'Password123!', name: 'Dob Buyer' });
+  const v = await variantOf('gold-thread-co-ord', 'M'); await c('POST', '/cart/items', { variantId: v });
+  const to = { ...address, name: 'Dob Buyer', phone: '98765432' };
+  assert.equal((await c('POST', '/checkout', { email: 'dob@test.dev', address: to, birthday: '2999-01-01' })).status, 400);
+  const co = await c('POST', '/checkout', { email: 'dob@test.dev', address: to, birthday: '1990-05-05' }); assert.equal(co.status, 200);
+  assert.equal((await c('GET', '/auth/profile')).body.profile.birthday, '1990-05-05');
+  assert.equal((await db.query("SELECT to_char(dob, 'YYYY-MM-DD') d FROM pos_customers WHERE phone LIKE '%98765432'")).rows[0].d, '1990-05-05');
+});
+
 test('orders and reviews are scoped to the owner and gated by purchase', async () => {
   const buyer = client(); await buyer('POST', '/auth/register', { email: 'rev@test.dev', password: 'Password123!', name: 'Asha Rao' });
   const v = await variantOf('gold-thread-co-ord', 'M');
   await buyer('POST', '/cart/items', { variantId: v });
   assert.equal((await buyer('POST', '/reviews', { slug: 'gold-thread-co-ord', rating: 5, body: 'Lovely piece, beautifully made.' })).status, 403, 'cannot review before buying');
   const co = await buyer('POST', '/checkout', { email: 'rev@test.dev', address });
-  await buyer('POST', '/payments/verify', { session_id: co.body.providerOrderId, payment_id: 'pay_r', signature: crypto.createHmac('sha256', SECRET).update(`${co.body.providerOrderId}|pay_r`).digest('hex') });
+  const paid = await buyer('POST', '/payments/verify', { session_id: co.body.providerOrderId, payment_id: 'pay_r', signature: crypto.createHmac('sha256', SECRET).update(`${co.body.providerOrderId}|pay_r`).digest('hex') });
   assert.equal((await buyer('GET', '/orders')).body.length, 1);
+  { const [o] = (await buyer('GET', '/orders')).body; assert.ok(paid.body.invoiceToken && paid.body.invoiceNo, 'payment hands back the invoice'); assert.equal(o.invoiceToken, paid.body.invoiceToken);
+    // an order whose invoice step failed gets its invoice when the customer opens My Orders
+    await db.query('DELETE FROM pos_sales WHERE share_token = $1', [o.invoiceToken]);
+    const [again] = (await buyer('GET', '/orders')).body; assert.ok(again.invoiceToken && again.invoiceToken !== o.invoiceToken, 'missing invoice is made'); }
   const other = client(); await other('POST', '/auth/register', { email: 'other@test.dev', password: 'Password123!' });
   assert.equal((await other('GET', '/orders')).body.length, 0);
   assert.equal((await other('GET', `/orders/${co.body.orderNumber}`)).status, 404);
-  assert.equal((await buyer('GET', '/reviews/eligible')).body[0].slug, 'gold-thread-co-ord');
+  { const el = (await buyer('GET', '/reviews/eligible')).body[0]; assert.equal(el.slug, 'gold-thread-co-ord'); assert.ok(el.orderNumber, 'says which order it came from') }
   assert.equal((await buyer('POST', '/reviews', { slug: 'gold-thread-co-ord', rating: 5, body: 'Lovely piece, beautifully made.' })).status, 201);
   assert.equal((await buyer('POST', '/reviews', { slug: 'gold-thread-co-ord', rating: 4, body: 'Second review attempt here.' })).status, 409);
   assert.equal((await client()('GET', '/reviews')).body.count, 0, 'unmoderated reviews are not public');

@@ -98,9 +98,9 @@ export function reviewRoutes(ctx) {
     const items = await rows(db, `
       SELECT rv.id, rv.rating, rv.body, rv.created_at, rv.is_demo AS demo, rv.author_name, split_part(pr.full_name, ' ', 1) AS first_name,
              left(trim(substr(pr.full_name, length(split_part(pr.full_name, ' ', 1)) + 1)), 1) AS last_initial,
-             p.name AS product_name, p.slug AS product_slug,
-             (SELECT image_url FROM product_images i WHERE i.product_id = p.id ORDER BY i.display_order, i.id LIMIT 1) AS product_image
-      FROM product_reviews rv LEFT JOIN profiles pr ON pr.id = rv.user_id JOIN products p ON p.id = rv.product_id
+             COALESCE(p.name, rv.product_name) AS product_name, p.slug AS product_slug,
+             COALESCE((SELECT image_url FROM product_images i WHERE i.product_id = p.id ORDER BY i.display_order, i.id LIMIT 1), rv.product_image) AS product_image
+      FROM product_reviews rv LEFT JOIN profiles pr ON pr.id = rv.user_id LEFT JOIN products p ON p.id = rv.product_id
       WHERE ${visible} ORDER BY rv.created_at DESC, rv.id DESC LIMIT $2 OFFSET $3`, [!!demoReviews, limit, (page - 1) * limit]);
     res.json({ ...summary, page, hasMore: page * limit < summary.count, items: items.map(i => ({
       id: i.id, rating: i.rating, body: i.body, created_at: i.created_at, product_name: i.product_name, product_slug: i.product_slug, product_image: i.product_image,
@@ -108,13 +108,29 @@ export function reviewRoutes(ctx) {
       demo: i.demo, verified: !i.demo })) });
   }));
 
-  r.get('/eligible', auth.required, wrap(async (req, res) => res.json(await rows(db, `
-    SELECT DISTINCT p.slug, p.name FROM orders o JOIN order_items oi ON oi.order_id = o.id JOIN products p ON p.id = oi.product_id
+  // newest purchase first, so the piece just bought is the one offered
+  r.get('/eligible', auth.required, wrap(async (req, res) => res.json((await rows(db, `
+    SELECT p.slug, p.name, (array_agg(o.order_number ORDER BY o.id DESC))[1] AS "orderNumber", MAX(o.id) AS last FROM orders o JOIN order_items oi ON oi.order_id = o.id JOIN products p ON p.id = oi.product_id
     WHERE o.user_id = $1 AND o.payment_status = 'paid'
-      AND NOT EXISTS (SELECT 1 FROM product_reviews rv WHERE rv.product_id = p.id AND rv.user_id = $1) ORDER BY p.name`, [req.user.id]))));
+      AND NOT EXISTS (SELECT 1 FROM product_reviews rv WHERE rv.product_id = p.id AND rv.user_id = $1)
+    GROUP BY p.id, p.slug, p.name
+    UNION ALL
+    -- pieces of a paid order whose product has since been deleted from the shop: still reviewable from the order
+    SELECT 'item:' || oi.id AS slug, oi.product_name_snapshot AS name, o.order_number, o.id FROM orders o JOIN order_items oi ON oi.order_id = o.id
+    WHERE o.user_id = $1 AND o.payment_status = 'paid' AND oi.product_id IS NULL
+      AND NOT EXISTS (SELECT 1 FROM product_reviews rv WHERE rv.order_item_id = oi.id AND rv.user_id = $1)
+    ORDER BY last DESC, name`, [req.user.id])).map(({ last, ...x }) => x))));
 
   r.post('/', auth.required, wrap(async (req, res) => {
     const d = z.object({ slug: z.string().min(1).max(120), rating: z.number().int().min(1).max(5), body: z.string().trim().min(10, 'Please write at least 10 characters').max(600) }).parse(req.body);
+    if (/^item:\d+$/.test(d.slug)) {
+      const it = await one(db, `SELECT oi.id, oi.product_name_snapshot AS name, oi.variant_snapshot->>'image' AS image FROM order_items oi JOIN orders o ON o.id = oi.order_id
+                                WHERE oi.id = $1 AND o.user_id = $2 AND o.payment_status = 'paid' AND oi.product_id IS NULL`, [Number(d.slug.slice(5)), req.user.id]);
+      if (!it) throw new HttpError(403, 'Only customers who purchased this piece can review it', 'not_purchased');
+      const ins2 = await db.query(`INSERT INTO product_reviews (product_id, order_item_id, product_name, product_image, user_id, rating, body) VALUES (NULL,$1,$2,$6,$3,$4,$5) ON CONFLICT (order_item_id, user_id) WHERE order_item_id IS NOT NULL DO NOTHING RETURNING id`, [it.id, it.name, req.user.id, d.rating, d.body, it.image ?? null]);
+      if (!ins2.rows.length) throw new HttpError(409, 'You have already reviewed this piece', 'duplicate');
+      return res.status(201).json({ ok: true, status: 'pending' });
+    }
     const bought = await one(db, `SELECT p.id FROM products p JOIN order_items oi ON oi.product_id = p.id JOIN orders o ON o.id = oi.order_id
                                   WHERE p.slug = $1 AND o.user_id = $2 AND o.payment_status = 'paid' LIMIT 1`, [d.slug, req.user.id]);
     if (!bought) throw new HttpError(403, 'Only customers who purchased this piece can review it', 'not_purchased');

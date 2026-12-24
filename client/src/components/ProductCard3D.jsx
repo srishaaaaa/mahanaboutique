@@ -60,7 +60,6 @@ export default function ProductCard({ p, tall = false, className = '', index = n
         <Link to={`/product/${p.slug}`} className="pcard-link" data-cursor="VIEW" aria-label={`${p.name}, ${inr(p.price)}${out ? ', sold out' : ''}`}>
           <motion.div className="pcard-layer" style={tilt ? { x: lx, y: ly, scale: 1.12 } : undefined}>
             <div className="pcard-img a"><ProductMedia p={p} view={0} /></div>
-            <div className="pcard-img b"><ProductMedia p={p} view={1} /></div>
           </motion.div>
           <span className="pcard-glare" aria-hidden="true" />
           <span className="pcard-from">{inr(p.price)}</span>
@@ -71,15 +70,16 @@ export default function ProductCard({ p, tall = false, className = '', index = n
           <HeartIcon on={liked} />
         </button>
         <div className="pcard-actions">
-          <button className="pcard-quick" onClick={() => setQuick(p)} aria-label={`Quick view ${p.name}`}>QUICK VIEW</button>
-          {!out && <button className="pcard-add" onClick={add} disabled={adding} aria-label={p.single_variant ? `Add ${p.name} to bag` : `Choose a size for ${p.name}`}>{adding ? '…' : p.single_variant ? 'ADD TO BAG' : 'CHOOSE SIZE'}</button>}
+          {/* one button: sizes → choose a size (opens the quick view), one size → straight into the bag, sold out → look closer */}
+          {out ? <button className="pcard-add one" onClick={() => setQuick(p)} aria-label={`Quick view ${p.name}`}>QUICK VIEW</button>
+            : <button className="pcard-add one" onClick={add} disabled={adding} aria-label={p.single_variant ? `Add ${p.name} to bag` : `Choose a size for ${p.name}`}>{adding ? '…' : p.single_variant ? 'ADD TO BAG' : 'CHOOSE SIZE'}</button>}
         </div>
       </div>
       <div className="pcard-meta">
         <div>
           <h3 className="serif">{p.name}</h3>
           <p className="muted">{p.category}</p>
-          {p.sizes?.length > 0 && <p className="pcard-sizes" aria-label={`Available sizes: ${p.sizes.join(', ')}`}>{[...p.sizes].sort((a, b) => ['XS','S','M','L','XL','XXL'].indexOf(a) - ['XS','S','M','L','XL','XXL'].indexOf(b)).join(' · ')}</p>}
+          {p.sizes?.length > 0 && <p className="pcard-sizes" aria-label={`Available sizes: ${[...new Set(p.sizes)].join(', ')}`}>{[...new Set(p.sizes)].join(' · ')}</p>}
           {!out && p.stock <= 3 && <p className="pcard-low">Only {p.stock} left</p>}
         </div>
         <div className="pcard-price">

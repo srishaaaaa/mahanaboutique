@@ -9,7 +9,7 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 30,
-      "includeFiles": "server/**"
+      "includeFiles": "{server/**,client/dist/index.html}"
     }
   },
   "rewrites": [
@@ -18,13 +18,37 @@
       "destination": "/api/index"
     },
     {
-      "source": "/((?!api/|assets/).*)",
+      "source": "/sitemap.xml",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/product/:slug",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/collections/:slug",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/(shop|collections|about|gallery|reels|journal|privacy|terms|shipping-returns|search|wishlist|cart|checkout|login|register|account|admin)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/(admin|invoice|coupon)/(.*)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
     }
   ],
   "headers": [
     {
-      "source": "/((?!assets/|api/).*)",
+      "source": "/((?!assets/|api/|product/|collections/|sitemap.xml).*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -40,6 +64,34 @@
           "value": "public, max-age=31536000, immutable"
         }
       ]
+    },
+    {
+      "source": "/(invoice|coupon)/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/api/(invoice|coupon)/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/(admin|admin/.*|cart|checkout|account|wishlist|login|register|search|journal)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
-  ]
+  ],
+  "trailingSlash": false
 }

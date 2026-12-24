@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useApp } from '../context/App';
 import { useModal, useReduced } from '../lib/hooks';
@@ -42,33 +42,48 @@ function MegaMenu({ kind, x, onNavigate }) {
   );
 }
 
+// The side menu: a plum drawer from the left with the customer, the main pages (with icons) and a sign-up card.
+const MI = ({ d }) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
+const MENU = [
+  ['Home', '/', <><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /></>],
+  ['Categories', '/collections', <><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" /></>],
+  ['Shop all', '/shop', <><path d="M5 8h14l-1 12H6z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></>],
+  ['Best Sellers', '/shop?flag=best', <path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />],
+  ['Wishlist', '/wishlist', <path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z" />],
+  ['Account', '/account', <><circle cx="12" cy="8" r="3.6" /><path d="M4.5 20.5c0-4 3.3-6.8 7.5-6.8s7.5 2.8 7.5 6.8" /></>],
+  ['About Us', '/about', <><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5M12 8v.5" /></>],
+  ['Contact Us', '/#contact', <><path d="M4 5h16v12H8l-4 3z" /></>],
+];
 function MobileMenu() {
-  const { menuOpen, setMenuOpen, catalog, setSearchOpen, wish, user } = useApp();
+  const { menuOpen, setMenuOpen, user, wish, signOut } = useApp();
+  const nav = useNavigate();
   const ref = useRef(); const close = () => setMenuOpen(false);
+  const { pathname, search } = useLocation();
+  const best = pathname === '/shop' && search.includes('flag=best');
   useModal(menuOpen, close, ref);
-  const links = [['Home', '/'], ['Categories', '/shop'], ['Shop Story', '/#story'], ['Contact', '/#contact']];
+  const name = user?.name || 'Guest User';
   return (
     <AnimatePresence>
-      {menuOpen && (
-        <motion.div ref={ref} className="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} exit={{ clipPath: 'inset(0 0 100% 0)' }} transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}>
-          <div className="mm-top"><Wordmark onClick={close} /><button className="icon-btn" onClick={close} aria-label="Close menu">✕</button></div>
-          <nav aria-label="Mobile">
-            {links.map(([n, to], i) => (
-              <motion.div key={to} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.07, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
-                <Link to={to} className="mm-link serif" onClick={close}><span>{n}</span><i className="mm-ar" aria-hidden="true">→</i></Link>
-              </motion.div>
-            ))}
+      {menuOpen && (<>
+        <motion.div className="sm-shade" onClick={close} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-hidden="true" />
+        <motion.div ref={ref} className="mobile-menu sm" role="dialog" aria-modal="true" aria-label="Menu" initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}>
+          <div className="sm-top"><Wordmark onClick={close} /><button className="sm-x" onClick={close} aria-label="Close menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
+          <Link to={user ? '/account' : '/login'} className="sm-user" onClick={close}>
+            <span className="sm-av" aria-hidden="true">{user ? name.trim()[0].toUpperCase() : <MI d={<><circle cx="12" cy="8" r="3.6" /><path d="M4.5 20.5c0-4 3.3-6.8 7.5-6.8s7.5 2.8 7.5 6.8" /></>} />}</span>
+            <span><b>{name}</b><small>{user ? user.email : 'Sign in or explore our collections'}</small></span>
+          </Link>
+          <nav className="sm-list" aria-label="Mobile">
+            {MENU.map(([n, to, d]) => {
+              const base = to.split(/[?#]/)[0]; const on = to.includes('flag=best') ? best : base === '/' ? to === '/' && pathname === '/' : base === '/shop' ? pathname === '/shop' && !best : pathname.startsWith(base);
+              return <Link key={n} to={to} onClick={close} className={on ? 'on' : ''}><MI d={d} /><span>{n}</span>{n === 'Wishlist' && wish.length > 0 && <b className="sm-count">{wish.length}</b>}</Link>;
+            })}
           </nav>
-          {catalog.categories.length > 0 && (
-            <><p className="mm-label">SHOP BY CATEGORY</p><div className="mm-cats">{catalog.categories.map(c => <Link key={c.slug} to={`/shop?category=${c.slug}`} onClick={close} className="chip">{c.name}</Link>)}</div></>
-          )}
-          <div className="mm-foot">
-            <button className="btn" onClick={() => { close(); setSearchOpen(true) }}>SEARCH</button>
-            <Link className="btn" to="/wishlist" onClick={close}>WISHLIST ({wish.length})</Link>
-            <Link className="btn" to={user ? '/account' : '/login'} onClick={close}>{user ? 'ACCOUNT' : 'SIGN IN'}</Link>
+          <div className="sm-end">
+            {user ? <button type="button" className="sm-logout" onClick={async () => { close(); await signOut(); nav('/') }}><MI d={<><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 17l5-5-5-5M15 12H3" /></>} />Log out</button>
+              : <Link to="/login" className="sm-logout" onClick={close}><MI d={<><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3" /><path d="M14 17l5-5-5-5M19 12H8" /></>} />Sign in</Link>}
           </div>
         </motion.div>
-      )}
+      </>)}
     </AnimatePresence>
   );
 }
@@ -81,14 +96,12 @@ const LINKS = [
 ];
 
 export default function FloatingNavbar() {
-  const { entered, bagCount, wish, setBagOpen, setSearchOpen, setMenuOpen, user } = useApp();
+  const { entered, bagCount, wish, setBagOpen, searchOpen, setSearchOpen, setMenuOpen, user } = useApp();
   const { pathname, hash } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [anchor, setAnchor] = useState(null); // x of the link the open dropdown hangs from
   const [mega, setMega] = useState(null); // which dropdown is open: 'collections' | 'categories' | null
   const closeT = useRef();
-  // Logo / Home always land on the top of the home page, even when already on it (e.g. scrolled to Shop Story).
-  const toTop = () => { setMega(null); scrollTo({ top: 0, behavior: 'smooth' }) };
 
   useEffect(() => { const f = () => setScrolled(scrollY > 60); f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f) }, []);
   useEffect(() => setMega(null), [pathname, hash]);
@@ -96,6 +109,8 @@ export default function FloatingNavbar() {
   const open = (which, el) => { clearTimeout(closeT.current); setMega(which); if (el) { const r = el.getBoundingClientRect(); setAnchor(r.left + r.width / 2) } };
   const later = () => { clearTimeout(closeT.current); closeT.current = setTimeout(() => setMega(null), 140) };
 
+  // Logo / Home always land on the top of the home page, even when already on it (e.g. scrolled to Shop Story).
+  const toTop = () => { setMega(null); scrollTo({ top: 0, behavior: 'smooth' }) };
   return (
     <>
       <motion.header className={`site-header ${scrolled ? 'compact' : ''}`} initial={{ opacity: 0, y: -24 }} animate={entered ? { opacity: 1, y: 0 } : { opacity: 0, y: -24 }} transition={{ duration: 0.9, delay: entered ? 0.2 : 0, ease: [0.22, 1, 0.36, 1] }}
@@ -117,7 +132,7 @@ export default function FloatingNavbar() {
           </nav>
           <div className="hdr-tools">
             <div className="tools-pill">
-              <button className="tool" onClick={() => setSearchOpen(true)} aria-label="Search" data-cursor="SEARCH"><SearchI /><span>SEARCH</span></button>
+              <button className={`tool${searchOpen ? ' on' : ''}`} onClick={() => setSearchOpen(true)} aria-label="Search" data-cursor="SEARCH"><SearchI /><span>SEARCH</span></button>
               <i className="sep hide-sm" aria-hidden="true" />
               <Link className="tool hide-sm" to={user ? '/account' : '/login'} aria-label={user ? 'Account' : 'Sign in'}><UserI /><span>PROFILE</span></Link>
               <Link className="tool hide-sm" to="/wishlist" aria-label={`Wishlist, ${wish.length} saved`}><HeartI /><span>WISHLIST</span>{wish.length > 0 && <b className="count">{wish.length}</b>}</Link>

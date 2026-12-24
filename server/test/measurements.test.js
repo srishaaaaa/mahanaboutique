@@ -52,8 +52,19 @@ test('stitching orders and overview: bills plus open advance orders, due dates, 
   const a = ord.orders.find(x => x.kind === 'advance'); assert.equal(a.balance, 200000); assert.equal(a.status, 'pending');
   assert.ok(ord.counts.pending >= 3);
   const ov = (await o('GET', `/admin/pos/stitching/overview?from=${today}&to=${today}`)).body;
-  assert.equal(ov.advanceCount >= 1, true); assert.ok(ov.overdue >= 1, 'the bill due 3 days ago is overdue'); assert.ok(ov.dueSoon.some(x => x.dueDate === soon));
-  assert.equal(ov.revenue >= 140000, true); assert.ok(ov.byItem.some(x => x.name === 'Saree blouse' && x.qty >= 1)); assert.ok(ov.advanceBalance >= 200000);
+  assert.ok(ov.openAdvances >= 1); assert.ok(ov.overdue >= 1, 'the bill due 3 days ago is overdue'); assert.ok(ov.dueSoon.some(x => x.due === soon));
+  assert.ok(ov.balanceToCollect >= 200000); assert.ok(ov.pendingValue >= 440000, 'open work, by value'); assert.equal(typeof ov.alerts.dueSoonCount, 'number');
+  // revenue counts finished work only
+  const bills = (await o('GET', '/admin/pos/measurements')).body.bills, blouse = bills.find(b => b.kind === 'bill' && b.items.some(x => x.name === 'Saree blouse'));
+  await o('PATCH', `/admin/pos/sales/${blouse.invoiceNo}/tailoring`, { status: 'completed' });
+  const ov2 = (await o('GET', `/admin/pos/stitching/overview?from=${today}&to=${today}`)).body;
+  assert.equal(ov2.stitchingRevenue - ov.stitchingRevenue, 80000); assert.ok(ov2.byGarment.some(x => x.name === 'Saree blouse'));
+  // the promised date can be moved, and an order marked cancelled and back
+  const moved = new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10);
+  assert.equal((await o('PATCH', '/admin/pos/stitching/due', { kind: 'advance', ref: adv.body.code, due: moved })).status, 200);
+  assert.equal((await o('GET', `/admin/pos/advances/${adv.body.code}`)).body.deliveryDate, moved);
+  assert.equal((await o('PATCH', `/admin/pos/sales/${adv.body.code}/tailoring`, { status: 'cancelled', kind: 'advance' })).status, 200);
+  assert.equal((await o('GET', '/admin/pos/measurements?status=cancelled')).body.bills.some(b => b.invoiceNo === adv.body.code), true);
 });
 
 test('measurements page: open advance orders are listed (tagged advance); deleting measurements keeps the bill', async () => {
