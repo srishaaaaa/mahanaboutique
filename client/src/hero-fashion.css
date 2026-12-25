@@ -177,7 +177,6 @@
       linear-gradient(rgba(252, 244, 237, .78), rgba(252, 244, 237, .78)),
       var(--pastel) 0 50% / cover no-repeat,
       linear-gradient(120deg, #fdf5ee 0%, #f9e8de 100%) }
-  .hf-petals { display: none }
 
   /* the model like Dhanya's: full height on the right, her photo melting into the page on its left; about half the width */
   .hf-model { top: 0; bottom: 0; right: 0; height: auto; width: min(50%, calc(var(--hh) * 912 / 941)); aspect-ratio: auto; border-radius: 0; box-shadow: none;
@@ -230,13 +229,13 @@
 /* ==========================================================================
    Phones (the approved mock-up): the copy on the left over the cream florals, the model on the right melting into
    them, a navy button with the enquire link under it, then the three promises in an even band with icons.
-   The home page's top bar here has two rows (logo + icons, then the page links), so the hero starts below 106px.
+   The home page's top bar here is one row (logo + icons), so the hero starts just below it.
    ========================================================================== */
 @media (max-width: 699px) {
-  .hf { display: block; height: auto; min-height: 0; max-height: none; padding: 106px 0 0;
+  .hf { display: block; height: auto; min-height: 0; max-height: none; padding: 64px 0 0;
     background: radial-gradient(70% 50% at 20% 40%, rgba(253, 244, 236, .85), rgba(253, 244, 236, 0) 75%), var(--pastel) 0 100% / cover no-repeat, linear-gradient(180deg, #fbefe6, #f8e6dc) }
-  .hf-petals, .hf-seal, .hf-index, .hf-side { display: none }
-  .hf-model { position: absolute; top: 106px; right: 0; bottom: 116px; left: auto; width: 54%; height: auto; aspect-ratio: auto; max-height: none;
+  .hf-seal, .hf-index, .hf-side { display: none }
+  .hf-model { position: absolute; top: 64px; right: 0; bottom: 116px; left: auto; width: 54%; height: auto; aspect-ratio: auto; max-height: none;
     -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .55) 16%, #000 36%), linear-gradient(180deg, #000 82%, transparent 100%);
     mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .55) 16%, #000 36%), linear-gradient(180deg, #000 82%, transparent 100%);
     -webkit-mask-composite: source-in; mask-composite: intersect }
@@ -288,3 +287,8 @@
   .hf-model { width: min(64%, calc(var(--hh) * 1216 / 1255)) }
   .hf-copy { width: 50% }
 }
+
+/* falling petals like Dhanya's, in Mahana's blush and rose: on at every width, a soft glow, half as many on phones */
+.hf-petals { z-index: 2 }
+.hf-petals b { box-shadow: 0 0 10px rgba(240, 169, 162, .45), inset -1px -1px 2px rgba(190, 100, 100, .25) }
+@media (max-width: 699px) { .hf-petals i:nth-child(n+7) { display: none } }
