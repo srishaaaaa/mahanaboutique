@@ -73,7 +73,6 @@ export default function Home() {
     <div className="home d-home">
       <WeddingBanner hero />
       <Phone.PhoneBanner />
-      <Ticker />
       <Phone.FeaturedCollections />
       <Phone.BestSellers />
       <Phone.EditorialSection />
