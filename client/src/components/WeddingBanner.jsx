@@ -14,13 +14,16 @@ const MODEL = {
   sizes: '(max-width: 899px) 100vw, (max-width: 1100px) and (orientation: portrait) 100vw, 58vw',
   w: 1824, h: 1882,
 };
-const PHONE_MODEL = '/images/mahana-hero-phone-720.webp 720w, /images/mahana-hero-phone-1024.webp 1024w';
+const PHONE_MODEL = '/images/mahana-hero-cut-720.webp 720w, /images/mahana-hero-cut-1024.webp 1024w'; // phones: the model cut out, standing on the florals
 const PASTEL_BG = '/images/banner-bg.jpg'; // the boutique's watercolour florals (Admin -> Storefront images -> "Banner background")
 
 const Ico = ({ children }) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
+// each promise: label, wide-screen icon, phone icon (a diamond and a globe on phones, like the phone mock-up)
 const TRUST = [
-  ['PREMIUM QUALITY', <Ico key="s"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7Z" /></Ico>],
-  ['TRUSTED WORLDWIDE', <Ico key="t"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 7.8 7.5 9.5 4.4-1.7 7.5-4.9 7.5-9.5V6Z" /><path d="m9 12 2.2 2.2L15.5 10" /></Ico>],
+  ['PREMIUM QUALITY', <Ico key="s"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7Z" /></Ico>,
+    <Ico key="sp"><path d="M6.5 4h11l3.5 5-9 11L3 9Z" /><path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5" /></Ico>],
+  ['TRUSTED WORLDWIDE', <Ico key="t"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 7.8 7.5 9.5 4.4-1.7 7.5-4.9 7.5-9.5V6Z" /><path d="m9 12 2.2 2.2L15.5 10" /></Ico>,
+    <Ico key="tp"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5S9.6 5.8 12 3.5Z" /></Ico>],
   ['TIMELESS DESIGNS', <Ico key="d"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z" /></Ico>],
 ];
 
@@ -69,11 +72,19 @@ export default function WeddingBanner({ hero = false }) {
       <span className="hf-side hf-side-l" aria-hidden="true">Sarees · Lehengas · Custom tailoring</span>
       <span className="hf-side hf-side-r" aria-hidden="true">1°18′ N — 103°51′ E · Singapore</span>
       <span className="hf-index" aria-hidden="true"><i>01</i><em />Scroll to discover</span>
+      {/* wide screens: a soft arch behind the model and a quiet round stamp at the right */}
+      <span className="hf-arch" aria-hidden="true" />
+      <span className="hf-stamp" aria-hidden="true">
+        <svg viewBox="0 0 120 120"><defs><path id="hf-st-top" d="M 18 60 A 42 42 0 0 1 102 60" /><path id="hf-st-bot" d="M 22 66 A 38 38 0 0 0 98 66" /></defs>
+          <circle cx="60" cy="60" r="56" /><text><textPath href="#hf-st-top" startOffset="50%" textAnchor="middle">PREMIUM QUALITY</textPath></text>
+          <text><textPath href="#hf-st-bot" startOffset="50%" textAnchor="middle">SINGAPORE</textPath></text>
+          <path className="hf-st-star" d="M60 49c1.2 6.6 4.4 9.8 11 11-6.6 1.2-9.8 4.4-11 11-1.2-6.6-4.4-9.8-11-11 6.6-1.2 9.8-4.4 11-11Z" /></svg>
+      </span>
 
       <figure className="hf-model"><span className="hf-arch-line" aria-hidden="true" />
         <picture>
-          {/* phones: the portrait shot (whole model, hands joined, warm glow behind her), centred */}
-          <source media="(max-width: 699px)" srcSet={PHONE_MODEL} sizes="100vw" />
+          {/* phones and wide screens: the cut-out model standing on the florals (portrait tablets keep the photo) */}
+          <source media="(max-width: 699px), (min-width: 1101px), (min-width: 900px) and (orientation: landscape)" srcSet={PHONE_MODEL} sizes="(max-width: 699px) 110vw, 46vw" />
           <img src={MODEL.src} srcSet={MODEL.srcSet} sizes={MODEL.sizes} width={MODEL.w} height={MODEL.h} fetchpriority="high" decoding="async"
             alt={t.bannerAlt || 'A model in a blush-pink embroidered saree'} />
         </picture>
@@ -95,7 +106,8 @@ export default function WeddingBanner({ hero = false }) {
           <Link className="hf-btn" to="/shop" data-cursor="EXPLORE"><span>{t.bannerCta}</span><b aria-hidden="true">→</b></Link>
           <Link className="hf-link" to="/#enquiry" data-cursor="ENQUIRE">{t.bannerCta2}</Link>
         </div>
-        <ul className="hf-trust">{TRUST.map(([label, icon]) => <li key={label}>{icon}<span>{label}</span></li>)}</ul>
+        <span className="hf-scroll" aria-hidden="true"><i />Scroll to discover <b>↓</b></span>
+        <ul className="hf-trust">{TRUST.map(([label, icon, phoneIcon]) => <li key={label}><span className="hf-ic">{icon}</span><span className="hf-ic-p">{phoneIcon || icon}</span><span>{label}</span></li>)}</ul>
       </div>
     </section>
   );
