@@ -169,7 +169,7 @@
    of the copy; the house name runs huge in faint outline letters behind her; fine captions, a rotating seal and
    an index line frame the page. Phones and portrait tablets keep the layouts above (these pieces are hidden there).
    ========================================================================== */
-.hf-word, .hf-side, .hf-seal, .hf-index, .hf-arch-line { display: none }
+.hf-side, .hf-seal, .hf-index, .hf-arch-line { display: none }
 @media (min-width: 1101px), (min-width: 900px) and (orientation: landscape) {
   .hf { --gold: #b8936a;
     background:
@@ -185,11 +185,6 @@
   .hf-model img { object-position: 70% 0; height: 100% }
   .hf-arch-line { display: none }
 
-  /* MAHANA in outline, behind everything */
-  .hf-word { display: block; position: absolute; z-index: 0; left: 50%; bottom: 0; translate: -50% 31%; white-space: nowrap; pointer-events: none;
-    font: 500 clamp(160px, 17.5vw, 360px)/1 'Cormorant Garamond', 'Playfair Display', Georgia, serif; letter-spacing: .06em;
-    color: transparent; -webkit-text-stroke: 1px rgba(31, 42, 78, .16); opacity: 0; transition: opacity 1.6s var(--ease) .2s }
-  .hf.is-in .hf-word { opacity: 1 }
 
   /* captions running up the left edge and down the right edge */
   .hf-side { display: block; position: absolute; z-index: 3; top: 50%; writing-mode: vertical-rl; white-space: nowrap;
@@ -197,16 +192,6 @@
   .hf-side-l { left: 2.1vw; rotate: 180deg; translate: 0 -50% }
   .hf-side-r { display: none }
 
-  /* the seal: a slowly turning ring of text on the arch's shoulder, links to the shop */
-  .hf-seal { display: grid; place-items: center; position: absolute; z-index: 4; width: 118px; height: 118px; border-radius: 50%;
-    right: calc(min(50%, var(--hh) * 912 / 941) - 92px); top: calc(var(--hh) * .58);
-    background: rgba(255, 250, 246, .92); border: 1px solid rgba(184, 147, 106, .45); color: var(--navy); text-decoration: none;
-    box-shadow: 0 12px 30px rgba(31, 42, 78, .12); transition: scale .4s var(--ease) }
-  .hf-seal svg { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); animation: hf-spin 22s linear infinite; overflow: visible }
-  .hf-seal text { font: 600 9px 'Archivo', system-ui, sans-serif; letter-spacing: .18em; fill: currentColor }
-  .hf-seal b { font-size: 22px; font-weight: 300; transition: rotate .4s var(--ease) }
-  .hf-seal:hover { scale: 1.06 } .hf-seal:hover b { rotate: 45deg }
-  @keyframes hf-spin { to { rotate: 360deg } }
 
   /* index line, bottom right of the copy column */
   .hf-index { display: flex; align-items: center; gap: 14px; position: absolute; z-index: 3; left: calc(7.7vw + clamp(47px, 3.6vw, 69px)); bottom: clamp(26px, 4.5vh, 46px);
@@ -241,7 +226,6 @@
   .hf-seal { display: none }
   .hf-copy { width: 50% } .hf-side { display: none }
 }
-@media (prefers-reduced-motion: reduce) { .hf-seal svg { animation: none } .hf-word { transition: none; opacity: 1 } }
 
 /* ==========================================================================
    Phones (the approved mock-up): the copy on the left over the cream florals, the model on the right melting into
@@ -251,7 +235,7 @@
 @media (max-width: 699px) {
   .hf { display: block; height: auto; min-height: 0; max-height: none; padding: 106px 0 0;
     background: radial-gradient(70% 50% at 20% 40%, rgba(253, 244, 236, .85), rgba(253, 244, 236, 0) 75%), var(--pastel) 0 100% / cover no-repeat, linear-gradient(180deg, #fbefe6, #f8e6dc) }
-  .hf-petals, .hf-seal, .hf-index, .hf-word, .hf-side { display: none }
+  .hf-petals, .hf-seal, .hf-index, .hf-side { display: none }
   .hf-model { position: absolute; top: 106px; right: 0; bottom: 116px; left: auto; width: 54%; height: auto; aspect-ratio: auto; max-height: none;
     -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .55) 16%, #000 36%), linear-gradient(180deg, #000 82%, transparent 100%);
     mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .55) 16%, #000 36%), linear-gradient(180deg, #000 82%, transparent 100%);
@@ -285,7 +269,6 @@
 /* Desktop banner, round 3: copy further left and set smaller (Dhanya's scale); the model pulled in from the right edge,
    her photo fading out on both sides so there is no hard edge */
 @media (min-width: 1101px), (min-width: 900px) and (orientation: landscape) {
-  .hf { --mr: clamp(24px, 6vw, 130px); --mw: min(46%, calc(var(--hh) * 912 / 941)) }
   .hf-copy { padding-left: 4.6vw; margin-left: 0; width: min(46%, 720px) }
   .hf-copy > :not(.hf-trust) { margin-left: 0 }
   .hf-title { font-size: clamp(42px, 4.5vw, 84px); line-height: 1.02 }
@@ -296,15 +279,11 @@
   .hf-btn { min-height: 50px; padding-left: 28px; gap: 22px; font-size: clamp(10.5px, .74vw, 12px) }
   .hf-link { font-size: clamp(10.5px, .74vw, 12px) }
   .hf-index { left: 4.6vw }
-  .hf-word { font-size: clamp(140px, 15vw, 300px) }
 
-  .hf-model { right: var(--mr); width: var(--mw);
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,.5) 12%, #000 26%, #000 84%, rgba(0,0,0,.55) 93%, transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,.5) 12%, #000 26%, #000 84%, rgba(0,0,0,.55) 93%, transparent 100%) }
-  .hf-model img { object-position: 62% 0 }
-  .hf-seal { right: calc(var(--mr) + var(--mw) - 84px); width: 108px; height: 108px }
+  .hf-model { right: 0; width: min(58%, calc(var(--hh) * 1.26)) }
+  .hf-model img { object-fit: cover; object-position: 72% 8% }
 }
 @media (min-width: 900px) and (max-width: 1280px) and (orientation: landscape), (min-width: 1101px) and (max-width: 1280px) {
-  .hf { --mr: 2vw; --mw: min(50%, calc(var(--hh) * 912 / 941)) }
+  .hf-model { width: min(52%, calc(var(--hh) * 1.1)) }
   .hf-copy { width: 50% }
 }
