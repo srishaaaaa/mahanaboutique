@@ -581,4 +581,10 @@ html.lenis, html.lenis body { height: auto }
 .sp-tile input { margin: 0; accent-color: var(--d-acc, #1c284f) }
 
 /* desktop top bar a little narrower (was 1280px) */
-@media (min-width: 700px) { .site-header .hdr { max-width: min(1160px, calc(100% - 48px)) } }
+@media (min-width: 960px) {
+  .site-header .hdr { max-width: min(1040px, calc(100% - 12vw)) }
+  /* tighter spacing so everything still fits in the narrower bar */
+  .site-header .primary a { padding: 12px 14px; letter-spacing: .2em; font-size: 10.5px }
+  .site-header .tool { padding: 9px 11px; gap: 7px; letter-spacing: .14em; font-size: 10.5px }
+  .site-header .cart-pill { padding: 10px 16px; letter-spacing: .14em; font-size: 10.5px }
+}
