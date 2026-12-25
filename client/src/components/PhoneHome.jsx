@@ -7,7 +7,7 @@ import { usePointerVars } from '../lib/usePointerVars';
 import { api, apiRetry } from '../lib/api';
 import { inr } from '../lib/format';
 import { telLink, waLink } from '../lib/contact';
-import { useSiteText } from '../lib/siteText';
+import { useSiteText, noYear } from '../lib/siteText';
 import { Magnetic, Reveal } from './Motion';
 import { ProductMedia } from './ProductCard3D';
 import EditorialTypography from './hero/EditorialTypography';
@@ -44,7 +44,7 @@ function BoutiqueHero() {
       <div className="d-bh-wrap">
 
         <div className="d-bh-panel">
-          <motion.p className="d-bh-pill" {...anim(0.1)}><i aria-hidden="true" />{t.bannerEyebrow}</motion.p>
+          <motion.p className="d-bh-pill" {...anim(0.1)}><i aria-hidden="true" />{noYear(t.bannerEyebrow)}</motion.p>
           <div className="d-bh-headline">
             <EditorialTypography lines={lines} show={show} className="d-bh-h" label={lines.join(" ")} />
             <i className="d-bh-spark s1" aria-hidden="true" /><i className="d-bh-spark s2" aria-hidden="true" />

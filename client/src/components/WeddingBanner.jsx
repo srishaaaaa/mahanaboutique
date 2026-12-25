@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../context/App';
-import { useSiteText } from '../lib/siteText';
+import { useSiteText, noYear } from '../lib/siteText';
 import { useReduced } from '../lib/hooks';
 import '../hero-fashion.css';
 
@@ -96,8 +96,14 @@ export default function WeddingBanner({ hero = false }) {
         ))}
       </span>
 
+      {/* phones: soft silk waves along the foot, navy over blush */}
+      <svg className="hf-silk" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 34C70 8 130 58 210 40s130-34 190-14v54H0Z" fill="#f0cfc3" opacity=".75" />
+        <path d="M0 52c60-22 120 14 190 6s120-30 210-10v32H0Z" fill="#e7b8aa" opacity=".6" />
+        <path d="M0 62c50-14 110 8 170 8 70 0 120-26 230-16v26H0Z" fill="#1f2a4e" opacity=".9" />
+      </svg>
       <div className="hf-copy">
-        <span className="hf-badge"><i aria-hidden="true" />{t.bannerEyebrow}</span>
+        <span className="hf-badge"><i aria-hidden="true" />{noYear(t.bannerEyebrow)}</span>
         <Title id="wb-h" className="hf-title">{lines.map((l, i) => <span key={i}>{l}</span>)}</Title>
         <span className="hf-orn" aria-hidden="true"><i /><Lotus /><i /></span>
         <p className="hf-desc">{t.bannerDesc}</p>

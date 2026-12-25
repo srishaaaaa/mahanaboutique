@@ -579,3 +579,6 @@ html.lenis, html.lenis body { height: auto }
 .sp-tile:hover { border-color: #c9c3cf }
 .sp-tile.on { background: color-mix(in srgb, var(--d-acc, #1c284f) 8%, #fff); border-color: var(--d-acc, #1c284f) }
 .sp-tile input { margin: 0; accent-color: var(--d-acc, #1c284f) }
+
+/* desktop top bar a little narrower (was 1280px) */
+@media (min-width: 700px) { .site-header .hdr { max-width: min(1160px, calc(100% - 48px)) } }

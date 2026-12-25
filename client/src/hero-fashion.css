@@ -343,7 +343,7 @@
   .hf-trust svg { width: 24px; height: 24px; color: var(--navy); stroke-width: 1.2 }
 }
 
-.hf-arch, .hf-stamp { display: none }
+.hf-arch, .hf-stamp, .hf-silk { display: none }
 
 /* ==========================================================================
    Wide screens, round 4 (the desktop mock-up, in Mahana navy and rose; the floating top bar untouched):
@@ -401,4 +401,21 @@
   .hf-model { width: calc(var(--mh) * 2 / 3); left: calc(68% - var(--mh) * .347) }
   .hf-copy { width: 54%; padding-left: 7vw }
   .hf-title { font-size: clamp(54px, 6vw, 80px) }
+}
+
+/* phones: sizes and spacing as in the phone mock-up; silk waves along the foot */
+@media (max-width: 699px) {
+  .hf-silk { display: block; position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; width: 100%; height: 40px }
+  .hf { background-position: 100% 62px, 0 calc(100% - 72px), 0 0, 0 0 !important }
+  .hf-trust li > span:last-child { max-width: 8em }
+  .hf::after { height: 26% }
+  .hf-copy { padding-bottom: 30% }
+  .hf-badge { font-size: 8.5px; letter-spacing: .3em } .hf-badge i { width: 22px }
+  .hf-title { margin-top: 14px; font-size: clamp(34px, 9.6vw, 44px) }
+  .hf-copy .hf-desc { font-size: 12.5px; line-height: 1.55; max-width: 46% !important }
+  .hf-acts { margin-top: 20px }
+  .hf-btn { min-height: 38px; padding: 0 16px; font-size: 8.5px; letter-spacing: .16em; font-weight: 500; gap: 10px }
+  .hf-scroll { font-size: 8px; margin-top: 16px }
+  .hf-trust { bottom: 44px }
+  .hf-trust li { font-size: 10px; gap: 6px } .hf-trust svg { width: 20px; height: 20px }
 }

@@ -33,6 +33,6 @@ export const media = {
 
 // Campaign wording: edit here to change the hero pill and the ticker.
 export const campaign = {
-  label: 'NEW COLLECTION 2026',
+  label: 'NEW COLLECTION',
   ticker: ['MAHANA BOUTIQUE & TAILORS', 'WHERE FASHION FINDS YOU', 'TRADITIONAL INDIAN WEAR', 'CUSTOM DESIGN & TAILORING'],
 };
