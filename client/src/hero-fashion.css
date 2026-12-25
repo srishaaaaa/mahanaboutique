@@ -281,3 +281,30 @@
   .hf-trust li + li, .hf-trust li:nth-child(3) { border-left: 1px solid rgba(31, 42, 78, .14) }
   .hf-trust svg { width: 22px; height: 22px; color: var(--navy) }
 }
+
+/* Desktop banner, round 3: copy further left and set smaller (Dhanya's scale); the model pulled in from the right edge,
+   her photo fading out on both sides so there is no hard edge */
+@media (min-width: 1101px), (min-width: 900px) and (orientation: landscape) {
+  .hf { --mr: clamp(24px, 6vw, 130px); --mw: min(46%, calc(var(--hh) * 912 / 941)) }
+  .hf-copy { padding-left: 4.6vw; margin-left: 0; width: min(46%, 720px) }
+  .hf-copy > :not(.hf-trust) { margin-left: 0 }
+  .hf-title { font-size: clamp(42px, 4.5vw, 84px); line-height: 1.02 }
+  .hf-title span:nth-child(2) { padding-left: .45em }
+  .hf-desc { font-size: clamp(14px, .98vw, 17px); max-width: 27em }
+  .hf-sub { font-size: clamp(9.5px, .66vw, 11px) }
+  .hf-badge { font-size: clamp(10px, .7vw, 12px) }
+  .hf-btn { min-height: 50px; padding-left: 28px; gap: 22px; font-size: clamp(10.5px, .74vw, 12px) }
+  .hf-link { font-size: clamp(10.5px, .74vw, 12px) }
+  .hf-index { left: 4.6vw }
+  .hf-word { font-size: clamp(140px, 15vw, 300px) }
+
+  .hf-model { right: var(--mr); width: var(--mw);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,.5) 12%, #000 26%, #000 84%, rgba(0,0,0,.55) 93%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,.5) 12%, #000 26%, #000 84%, rgba(0,0,0,.55) 93%, transparent 100%) }
+  .hf-model img { object-position: 62% 0 }
+  .hf-seal { right: calc(var(--mr) + var(--mw) - 84px); width: 108px; height: 108px }
+}
+@media (min-width: 900px) and (max-width: 1280px) and (orientation: landscape), (min-width: 1101px) and (max-width: 1280px) {
+  .hf { --mr: 2vw; --mw: min(50%, calc(var(--hh) * 912 / 941)) }
+  .hf-copy { width: 50% }
+}
