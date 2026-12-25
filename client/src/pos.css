@@ -287,48 +287,6 @@ div.dpos select.adv-st { min-width: 128px !important; height: 34px }
 .dpos-modal .od-sums.od-full > .bsum > .bsum-total { padding: 10px 14px !important; border-radius: 12px; background: #e8ecf7; border: 0 !important; color: #1c284f; font-size: 15px !important; margin: 6px 0 }
 .dpos-modal .od-sums.od-full > .bsum > .bsum-paysub { padding: 2px 0 2px 14px !important; font-size: 12.5px !important }
 
-/* ===== Delivery & Shipping Rules ===== */
-div.dpos .dlv2 { display: grid; gap: 16px }
-div.dpos .dlv2-sample { height: 38px; padding: 0 16px; border-radius: 12px; border: 1px solid #cfd5e8; background: #eef1f9; color: #2d3e76; font-size: 13px; font-weight: 700 }
-div.dpos .dlv2-ok { margin: 0; padding: 9px 14px; border-radius: 12px; background: #e4f5ea; color: #1c7a4b; font-size: 13px; font-weight: 600 }
-div.dpos .dlv2-empty { padding: 28px; text-align: center; border: 1px dashed #cfd3e0; border-radius: 18px; background: #fff; color: #686b75 }
-div.dpos .dlv2-card { background: #fff; border: 1px solid #e6e8ee; border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(19, 21, 26, .04) }
-div.dpos .dlv2-card.off .dlv2-head { opacity: .7 }
-div.dpos .dlv2-head { width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px 20px; background: none; border: 0; text-align: left; cursor: pointer; font: inherit; color: inherit }
-div.dpos .dlv2-ic { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; background: #e4f5ea; color: #1c7a4b }
-div.dpos .dlv2-card.more .dlv2-ic { background: #ebedf3; color: #2d3e76 }
-div.dpos .dlv2-t { flex: 1; min-width: 0; display: grid; gap: 4px }
-div.dpos .dlv2-t > span { display: flex; align-items: center; gap: 10px; flex-wrap: wrap } .dlv2-t b { font-size: 16px; font-weight: 700; color: #13151a }
-div.dpos .dlv2-t i { font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .08em; padding: 3px 8px; border-radius: 6px; background: #eeeff2; color: #686b75 } div.dpos .dlv2-t i.on { background: #dcf3e5; color: #1c7a4b }
-div.dpos .dlv2-t small { font-size: 12.5px; color: #686b75 } div.dpos .dlv2-t small.ok { color: #1c7a4b } div.dpos .dlv2-t small.warn { color: #b4690e } div.dpos .dlv2-t small em { font-style: normal; color: #828590 }
-div.dpos .dlv2-chev { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: #f3f4f7; color: #686b75; transition: transform .2s }
-div.dpos .dlv2-head[aria-expanded="true"] .dlv2-chev { transform: rotate(180deg) }
-div.dpos .dlv2-bar { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #ecedf2; border-bottom: 1px solid #ecedf2; background: #fbfbfd }
-div.dpos .dlv2-bar button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 700; color: #353840; cursor: pointer }
-div.dpos .dlv2-bar button + button { border-left: 1px solid #ecedf2 } div.dpos .dlv2-bar button:hover { background: #f3f4f7 }
-div.dpos .dlv2-bar .warn { color: #b4690e } div.dpos .dlv2-bar .bad { color: #e0313f }
-div.dpos .dlv2-body { padding: 18px 20px 20px; display: grid; gap: 14px }
-div.dpos .dlv2-bh { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap }
-div.dpos .dlv2-bh p { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .1em; color: #13151a } div.dpos .dlv2-bh small { font-size: 12.5px; color: #686b75 }
-div.dpos .dlv2-bh .dpos-btn { height: 36px; display: inline-flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; font-size: 13px }
-div.dpos .dlv2-tw { border: 1px solid #e6e8ee; border-radius: 14px; overflow: auto }
-div.dpos .dlv2-tw table { width: 100%; border-collapse: collapse; min-width: 560px }
-div.dpos .dlv2-tw th { text-align: left; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; color: #686b75; padding: 12px 16px; background: #f6f7f9; border-bottom: 1px solid #e6e8ee }
-div.dpos .dlv2-tw td { padding: 10px 16px; border-bottom: 1px solid #eef1fb; vertical-align: middle } div.dpos .dlv2-tw tr:last-child td { border-bottom: 0 }
-div.dpos .dlv2-tw .n { width: 40px; color: #828590; font-size: 12px } div.dpos .dlv2-tw .r { text-align: right }
-div.dpos .dlv2-in { display: inline-flex; align-items: center; gap: 8px } div.dpos .dlv2-in em { font-style: normal; font-size: 12px; color: #828590; white-space: nowrap }
-div.dpos .dlv2-in input { width: 120px; height: 36px; padding: 0 12px !important; border: 1px solid #dddfe6 !important; border-radius: 10px !important; font-weight: 700; font-size: 14px }
-div.dpos .dlv2-in input::placeholder { font-weight: 500 }
-div.dpos .dlv2-del { width: 34px; height: 34px; display: inline-grid; place-items: center; border: 0; border-radius: 10px; background: #fde8ea; color: #e0313f; cursor: pointer; flex: none }
-div.dpos .dlv2-save { display: flex; justify-content: flex-end } div.dpos .dlv2-save .dpos-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px }
-div.dpos .dlv2-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
-div.dpos .dlv2-three .dlv-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px } div.dpos .dlv2-three .dlv-row input { min-width: 0; flex: 1; height: 34px }
-@media (max-width: 980px) { div.dpos .dlv2-three { grid-template-columns: 1fr } }
-.dpos-modal .dlv2-modal { width: min(460px, calc(100vw - 32px)) !important; padding: 20px 22px !important; display: grid; gap: 14px; border-radius: 18px }
-.dpos-modal .dlv2-mh { display: flex; justify-content: space-between; align-items: center } .dpos-modal .dlv2-mh b { font-size: 17px }
-.dpos-modal .dlv2-mh button { border: 0; background: none; font-size: 16px; color: #686b75; cursor: pointer }
-.dpos-modal .dlv2-modal .f input { height: 42px; margin-top: 6px }
-.dpos-modal .dlv2-mf { display: flex; justify-content: flex-end; gap: 8px }
 .dpos-modal .od-sums.od-full > .bsum { max-width: none !important; margin: 0 !important }
 /* Measurements window: neck pickers on one line, cm boxes line up in every row */
 .msr-land .msr-two .msr-neck { min-height: 40px; padding: 6px 12px !important; font-size: 13px !important; line-height: 1.25; text-align: left }
@@ -349,7 +307,6 @@ div.dpos .usr-seen { font-size: 12.5px; color: #353840; white-space: nowrap }
   div.dpos .dpos-main > * { min-width: 0; max-width: 100% }
   /* page grids that sized themselves to their widest content */
   div.dpos .msp, div.dpos .ex, div.dpos .dpos-main > div[style*="grid"], div.dpos .dpos-main > section > div[style*="grid"] { grid-template-columns: minmax(0, 1fr) !important }
-  div.dpos .dpos-main div:has(> h2):not(.dpos-card):not(.dlv2-card) { min-width: 0 }
   /* header: title on its own line, View Store + profile underneath */
   div.dpos .dpos-head { flex-wrap: wrap !important; gap: 10px }
   div.dpos .dpos-head > div:first-child { flex: 1 1 100%; min-width: 0 }
@@ -366,8 +323,6 @@ div.dpos .usr-seen { font-size: 12.5px; color: #353840; white-space: nowrap }
   div.dpos .dpos-grid, div.dpos .msp-filters, div.dpos .dpos-filters, div.dpos .pe2-g { grid-template-columns: minmax(0, 1fr) !important }
   div.dpos .bp-cust .dpos-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 10px !important }
   div.dpos .bp-cust .f, div.dpos .dpos-grid > * { min-width: 0 }
-  div.dpos .dlv2-bar button { font-size: 12px }
-  div.dpos .dlv2-in input { width: 84px }
 }
 @media (max-width: 640px) {
   div.dpos .dpos-tx { grid-template-columns: minmax(0, 1fr) !important } div.dpos .dpos-tx > div { min-width: 0 }
@@ -390,17 +345,6 @@ div.dpos .usr-seen { font-size: 12.5px; color: #353840; white-space: nowrap }
 }
 @media (max-width: 640px) { html body div.dpos .dpos-card .dpos-head > div { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100% } }
 @media (max-width: 640px) { html body div.dpos .dpos-card2 { grid-template-columns: minmax(0, 1fr) !important; min-width: 0 } html body div.dpos .dpos-card2 > * { min-width: 0 } html body div.dpos .dpos-card2 .t { white-space: normal } }
-@media (max-width: 640px) {
-  html body div.dpos .dlv2-tw table { min-width: 0 }
-  html body div.dpos .dlv2-tw th, html body div.dpos .dlv2-tw td { padding: 8px 6px }
-  html body div.dpos .dlv2-tw th { font-size: 9px }
-  html body div.dpos .dlv2-tw .n { width: 20px }
-  html body div.dpos .dlv2-in { gap: 3px }
-  html body div.dpos .dlv2-in input { width: 58px; padding: 0 6px !important; font-size: 13px }
-  html body div.dpos .dlv2-in em { font-size: 10px }
-  html body div.dpos .dlv2-del { width: 30px; height: 30px }
-  html body div.dpos .dlv2-body { padding: 14px 12px }
-}
 
 /* ===== Android and iPhone (admin) ===== */
 @media (max-width: 640px) {
@@ -1091,8 +1035,6 @@ html body div.dpos .dpos-titlebar h1 { font-size: 22px !important }
   html body div.dpos .dpos-tw table:not(.dpos-ord) td * { white-space: nowrap }
   html body div.dpos .dpos-rowact { display: flex !important; flex-wrap: nowrap !important; gap: 6px !important; align-items: center }
   html body div.dpos .dpos-rowact .ra { width: 32px !important; height: 32px !important; flex: none }
-  html body div.dpos .dlv2-tw { overflow-x: auto }
-  html body div.dpos .dlv2-tw input { width: 64px !important; min-width: 0 }
 
   /* Order History: a compact card per bill */
 
@@ -1201,9 +1143,6 @@ html body div.dpos .dpos-titlebar h1 { font-size: 22px !important }
   html body div.dpos .xp-main, html body div.dpos .xk-row { grid-template-columns: minmax(0, 1fr) !important; width: 100% !important }
   html body div.dpos .xk-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important }
   html body div.dpos .xp-top { flex-wrap: wrap; width: 100% !important }
-  html body div.dpos .dlv2-tw input { width: 52px !important }
-}
-@media (max-width: 640px) {
 }
 @media (max-width: 640px) {
   /* Billing summary on phones: bill type and payment buttons fit inside the card, even spacing */
@@ -1295,21 +1234,6 @@ html body div.dpos .dpos-titlebar h1 { font-size: 22px !important }
   html body div.dpos .tb-cats > * { flex: none; height: 32px !important; font-size: 11px !important; padding: 0 12px !important }
 }
 @media (max-width: 640px) {
-  /* Delivery weight tiers: every column fits, the delete button stays visible */
-  html body div.dpos .dlv2-tw { overflow: visible !important }
-  html body div.dpos .dlv2-tw table { width: 100% !important; min-width: 0 !important; table-layout: fixed; border-collapse: collapse }
-  html body div.dpos .dlv2-tw :is(th, td) { padding: 6px 3px !important; white-space: nowrap }
-  html body div.dpos .dlv2-tw th { font-size: 8.5px !important; letter-spacing: .04em !important; overflow: hidden; text-overflow: ellipsis }
-  html body div.dpos .dlv2-tw th:nth-child(1), html body div.dpos .dlv2-tw td:nth-child(1) { width: 16px !important }
-  html body div.dpos .dlv2-tw th:nth-child(5), html body div.dpos .dlv2-tw td:nth-child(5) { width: 36px !important }
-  html body div.dpos .dlv2-tw .dlv2-in { display: flex !important; align-items: center; gap: 2px; width: 100% }
-  html body div.dpos .dlv2-tw .dlv2-in input { width: 100% !important; min-width: 0 !important; height: 38px !important; padding: 0 6px !important; font-size: 14px !important }
-  html body div.dpos .dlv2-tw .dlv2-in em { font-size: 10px; flex: none }
-  html body div.dpos .dlv2-tw td:nth-child(3) .dlv2-in em { display: none }
-  html body div.dpos .dlv2-tw .dlv2-in input::placeholder { font-size: 11px }
-  html body div.dpos .dlv2-tw .dlv2-del { width: 32px !important; height: 32px !important }
-  html body div.dpos .dlv2-save { display: flex; justify-content: stretch }
-  html body div.dpos .dlv2-save .dpos-btn { width: 100% !important; justify-content: center }
 
   /* Enquiries: one line per enquiry, swipe right for the rest */
   html body div.dpos .adm-enq { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch }
@@ -2812,24 +2736,6 @@ html body div.dpos main.dpos-main table.dpos-ord .dpos-rowact > .dpos-pill:first
 }
 @media (max-width: 760px) {
   /* delivery rules: same small scale and even button rows as the other pages */
-  html body div.dpos main.dpos-main:has(.dlv2) .dpos-head-r > *, html body div.dpos main.dpos-main:has(.dlv2) .dpos-head-r button { min-width: 0; height: 36px !important; min-height: 0 !important; padding: 0 8px !important; font-size: 10px !important; white-space: nowrap; line-height: 1 }
-  html body div.dpos main.dpos-main .dlv2 { gap: 10px }
-  html body div.dpos main.dpos-main .dlv2 .dlv2-head { padding: 10px 12px !important; gap: 10px; min-height: 0 !important; align-items: center }
-  html body div.dpos main.dpos-main .dlv2 .dlv2-ic { width: 32px !important; height: 32px !important; flex: 0 0 32px; border-radius: 9px }
-  html body div.dpos main.dpos-main .dlv2 .dlv2-t { flex: 1; min-width: 0; text-align: left }
-  html body div.dpos main.dpos-main .dlv2 .dlv2-t b { font-size: 13px !important }
-  html body div.dpos main.dpos-main .dlv2 .dlv2-t i { font-size: 8.5px !important }
-  html body div.dpos main.dpos-main .dlv2 .dlv2-t :is(small, em) { font-size: 10.5px !important; line-height: 1.4 }
-  html body div.dpos main.dpos-main .dlv2 .dlv2-chev { width: 28px !important; height: 28px !important; flex: 0 0 28px }
-  html body div.dpos main.dpos-main .dlv2 .dlv2-bar button { height: 34px !important; min-height: 0 !important; font-size: 11px !important }
-  html body div.dpos main.dpos-main .dlv2 .dlv2-body { padding: 12px !important }
-  html body div.dpos main.dpos-main .dlv2 .dlv2-bh p { font-size: 10px !important; margin-bottom: 2px }
-  html body div.dpos main.dpos-main .dlv2 .dlv2-bh small { font-size: 10.5px !important }
-  html body div.dpos main.dpos-main .dlv2 .dlv2-tw th { font-size: 8px !important; padding: 6px 2px !important }
-  html body div.dpos main.dpos-main .dlv2 .dlv2-tw th:last-child { font-size: 0 !important }
-  html body div.dpos main.dpos-main .dlv2 .dlv2-tw td { padding: 4px 2px !important }
-  html body div.dpos main.dpos-main .dlv2 .dlv2-tw input { height: 32px !important; font-size: 12px !important; padding: 0 6px !important }
-  html body div.dpos main.dpos-main .dlv2 .dlv2-tw button { width: 28px !important; height: 28px !important; min-height: 0 !important }
 }
 @media (max-width: 760px) {
   /* one bill item: name, catalog, then price beside GST, then quantity with its two tools; every box 36px */
