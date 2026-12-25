@@ -280,10 +280,11 @@
   .hf-link { font-size: clamp(10.5px, .74vw, 12px) }
   .hf-index { left: 4.6vw }
 
-  .hf-model { right: 0; width: min(58%, calc(var(--hh) * 1.26)) }
-  .hf-model img { object-fit: cover; object-position: 72% 8% }
+  /* the whole photo (head to bracelet, flowers on the right) at every desktop size: the box keeps the photo's own shape */
+  .hf-model { right: 0; width: min(64%, calc(var(--hh) * 1216 / 1255)) }
+  .hf-model img { object-fit: cover; object-position: 100% 0 }
 }
 @media (min-width: 900px) and (max-width: 1280px) and (orientation: landscape), (min-width: 1101px) and (max-width: 1280px) {
-  .hf-model { width: min(52%, calc(var(--hh) * 1.1)) }
+  .hf-model { width: min(64%, calc(var(--hh) * 1216 / 1255)) }
   .hf-copy { width: 50% }
 }
