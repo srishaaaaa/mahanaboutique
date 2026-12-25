@@ -204,7 +204,7 @@ function EditorialSection() {
     <section className="d-ed" aria-labelledby="ed-h">
       <div className="d-ed-in">
         <Reveal className="d-ed-photo">
-          <img src={b.editorialImage || '/images/hero-side-1.jpg'} style={b.editorialPos ? { objectPosition: b.editorialPos } : undefined} alt={b.editorialAlt || 'A model in a crimson Banarasi saree with a gold border'} loading="lazy" />
+          <img src="/images/editorial-duo.jpg" style={{ objectPosition: '50% 35%' }} alt="Two women in a blue silk saree and a red embroidered saree, seated among rose petals" loading="lazy" />
         </Reveal>
         <Reveal className="d-ed-copy" delay={0.1}>
           <p className="d-ed-label"><i aria-hidden="true" />MAHANA BOUTIQUE &amp; TAILORS</p>

@@ -115,7 +115,7 @@ export default function InstagramStrip() {
   const videos = all.filter(p => p.video || p.embed);
   const photos = all.filter(p => !p.video && !p.embed);
   // Six of each at first (two rows of three); "Load more" adds the next three.
-  // Six reels and six photos here; "View all" opens the /reels and /gallery pages with the rest.
+  // Six reels and six photos here; "View all" (always shown) opens the /reels and /gallery pages with every one.
   if (!all.length) return null; // nothing added yet: no empty frames
   // Phone caption on each tile: a small badge and the description typed in admin (skipped when it is only the default text).
   const cap = (t, kind) => { const title = (t.alt || '').trim(); const plain = !title || /^boutique (video|photo)$/i.test(title);
@@ -144,7 +144,7 @@ export default function InstagramStrip() {
             );
           })}
         </ul>
-        {videos.length > 6 && <div className="insta-more"><Link className="btn pill insta-more-btn" to="/reels">VIEW ALL REELS <span>({videos.length})</span></Link></div>}
+        {videos.length > 0 && <div className="insta-more"><Link className="btn pill insta-more-btn" to="/reels">VIEW ALL REELS <span>({videos.length})</span></Link></div>}
       </div>}
       {photos.length > 0 && <div className="insta-block insta-photos">
         <div className="insta-bh"><h3>Photo Gallery</h3><span>{photos.length} {photos.length === 1 ? 'PHOTO' : 'PHOTOS'}</span></div>
@@ -161,7 +161,7 @@ export default function InstagramStrip() {
             );
           })}
         </ul>
-        {photos.length > 6 && <div className="insta-more"><Link className="btn pill insta-more-btn" to="/gallery">VIEW ALL PHOTOS <span>({photos.length})</span></Link></div>}
+        {photos.length > 0 && <div className="insta-more"><Link className="btn pill insta-more-btn" to="/gallery">VIEW ALL PHOTOS <span>({photos.length})</span></Link></div>}
       </div>}
       {view && <Viewer items={view.list} start={view.i} onClose={() => setView(null)} />}
     </section>

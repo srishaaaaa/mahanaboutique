@@ -589,3 +589,12 @@ h1, h2 { text-wrap: balance }
 .ab4-cat { display: grid; gap: 4px; padding-top: 6px } .ab4-cat strong { font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--red) } .ab4-cat span { font-size: 13px; opacity: .65 } .ab4-cat:hover strong { text-decoration: underline; text-underline-offset: 4px }
 @media (max-width: 859px) { .ab4-in { grid-template-columns: 1fr } .ab4-left { padding: 0 0 22px; border-right: 0; border-bottom: 1px solid rgba(33, 47, 94, .22) } .ab4-photo { aspect-ratio: 4 / 3 } .ab4-right { padding: 22px 0 0 } }
 @media (max-width: 520px) { .ab4-cols { grid-template-columns: 1fr; gap: 18px } .ab4-cols li { border-left: 0 } .ab4-cols::before { display: none } }
+
+/* About page: stats and the full-bleed story photo on phones - nothing wider than the screen, no jump while the counts load */
+.ab-photo-full img { aspect-ratio: 736 / 1070; object-fit: cover; object-position: 50% 20% }
+@media (max-width: 859px) {
+  .ab-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .ab-stat { min-width: 0; padding: 26px 16px; align-content: start }
+  .ab-stat strong { font-size: clamp(30px, 9vw, 44px); overflow-wrap: anywhere; min-height: 1em }
+  .ab-photo-full img { border-radius: 22px; max-height: 78vh }
+}

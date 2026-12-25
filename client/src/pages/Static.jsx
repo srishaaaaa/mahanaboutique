@@ -32,8 +32,8 @@ export function About() {
           <p className="ab-sub">{t.aboutSub}</p>
           <div className="ab-cta"><Link className="btn solid pill" to="/shop" data-cursor="SHOP">EXPLORE COLLECTION</Link></div>
         </div>
-        <div className="ab-photo cut">
-          <picture><source srcSet={media.heroCutoutWebp} type="image/webp" /><img src={media.heroCutout} alt={media.heroAlt} /></picture>
+        <div className="ab-photo ab-photo-full">
+          <picture><source srcSet="/images/about-saree.webp" type="image/webp" /><img src="/images/about-saree.jpg" width="736" height="1070" alt="A woman in a royal blue silk saree with gold zari border and pearl earrings" /></picture>
           {total > 0 && <span className="ab-chip c1"><b>{total}</b> pieces</span>}
         </div>
       </header>
