@@ -14,6 +14,7 @@ const MODEL = {
   sizes: '(max-width: 899px) 100vw, (max-width: 1100px) and (orientation: portrait) 100vw, 58vw',
   w: 1824, h: 1882,
 };
+const PHONE_MODEL = '/images/mahana-hero-phone-720.webp 720w, /images/mahana-hero-phone-1024.webp 1024w';
 const PASTEL_BG = '/images/banner-bg.jpg'; // the boutique's watercolour florals (Admin -> Storefront images -> "Banner background")
 
 const Ico = ({ children }) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
@@ -70,8 +71,12 @@ export default function WeddingBanner({ hero = false }) {
       <span className="hf-index" aria-hidden="true"><i>01</i><em />Scroll to discover</span>
 
       <figure className="hf-model"><span className="hf-arch-line" aria-hidden="true" />
-        <img src={MODEL.src} srcSet={MODEL.srcSet} sizes={MODEL.sizes} width={MODEL.w} height={MODEL.h} fetchpriority="high" decoding="async"
-          alt={t.bannerAlt || 'A model in a blush-pink embroidered saree'} />
+        <picture>
+          {/* phones: the portrait shot (whole model, hands joined, warm glow behind her), centred */}
+          <source media="(max-width: 699px)" srcSet={PHONE_MODEL} sizes="100vw" />
+          <img src={MODEL.src} srcSet={MODEL.srcSet} sizes={MODEL.sizes} width={MODEL.w} height={MODEL.h} fetchpriority="high" decoding="async"
+            alt={t.bannerAlt || 'A model in a blush-pink embroidered saree'} />
+        </picture>
       </figure>
 
       <span className="hf-petals" aria-hidden="true">
