@@ -615,23 +615,23 @@ html body .d-site-footer .d-foot-grid .d-news .d-news-row > .btn { width: auto !
   body:has(.checkout) .d-site-footer { display: none !important }
 }
 @media (max-width: 699px) {
-  .d-home > :not(.d-bh):not(.d-phx):not(.hf):not(.tk), .d-home > :not(.d-bh):not(.d-phx):not(.hf):not(.tk) section { background: var(--app-bg) !important; color: #16203f }
-  .d-home > :not(.d-bh):not(.d-phx):not(.hf):not(.tk) :is(h1, h2, h3, .serif) { color: #16203f !important }
-  .d-home > :not(.d-bh):not(.d-phx):not(.hf):not(.tk) :is(.eyebrow, .muted, p) { color: #4a4f60 !important }
-  .d-home > :not(.d-bh):not(.d-phx):not(.hf):not(.tk) .eyebrow { color: var(--app-gold2) !important }
+  .d-home > :not(.d-bh, .d-phx, .hf, .tk), .d-home > :not(.d-bh, .d-phx, .hf, .tk) section { background: var(--app-bg) !important; color: #16203f }
+  .d-home > :not(.d-bh, .d-phx, .hf, .tk) :is(h1, h2, h3, .serif) { color: #16203f !important }
+  .d-home > :not(.d-bh, .d-phx, .hf, .tk) :is(.eyebrow, .muted, p) { color: #4a4f60 !important }
+  .d-home > :not(.d-bh, .d-phx, .hf, .tk) .eyebrow { color: var(--app-gold2) !important }
 }
 @media (max-width: 699px) {
   .d-home .d-ed-in, .d-home .d-studio-card, .d-home .d-map-card { background: var(--app-card) !important }
-  .d-home > :not(.d-bh):not(.d-phx):not(.hf):not(.tk) .d-ed-in :is(h1, h2, h3, .serif, p, .d-ed-p, .d-ed-label, li, b, span), .d-home > :not(.d-bh):not(.d-phx):not(.hf):not(.tk) .d-studio-card :is(h1, h2, h3, .serif, p, .eyebrow, .muted, li, b, span, small) { color: var(--app-ink) !important }
-  .d-home > :not(.d-bh):not(.d-phx):not(.hf):not(.tk) .d-ed-in .d-ed-label, .d-home > :not(.d-bh):not(.d-phx):not(.hf):not(.tk) .d-studio-card .eyebrow { color: var(--app-gold2) !important }
-  .d-home > :not(.d-bh):not(.d-phx):not(.hf):not(.tk) .d-ed-in .d-ed-p, .d-home > :not(.d-bh):not(.d-phx):not(.hf):not(.tk) .d-studio-card .muted, .d-home > :not(.d-bh):not(.d-phx):not(.hf):not(.tk) .d-studio-card p { color: #4a4e5b !important }
+  .d-home > :not(.d-bh, .d-phx, .hf, .tk) .d-ed-in :is(h1, h2, h3, .serif, p, .d-ed-p, .d-ed-label, li, b, span), .d-home > :not(.d-bh, .d-phx, .hf, .tk) .d-studio-card :is(h1, h2, h3, .serif, p, .eyebrow, .muted, li, b, span, small) { color: var(--app-ink) !important }
+  .d-home > :not(.d-bh, .d-phx, .hf, .tk) .d-ed-in .d-ed-label, .d-home > :not(.d-bh, .d-phx, .hf, .tk) .d-studio-card .eyebrow { color: var(--app-gold2) !important }
+  .d-home > :not(.d-bh, .d-phx, .hf, .tk) .d-ed-in .d-ed-p, .d-home > :not(.d-bh, .d-phx, .hf, .tk) .d-studio-card .muted, .d-home > :not(.d-bh, .d-phx, .hf, .tk) .d-studio-card p { color: #4a4e5b !important }
   .d-home .d-ed-in .d-bh-link { color: var(--app-ink) !important; border-color: var(--app-ink) !important }
   .d-home .d-cu-pill { color: var(--app-gold2) !important; border-color: var(--app-line) !important; opacity: 1 !important }
   .d-home .d-cu-name, .d-home .d-cu-meta .serif { color: #16203f !important }
 }
 @media (max-width: 699px) {
-  .d-home > :not(.d-bh):not(.d-phx):not(.hf):not(.tk) .d-ed-in .d-bh-btn, .d-home > :not(.d-bh):not(.d-phx):not(.hf):not(.tk) .d-ed-in .d-bh-btn * { color: #fff !important }
-  .d-home > :not(.d-bh):not(.d-phx):not(.hf):not(.tk) .d-studio-card .eyebrow, .d-home > :not(.d-bh):not(.d-phx):not(.hf):not(.tk) .d-ed-in .d-ed-label { color: var(--app-gold2) !important }
+  .d-home > :not(.d-bh, .d-phx, .hf, .tk) .d-ed-in .d-bh-btn, .d-home > :not(.d-bh, .d-phx, .hf, .tk) .d-ed-in .d-bh-btn * { color: #fff !important }
+  .d-home > :not(.d-bh, .d-phx, .hf, .tk) .d-studio-card .eyebrow, .d-home > :not(.d-bh, .d-phx, .hf, .tk) .d-ed-in .d-ed-label { color: var(--app-gold2) !important }
 }
 @media (max-width: 699px) { .d-home .d-svc .d-svc-ico { background: rgba(205, 148, 130, .14) !important; border: 1px solid rgba(205, 148, 130, .55) !important; color: #cd9482 !important; box-shadow: none !important } .d-home .d-svc .d-svc-ico svg, .d-home .d-svc .d-svc-ico svg * { color: #cd9482 !important; stroke: #cd9482 !important; opacity: 1 !important } }
 @media (max-width: 699px) {

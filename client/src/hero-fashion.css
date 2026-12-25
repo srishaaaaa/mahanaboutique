@@ -343,7 +343,7 @@
   .hf-trust svg { width: 24px; height: 24px; color: var(--navy); stroke-width: 1.2 }
 }
 
-.hf-arch, .hf-stamp, .hf-silk { display: none }
+.hf-arch, .hf-stamp, .hf-silk, .hf-offer { display: none }
 
 /* ==========================================================================
    Wide screens, round 4 (the desktop mock-up, in Mahana navy and rose; the floating top bar untouched):
@@ -390,12 +390,6 @@
     background: linear-gradient(var(--navy), var(--navy)) 50% 7px / 1.6px 7px no-repeat }
   .hf-index em { order: 2; width: 1px; height: clamp(26px, 4vh, 48px); background: rgba(31, 42, 78, .5) }
 
-  /* the stamp */
-  .hf-stamp { display: block; position: absolute; z-index: 3; right: 5.5vw; top: max(24%, 160px); width: clamp(110px, 8.6vw, 160px); aspect-ratio: 1; color: var(--navy) }
-  .hf-stamp svg { width: 100%; height: 100%; overflow: visible }
-  .hf-stamp circle { fill: rgba(255, 250, 246, .35); stroke: currentColor; stroke-width: .7 }
-  .hf-stamp text { font: 500 10.5px 'Cormorant Garamond', Georgia, serif; letter-spacing: .22em; fill: currentColor }
-  .hf-stamp .hf-st-star { fill: currentColor }
 }
 @media (min-width: 900px) and (max-width: 1280px) and (orientation: landscape), (min-width: 1101px) and (max-width: 1280px) {
   .hf-model { width: calc(var(--mh) * 2 / 3); left: calc(68% - var(--mh) * .347) }
@@ -424,4 +418,11 @@
   .hf-copy { justify-content: flex-start; padding-top: clamp(22px, 5svh, 52px); padding-bottom: 128px }
   /* the button and the scroll cue drop to the lower left, beside her hands, just above the promises */
   .hf-acts { margin-top: auto !important }
+}
+
+/* phones: the offer list, centred in the space between the description and the button */
+@media (max-width: 699px) {
+  .hf-offer { display: grid; gap: 12px; margin: auto 0 0 !important; padding: 16px 0 0 !important; list-style: none; border-top: 1px solid rgba(165, 100, 90, .3); width: 44% }
+  .hf-offer li { display: flex; align-items: center; gap: 10px; font: 400 15px/1.2 'Cormorant Garamond', Georgia, serif; font-style: italic; color: var(--navy) }
+  .hf-offer li::before { content: ''; flex: none; width: 6px; height: 6px; background: #b06b62; rotate: 45deg }
 }

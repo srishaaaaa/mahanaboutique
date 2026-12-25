@@ -132,7 +132,7 @@ export default function InstagramStrip() {
       {videos.length > 0 && <div className="insta-block insta-reels">
         <div className="insta-bh"><h3>Reel Gallery</h3><span>{videos.length} {videos.length === 1 ? 'REEL' : 'REELS'}</span></div>
         <ul className="insta-grid">
-          {videos.slice(0, 3).map((t, i) => {
+          {videos.slice(0, 4).map((t, i) => {
             return (
               <Reveal as="li" key={(t.video || t.embed) + i} delay={(i % 3) * 0.1}>
                 <div className="insta-tile insta-click" onClick={() => setView({ list: videos, i })} role="button" tabIndex={0} aria-label="Play reel full screen" onKeyDown={e => { if (e.key === 'Enter') setView({ list: videos, i }) }}>
@@ -149,7 +149,7 @@ export default function InstagramStrip() {
       {photos.length > 0 && <div className="insta-block insta-photos">
         <div className="insta-bh"><h3>Photo Gallery</h3><span>{photos.length} {photos.length === 1 ? 'PHOTO' : 'PHOTOS'}</span></div>
         <ul className="insta-grid">
-          {photos.slice(0, 3).map((t, i) => {
+          {photos.slice(0, 4).map((t, i) => {
             return (
               <Reveal as="li" key={t.image + i} delay={(i % 3) * 0.1}>
                 <div className="insta-tile insta-click" onClick={() => setView({ list: photos, i })} role="button" tabIndex={0} aria-label="View photo full screen" onKeyDown={e => { if (e.key === 'Enter') setView({ list: photos, i }) }}>

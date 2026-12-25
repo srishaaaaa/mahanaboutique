@@ -27,6 +27,8 @@ const TRUST = [
   ['TIMELESS DESIGNS', <Ico key="d"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z" /></Ico>],
 ];
 
+const OFFER = ['Bridal & festive sarees', 'Designer lehengas', 'Made-to-measure tailoring'];
+
 // Floating petals: left (%), size (px), fall time (s), start offset (s), sideways drift (px), spin (deg), opacity.
 // Their lanes keep clear of the model's face (roughly 70-91% across).
 const PETALS = [
@@ -72,14 +74,8 @@ export default function WeddingBanner({ hero = false }) {
       <span className="hf-side hf-side-l" aria-hidden="true">Sarees · Lehengas · Custom tailoring</span>
       <span className="hf-side hf-side-r" aria-hidden="true">1°18′ N — 103°51′ E · Singapore</span>
       <span className="hf-index" aria-hidden="true"><i>01</i><em />Scroll to discover</span>
-      {/* wide screens: a soft arch behind the model and a quiet round stamp at the right */}
+      {/* wide screens: a soft arch behind the model */}
       <span className="hf-arch" aria-hidden="true" />
-      <span className="hf-stamp" aria-hidden="true">
-        <svg viewBox="0 0 120 120"><defs><path id="hf-st-top" d="M 18 60 A 42 42 0 0 1 102 60" /><path id="hf-st-bot" d="M 22 66 A 38 38 0 0 0 98 66" /></defs>
-          <circle cx="60" cy="60" r="56" /><text><textPath href="#hf-st-top" startOffset="50%" textAnchor="middle">PREMIUM QUALITY</textPath></text>
-          <text><textPath href="#hf-st-bot" startOffset="50%" textAnchor="middle">SINGAPORE</textPath></text>
-          <path className="hf-st-star" d="M60 49c1.2 6.6 4.4 9.8 11 11-6.6 1.2-9.8 4.4-11 11-1.2-6.6-4.4-9.8-11-11 6.6-1.2 9.8-4.4 11-11Z" /></svg>
-      </span>
 
       <figure className="hf-model"><span className="hf-arch-line" aria-hidden="true" />
         <picture>
@@ -108,6 +104,8 @@ export default function WeddingBanner({ hero = false }) {
         <span className="hf-orn" aria-hidden="true"><i /><Lotus /><i /></span>
         <p className="hf-desc">{t.bannerDesc}</p>
         {t.bannerSub && <p className="hf-sub">{t.bannerSub}</p>}
+        {/* phones: what the boutique offers, filling the space above the button */}
+        <ul className="hf-offer" aria-label="What we offer">{OFFER.map(o => <li key={o}>{o}</li>)}</ul>
         <div className="hf-acts">
           <Link className="hf-btn" to="/shop" data-cursor="EXPLORE"><span>{t.bannerCta}</span><b aria-hidden="true">→</b></Link>
           <Link className="hf-link" to="/#enquiry" data-cursor="ENQUIRE">{t.bannerCta2}</Link>
