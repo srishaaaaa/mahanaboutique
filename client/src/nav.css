@@ -589,6 +589,5 @@ html.lenis, html.lenis body { height: auto }
   .site-header .cart-pill { padding: 10px 16px; letter-spacing: .14em; font-size: 10.5px }
 }
 
-/* home page: 4 reels and 4 photos; four in a row on desktop, two by two on tablets */
-@media (min-width: 768px) { #reels.insta .insta-block .insta-grid > li { width: calc((100% - clamp(14px, 2vw, 32px)) / 2) } }
-@media (min-width: 1100px) { #reels.insta .insta-block .insta-grid > li { width: calc((100% - 3 * clamp(14px, 2vw, 32px)) / 4) } }
+/* home page: 4 reels and 4 photos on phones (two by two, no gap); 3 in a row on wider screens */
+@media (min-width: 768px) { #reels.insta .insta-block .insta-grid > li:nth-child(n+4) { display: none } }
