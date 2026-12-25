@@ -892,3 +892,29 @@ html body .site-header .cart-pill::after, html body .site-header .cart-pill::bef
   html body .d-site-footer .d-foot-grid .d-news .d-check { display: flex !important; flex-direction: row !important; align-items: flex-start; gap: 10px; margin: 12px auto 0; text-align: left; font-size: 12.5px; line-height: 1.5 }
   html body .d-site-footer .d-foot-grid .d-news .d-check input { flex: none; margin: 3px 0 0; width: 15px; height: 15px }
 }
+
+/* Phones: the "Elegance in every drape" card sits snug under the banner, the running line right beneath it */
+@media (max-width: 699px) {
+  html body .d-home > .d-phx { padding: 0 14px 14px }
+  html body .d-home > .tk { padding: 13px 0; border-radius: 0; box-shadow: 0 10px 24px rgba(28, 40, 79, .18) }
+  html body .d-home > .tk .tk-run li { gap: 18px; padding-right: 18px; font: 700 11px/1 'Archivo', system-ui, sans-serif; font-style: normal; letter-spacing: .2em; text-transform: uppercase; color: #fdf6ef }
+  html body .d-home > .tk .tk-run i { font-size: 10px; color: #e7a996; text-shadow: none }
+}
+@media (max-width: 699px) {
+  html body .d-home > .tk { display: block !important; background: linear-gradient(90deg, #1f2a4e, #2d3e76 50%, #1f2a4e) !important; border-block: 0 !important; opacity: 1 !important }
+  html body .d-home > .tk .tk-run li { opacity: 1 !important }
+}
+/* shorter phones (iPhone SE and similar): everything a touch tighter so the first screen still fits */
+@media (max-width: 699px) and (max-height: 760px) {
+  html body .d-home > .d-phx { padding-bottom: 10px }
+  html body .d-home > .d-phx .d-phx-banner { min-height: 0; padding-top: 12px !important; padding-bottom: 12px !important }
+  html body .d-home > .tk { padding: 11px 0 }
+}
+/* the navy banner panel and the running line keep their own colours (stronger than the generic light-section rule above) */
+@media (max-width: 699px) {
+  .d-home > .tk:not(.d-bh):not(.d-phx) { background: linear-gradient(90deg, #1f2a4e, #2d3e76 50%, #1f2a4e) !important; color: #fdf6ef }
+  .d-home > section.hf:not(.d-bh):not(.d-phx) { background: #fbf3ec !important }
+  .d-home > section.hf:not(.d-bh):not(.d-phx) .hf-title, .d-home > section.hf:not(.d-bh):not(.d-phx) .hf-title span:first-child { color: #fdf6ef !important }
+  .d-home > section.hf:not(.d-bh):not(.d-phx) .hf-title span:nth-child(2) { color: #f0c2b2 !important }
+  .d-home > section.hf:not(.d-bh):not(.d-phx) .hf-desc { color: rgba(253, 246, 239, .84) !important }
+}
