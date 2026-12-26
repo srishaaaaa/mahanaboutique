@@ -29,8 +29,8 @@ test('media storage: size limits, usage, and cleanup keeps every file still in u
   const cookie = r0.headers.getSetCookie().map(c => c.split(';')[0]).join('; ');
   const o = client(); await o('POST', '/auth/login', { email: 'owner@test.dev', password: 'OwnerPass123!' });
 
-  const big = Buffer.concat([PNG, Buffer.alloc(420 * 1024, 2)]);
-  assert.equal((await upload(cookie, big, 'image/png')).status, 413, 'photos over 400 KB are refused');
+  const big = Buffer.concat([PNG, Buffer.alloc(260 * 1024, 2)]);
+  assert.equal((await upload(cookie, big, 'image/png')).status, 413, 'photos over 250 KB are refused');
 
   const keep = (await upload(cookie, PNG, 'image/png')).body; // used by a category cover
   const drop = (await upload(cookie, PNG, 'image/png')).body; // nothing uses it

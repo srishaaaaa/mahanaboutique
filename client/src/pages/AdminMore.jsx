@@ -129,9 +129,9 @@ export function AdminCategories() {
 }
 
 // Three reel slots = the first three Instagram posts, which the homepage "Inside the boutique" section plays.
-const REEL_MAX = 12, PHOTO_MAX = 12; // kept low: uploads are stored in the database
+const REEL_MAX = 8, PHOTO_MAX = 8; // kept low: uploads are stored in the database
 
-// Reels & Photo Gallery: up to 12 videos (shown first on the home page) and up to 12 photos (shown after them), each in its own slots.
+// Reels & Photo Gallery: up to 8 videos (shown first on the home page) and up to 8 photos (shown after them), each in its own slots.
 // The home page shows six of each and a "Load more" button for the rest.
 export function AdminReels() {
   const gate = useGate(); const { toast, loadSite } = useApp();
@@ -195,18 +195,18 @@ export function AdminReels() {
     );
   };
   return (
-    <AdminShell title="Reels & Photo Gallery" sub="Add up to 12 reels (videos) and up to 12 photos. The home page shows 6 of each first, with a View all button for the rest.">
+    <AdminShell title="Reels & Photo Gallery" sub="Add up to 8 reels (videos) and up to 8 photos. The home page shows 6 of each first, with a View all button for the rest.">
       <Err>{err}</Err>
       <input ref={input} type="file" hidden onChange={e => { const f = e.target.files[0]; e.target.value = ''; if (f) upload(target.current.kind, target.current.i, f) }} />
       {usage && (() => { const pct = Math.min(100, Math.round(usage.usedBytes / usage.limitBytes * 100)); const m = n => (n / 1048576).toFixed(1); return (
         <div className={`rl-store ${pct >= 85 ? 'full' : ''}`}>
           <div className="rl-store-t"><b>Photo &amp; video storage</b><span>{m(usage.usedBytes)} MB of {m(usage.limitBytes)} MB used · videos {m(usage.videoBytes)} MB · photos {m(usage.imageBytes)} MB</span></div>
           <div className="rl-store-bar" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Storage used"><i style={{ width: pct + '%' }} /></div>
-          <div className="rl-store-a"><span className="muted small">{usage.unusedFiles ? `${usage.unusedFiles} old file${usage.unusedFiles > 1 ? 's' : ''} (${m(usage.unusedBytes)} MB) no longer used anywhere.` : 'No unused files.'} New photos are shrunk to about 150 KB and videos to a 30-second clip of about 1 to 2 MB.</span>
+          <div className="rl-store-a"><span className="muted small">{usage.unusedFiles ? `${usage.unusedFiles} old file${usage.unusedFiles > 1 ? 's' : ''} (${m(usage.unusedBytes)} MB) no longer used anywhere.` : 'No unused files.'} New photos are shrunk to about 80 KB and videos to a 20-second clip of about 0.5 to 1 MB.</span>
             <button type="button" className="dpos-btn ghost sm" disabled={busy !== null || !usage.unusedFiles} onClick={freeUp}>{busy === 'clean' ? 'Freeing…' : 'Free up space'}</button></div>
         </div>) })()}
       <div className="rl-head">
-      <h2 className="serif adm-h2">Reels <span className="muted small">({lists.video.length} of {REEL_MAX} · upload a video (shrunk to 30 s automatically) or paste a link)</span></h2>
+      <h2 className="serif adm-h2">Reels <span className="muted small">({lists.video.length} of {REEL_MAX} · upload a video (shrunk to 20 s automatically) or paste a link)</span></h2>
       <div className="dpos-linkrow">
         <input type="url" value={link} onChange={e => setLink(e.target.value)} onKeyDown={e => e.key === 'Enter' && addLink()} placeholder="Paste a reel link: Instagram reel, YouTube or a direct .mp4 link" aria-label="Reel link" />
         <button className="dpos-btn" onClick={addLink} disabled={busy !== null || !s || !link.trim()}>{busy === 'link' ? 'Adding…' : 'Add reel'}</button>

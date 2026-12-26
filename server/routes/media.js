@@ -5,10 +5,10 @@ import { HttpError, wrap } from '../lib/http.js';
 import { audit } from '../lib/orders.js';
 
 // Uploads live inside the database, so they are kept small: the database plan has little storage and pauses when it
-// runs out. Photos are shrunk in the browser to about 150 KB; videos are re-encoded there to a small 30-second clip.
-export const IMAGE_MAX = 400 * 1024;
-export const VIDEO_MAX = Math.round(2.5 * 1024 * 1024);
-export const TOTAL_MAX = 200 * 1024 * 1024; // all uploads together
+// runs out. Photos are shrunk in the browser to about 80 KB; videos are re-encoded there to a small 20-second clip.
+export const IMAGE_MAX = 250 * 1024;
+export const VIDEO_MAX = Math.round(1.5 * 1024 * 1024);
+export const TOTAL_MAX = 100 * 1024 * 1024; // all uploads together
 const mb = n => (n / 1048576).toFixed(n < 10 * 1048576 ? 1 : 0);
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 

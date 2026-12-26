@@ -35,15 +35,15 @@ export async function apiRetry(path, tries = 4) {
 }
 
 // Uploads are stored inside the database, whose plan has little storage (it pauses when full), so everything is kept small.
-const LIMIT = 390 * 1024; // the API refuses photos over 400 KB
-const TARGET = 150 * 1024; // photos are shrunk to about this size before upload
+const LIMIT = 245 * 1024; // the API refuses photos over 250 KB
+const TARGET = 80 * 1024; // photos are shrunk to about this size before upload
 const MAX_PICK = 25 * 1024 * 1024; // bigger originals are refused with a clear message
-const MAX_SIDE = 1200; // longest side in pixels
+const MAX_SIDE = 1000; // longest side in pixels
 
 // The shape each kind of photo is shown in on the website (width / height). Photos are cropped to it on upload so every card lines up.
 export const RATIO = { product: 3 / 4, cover: 3 / 4 };
 
-// Shrinks photos in the browser before upload to WebP (keeps transparency) of about 150 KB, stepping the quality down and,
+// Shrinks photos in the browser before upload to WebP (keeps transparency) of about 80 KB, stepping the quality down and,
 // if that is not enough, the size too. With a ratio, the photo is cropped to that shape first: centred across, and a little
 // towards the top on tall photos (faces and necklines stay in).
 async function shrink(file, max = MAX_SIDE, ratio = null) {
@@ -77,26 +77,26 @@ async function shrink(file, max = MAX_SIDE, ratio = null) {
   return blob;
 }
 
-// Videos are re-encoded in the browser to a small clip before upload: at most 30 seconds, 540 px on the long side and a
-// low bit rate, which keeps a reel around 1 to 2 MB. Clips already small enough are uploaded as they are.
-const VIDEO_LIMIT = 2.4 * 1024 * 1024, VIDEO_SECONDS = 30, VIDEO_SIDE = 540;
+// Videos are re-encoded in the browser to a small clip before upload: at most 20 seconds, 480 px on the long side and a
+// low bit rate, which keeps a reel around 0.5 to 1 MB. Clips already small enough are uploaded as they are.
+const VIDEO_LIMIT = 1.45 * 1024 * 1024, VIDEO_SECONDS = 20, VIDEO_SIDE = 480;
 export async function compressVideo(file, onProgress) {
   const url = URL.createObjectURL(file);
   try {
     const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
     await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error('This video cannot be read here. Please choose an MP4 or WebM file.')) });
     const secs = Number.isFinite(v.duration) && v.duration > 0 ? Math.min(VIDEO_SECONDS, v.duration) : VIDEO_SECONDS;
-    if (file.size <= 1.2 * 1024 * 1024 && (v.duration || 0) <= VIDEO_SECONDS + 0.5) return file;
+    if (file.size <= 0.6 * 1024 * 1024 && (v.duration || 0) <= VIDEO_SECONDS + 0.5) return file;
     if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) throw new Error('This browser cannot shrink videos. Use Chrome or Edge, or keep the clip under 1 MB.');
     const types = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
     const type = types.find(t => MediaRecorder.isTypeSupported(t)); if (!type) throw new Error('This browser cannot shrink videos. Use Chrome or Edge.');
     const k = Math.min(1, VIDEO_SIDE / Math.max(v.videoWidth, v.videoHeight));
     const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k / 2) * 2; c.height = Math.round(v.videoHeight * k / 2) * 2;
-    const g = c.getContext('2d'); const stream = c.captureStream(24);
+    const g = c.getContext('2d'); const stream = c.captureStream(20);
     // keep the sound (quietly encoded) when the browser can hand it over
     try { const src = v.captureStream ? v.captureStream() : v.mozCaptureStream?.(); src?.getAudioTracks().forEach(t => stream.addTrack(t)) } catch { /* silent clip */ }
-    const bits = Math.max(250000, Math.min(650000, Math.floor((VIDEO_LIMIT * 8 * 0.85) / secs) - 48000));
-    const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: bits, audioBitsPerSecond: 48000 });
+    const bits = Math.max(180000, Math.min(400000, Math.floor((VIDEO_LIMIT * 8 * 0.8) / secs) - 32000));
+    const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: bits, audioBitsPerSecond: 32000 });
     const parts = []; rec.ondataavailable = e => e.data.size && parts.push(e.data);
     const done = new Promise(ok => { rec.onstop = ok });
     v.muted = false; v.volume = 0; // the sound track is only passed on while the element is not muted
@@ -108,7 +108,7 @@ export async function compressVideo(file, onProgress) {
       const timer = setInterval(() => {
         g.drawImage(v, 0, 0, c.width, c.height); onProgress?.(Math.min(1, v.currentTime / secs));
         if (v.ended || v.currentTime >= secs || performance.now() - t0 > (secs * 1.5 + 5) * 1000) stop();
-      }, 1000 / 24);
+      }, 1000 / 20);
       v.onended = stop;
     });
     v.pause(); rec.stop(); await done; stream.getTracks().forEach(t => t.stop());
