@@ -3,7 +3,7 @@
   --sans: 'Archivo', system-ui, sans-serif;
   --serif: 'Archivo', system-ui, sans-serif;   /* display face: heavy grotesque, like the reference */
   --quote: 'Newsreader', Georgia, serif;       /* italic serif for quotes and accents */
-  --cream: #f3f3f9; --cream2: #ebebf4; --goldtext: #8f4f40;
+  --cream: #f5ebdd; --cream2: #efe2cf; --goldtext: #8f4f40;
 }
 body { font-family: var(--sans) }
 h1, h2, h3, .serif { font-family: var(--serif); font-weight: 800; letter-spacing: -.02em }

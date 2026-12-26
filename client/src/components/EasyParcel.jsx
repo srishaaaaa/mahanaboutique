@@ -20,36 +20,58 @@ export function EasyParcelCard() {
   const disconnect = async () => { if (!confirm('Disconnect EasyParcel? Existing bookings are kept.')) return; try { await api('/admin/easyparcel/disconnect', { method: 'POST' }); load(); toast('Disconnected.') } catch (e) { setErr(e.message) } };
   const save = async e => { e.preventDefault(); setBusy(true); setErr(); try { const s = await api('/admin/easyparcel/settings', { method: 'PUT', body: { pickup: f.pickup, parcel: { length: +f.parcel.length, width: +f.parcel.width, height: +f.parcel.height } } }); setF(s); toast('Pickup details saved.') } catch (x) { setErr(x.issues?.[0]?.message || x.message) } finally { setBusy(false) } };
   const p = (k, v) => setF(x => ({ ...x, pickup: { ...x.pickup, [k]: v } })), d = (k, v) => setF(x => ({ ...x, parcel: { ...x.parcel, [k]: v } }));
+  const hook = st.redirectUri ? st.redirectUri.replace(/callback(\?.*)?$/, 'webhook') : '';
+  const copy = t => { navigator.clipboard?.writeText(t); toast('Copied.') };
   return (
-    <section className="dpos-card ep">
-      <div className="ep-h"><h2><Icon n="truck" size={18} /> EasyParcel courier booking</h2>
-        <span className={`dpos-pill ${st.connected ? 'ok' : st.configured ? 'warn' : 'bad'}`}>{st.connected ? 'Connected' : st.configured ? 'Not connected' : 'Keys missing'}</span></div>
-      <p className="muted small ep-sub">Book couriers for paid online orders from the Online orders page: prices, label and tracking come from EasyParcel, and the order moves to shipped and delivered by itself. Bookings are paid from your EasyParcel wallet.</p>
+    <section className="dpos-card ep ep2">
+      <div className="ep-top">
+        <span className="ep-ico"><Icon n="truck" size={20} /></span>
+        <div className="ep-tt"><h2>EasyParcel courier booking</h2>
+          <p className="muted small">Book couriers for paid online orders straight from Online orders. Prices, labels and tracking come from EasyParcel, and bookings are paid from your EasyParcel wallet.</p></div>
+        <div className="ep-conn">
+          <span className={`dpos-pill ${st.connected ? 'ok' : st.configured ? 'warn' : 'bad'}`}>{st.connected ? 'Connected' : st.configured ? 'Not connected' : 'Keys missing'}</span>
+          {st.connected
+            ? <><small className="muted">since {st.connectedAt ? new Date(st.connectedAt).toLocaleDateString('en-SG') : '—'}</small><button type="button" className="dpos-btn ghost sm" onClick={disconnect}>Disconnect</button></>
+            : <button type="button" className="dpos-btn sm" disabled={busy || !st.configured} onClick={connect}>Connect EasyParcel</button>}
+        </div>
+      </div>
       {err && <p className="dpos-err" role="alert">{err}</p>}
-      {!st.connected && st.redirectUri && <div className="ep-redir"><span>Register this exact address as the redirect URL of your app in the EasyParcel Developer Hub:</span><code>{st.redirectUri}</code><button type="button" className="dpos-btn ghost sm" onClick={() => { navigator.clipboard?.writeText(st.redirectUri); toast('Copied.') }}>Copy</button></div>}
+      {!st.connected && st.redirectUri && <div className="ep-redir"><span>Register this exact address as the redirect URL of your app in the EasyParcel Developer Hub:</span><code>{st.redirectUri}</code><button type="button" className="dpos-btn ghost sm" onClick={() => copy(st.redirectUri)}>Copy</button></div>}
       {!st.configured && <p className="muted small">Add <b>EASYPARCEL_CLIENT_ID</b> and <b>EASYPARCEL_CLIENT_SECRET</b> to the server settings (Vercel → Environment Variables), then redeploy.</p>}
-      <div className="ep-acts">{st.connected
-        ? <><span className="muted small">Connected {st.connectedAt ? new Date(st.connectedAt).toLocaleDateString('en-SG') : ''}</span><button type="button" className="dpos-btn ghost sm" onClick={disconnect}>Disconnect</button></>
-        : <button type="button" className="dpos-btn" disabled={busy || !st.configured} onClick={connect}>Connect EasyParcel</button>}</div>
+
+      <ol className="ep-steps" aria-label="How courier booking works">
+        <li><b>Customer pays online</b><span>The paid order appears in Online orders.</span></li>
+        <li><b>Press Ship on the order</b><span>EasyParcel shows courier prices for the parcel weight and the customer's postcode.</span></li>
+        <li><b>Pick a courier and date</b><span>Book it: the price is taken from your EasyParcel wallet and a label and tracking number are issued.</span></li>
+        <li><b>Print the label</b><span>Stick it on the parcel. The courier collects it, and the order moves to Shipped, then Delivered, by itself.</span></li>
+      </ol>
+
       <form onSubmit={save} className="ep-form">
-        <div className="dl-two">
+        <div className="dl-two ep-grid">
           <div className="dl-box">
             <p className="dl-h">Pickup address <span>where the courier collects</span></p>
-            <div className="dl-row3">
+            <div className="dl-row2">
               <label className="f">Name<input value={f.pickup.name} maxLength={80} onChange={e => p('name', e.target.value)} placeholder="Mahana Boutique & Tailors" /></label>
               <label className="f">Phone<input value={f.pickup.phone} maxLength={20} inputMode="tel" onChange={e => p('phone', e.target.value)} placeholder="6979 1072" /></label>
-              <label className="f">Postal code<input value={f.pickup.postcode} maxLength={10} inputMode="numeric" onChange={e => p('postcode', e.target.value)} placeholder="217701" /></label>
             </div>
             <label className="f">Address<input value={f.pickup.address1} maxLength={200} onChange={e => p('address1', e.target.value)} placeholder="1 Tessensohn Rd, #01-03" /></label>
+            <div className="dl-row2">
+              <label className="f">Postal code<input value={f.pickup.postcode} maxLength={10} inputMode="numeric" onChange={e => p('postcode', e.target.value.replace(/\D/g, ''))} placeholder="217701" /></label>
+              <label className="f">City<input value={f.pickup.city || ''} maxLength={60} onChange={e => p('city', e.target.value)} placeholder="Singapore" /></label>
+            </div>
           </div>
           <div className="dl-box">
             <p className="dl-h">Usual parcel size <span>in cm</span></p>
             <div className="dl-row3">
               {[['length', 'Length'], ['width', 'Width'], ['height', 'Height']].map(([k, l]) => <label className="f" key={k}>{l}<input inputMode="decimal" value={f.parcel[k]} onChange={e => d(k, e.target.value)} /></label>)}
             </div>
+            <p className="ep-note">Used for courier prices and the label. The weight comes from each product's weight in Inventory (500 g when a product has none).</p>
+            {st.connected && hook && <div className="ep-hook"><p className="dl-h">Tracking updates <span>optional</span></p>
+              <p className="ep-note">Add this as the webhook URL in the EasyParcel Developer Hub and orders update the moment the courier scans them. Without it, use Refresh status on the order.</p>
+              <div className="ep-code"><code>{hook}</code><button type="button" className="dpos-btn ghost sm" onClick={() => copy(hook)}>Copy</button></div></div>}
           </div>
         </div>
-        <div className="dl-save"><button className="dpos-btn" disabled={busy}>{busy ? 'Saving…' : 'Save pickup details'}</button></div>
+        <div className="ep-save"><button className="dpos-btn" disabled={busy}>{busy ? 'Saving…' : 'Save pickup details'}</button></div>
       </form>
     </section>
   );

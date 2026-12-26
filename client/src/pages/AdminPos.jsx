@@ -19,7 +19,6 @@ import PosExpenses from './PosExpenses';
 import PosCoupons from './PosCoupons';
 import PosMeasurements from './PosMeasurements';
 import { StoreSettingsCard } from './AdminStore';
-import PosBirthdays from './PosBirthdays';
 import { AdvanceDone, AdvanceModal, AdvanceOrders, BillDone, CouponPanel, InvoicePreview, OrderHistory } from './PosOrders';
 import { Chips, PeriodFilter, inPeriod, periodRange, todayStr, usePeriod } from '../components/PeriodFilter';
 import StaffOnly from '../components/StaffOnly';
@@ -42,7 +41,7 @@ const k = p => { const r = (p || 0) / 100, f = (v, u) => `$${v.toFixed(1).replac
 const MODES = [['cash', 'Cash'], ['upi', 'QR / PayNow'], ['card', 'Card'], ['split', 'Split']];
 const MODE_LABEL = { cash: 'Cash', upi: 'QR / PayNow', card: 'Card', split: 'Split' };
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : `k-${Date.now()}-${Math.random().toString(36).slice(2)}`);
-const TABS = { billing: false, analytics: true, advance: false, orders: false, measurements: false, inventory: true, customers: false, coupons: true, birthdays: true, expenses: true, delivery: true, settings: true };
+const TABS = { billing: false, analytics: true, advance: false, orders: false, measurements: false, inventory: true, customers: false, coupons: true, expenses: true, delivery: true, settings: true };
 
 // ---- live preview of the bill (the server recomputes everything on checkout) ----
 function preview(lines, { isGst, gstRate, discountType, discountValue, deliveryFee, inclusive }) {
@@ -127,7 +126,7 @@ function Billing({ channel, shop, onSale, onAdvance }) {
   const [lines, setLines] = useState(() => [blankCustom()]); // always one empty row ready to type in
   const [measureFor, setMeasureFor] = useState(null); // key of the service line whose Measurements window is open
   const [wsItems, setWsItems] = useState([]);
-  const [cust, setCust] = useState({ name: '', phone: '', dob: '', address: '' }); const [billDate, setBillDate] = useState(todayStr()); const [source, setSource] = useState('offline');
+  const [cust, setCust] = useState({ name: '', phone: '' }); const [billDate, setBillDate] = useState(todayStr()); const [source, setSource] = useState('offline');
   const [inclusive, setInclusive] = useState(() => { try { return localStorage.getItem('mahana.gstIncl') !== '0' } catch { return true } }); const [isGst, setIsGst] = useState(false); const gstTouched = useRef(false); const [gstRate, setGstRate] = useState('item');
   const [disc, setDisc] = useState({ type: 'fixed', value: '' });
   const [coupon, setCoupon] = useState(null); const [couponIn, setCouponIn] = useState(''); const [couponMsg, setCouponMsg] = useState();
@@ -177,7 +176,7 @@ function Billing({ channel, shop, onSale, onAdvance }) {
   const body = useMemo(() => ({
     channel, source: ws ? 'offline' : source, billDate,
     items: priced.map(l => l.custom ? { name: l.name.trim(), price: l.price, qty: l.qty, taxRate: l.taxRate, ...(l.measure ? { measure: l.measure } : {}) } : { variantId: l.variantId, qty: l.qty, ...(isGst && l.taxRate != null ? { taxRate: l.taxRate } : {}), ...(l.measure ? { measure: l.measure } : {}) }),
-    customerName: cust.name.trim(), customerPhone: cust.phone.trim(), customerAddress: cust.address.trim(), ...(cust.dob && !ws ? { customerDob: cust.dob } : {}),
+    customerName: cust.name.trim(), customerPhone: cust.phone.trim(), 
     isGst, gstInclusive: isGst && inclusive, ...(flat != null ? { gstRate: flat } : {}), ...(coupon ? { couponCode: coupon.code } : { discountType: disc.type, discountValue }), deliveryFee,
     paymentMode: mode, ...(mode === 'cash' ? { cashTendered: tenderedP } : {}),
     ...(mode === 'split' ? { payments: splitNet } : {}),
@@ -195,11 +194,11 @@ function Billing({ channel, shop, onSale, onAdvance }) {
     if ((field === 'phone' && q.length < 3) || (field === 'name' && q.length < 2)) { setSugg({ field: null, list: [] }); return }
     suggTimer.current = setTimeout(() => api('/admin/pos/customers?q=' + encodeURIComponent(q)).then(r => setSugg({ field, list: (r || []).slice(0, 6) })).catch(() => setSugg({ field: null, list: [] })), 180);
   };
-  const pickCust = c => { setCust(x => ({ ...x, name: c.name || x.name, phone: c.phone || x.phone, dob: c.dob || x.dob || '', address: c.address || x.address })); setSugg({ field: null, list: [] }) };
+  const pickCust = c => { setCust(x => ({ ...x, name: c.name || x.name, phone: c.phone || x.phone })); setSugg({ field: null, list: [] }) };
   const suggBox = field => sugg.field === field && sugg.list.length > 0 && <ul className="cust-sugg" role="listbox" aria-label="Matching customers">{sugg.list.map(c => <li key={c.id}><button type="button" role="option" onMouseDown={e => e.preventDefault()} onClick={() => pickCust(c)}><b>{c.name || 'Customer'}</b><span>{c.phone}{c.bills ? ` · ${c.bills} bill${c.bills === 1 ? '' : 's'}` : ''}</span></button></li>)}</ul>;
   const lookup = async () => {
     if (cust.phone.replace(/\D/g, '').length < 8) return;
-    try { const c = await api('/admin/pos/customers/lookup?phone=' + encodeURIComponent(cust.phone)); if (c) setCust(x => ({ ...x, name: x.name || c.name, dob: x.dob || c.dob || '' })) } catch { /* optional convenience */ }
+    try { const c = await api('/admin/pos/customers/lookup?phone=' + encodeURIComponent(cust.phone)); if (c) setCust(x => ({ ...x, name: x.name || c.name })) } catch { /* optional convenience */ }
   };
   const add = v => setLines(ls => {
     const i = ls.findIndex(l => l.variantId === v.variantId);
@@ -251,7 +250,7 @@ function Billing({ channel, shop, onSale, onAdvance }) {
     catch (e) { setCoupon(null); setCouponMsg({ ok: false, t: e.message }) }
   };
   const clearOrder = () => {
-    setLines([blankCustom()]); setCust({ name: '', phone: '', dob: '', address: '' }); setBillDate(todayStr()); setSource('offline'); setDisc({ type: 'fixed', value: '' }); setCoupon(null); setCouponIn(''); setCouponMsg();
+    setLines([blankCustom()]); setCust({ name: '', phone: '' }); setBillDate(todayStr()); setSource('offline'); setDisc({ type: 'fixed', value: '' }); setCoupon(null); setCouponIn(''); setCouponMsg();
     setDelivery(''); setTendered(''); touched.current = {}; setSplit({ cash: '', upi: '', card: '' }); setRef(''); setNotes(''); key.current = null; setErr();
   };
 
@@ -278,7 +277,7 @@ function Billing({ channel, shop, onSale, onAdvance }) {
   // Save as advance order: books the items at today's prices with a deposit; stock is taken and the bill is made when the customer collects.
   const saveAdvance = async ({ deposit, depositMode, depositSplit, deliveryDate, notes: n }) => {
     const note = [n, notes.trim()].filter(Boolean).join(' · ');
-    const adv = await api('/admin/pos/advances', { method: 'POST', body: { items: body.items, ...(body.customerDob ? { customerDob: body.customerDob } : {}), customerName: body.customerName, customerPhone: body.customerPhone, customerAddress: body.customerAddress,
+    const adv = await api('/admin/pos/advances', { method: 'POST', body: { items: body.items, customerName: body.customerName, customerPhone: body.customerPhone,
       isGst, gstInclusive: isGst && inclusive, ...(flat != null ? { gstRate: flat } : {}), ...(coupon ? { couponCode: coupon.code } : { discountType, discountValue }), deliveryFee, deposit, depositMode, ...(depositSplit ? { depositSplit } : {}), ...(deliveryDate ? { deliveryDate } : {}), ...(note ? { notes: note } : {}) } });
     setAdvOpen(false); clearOrder(); onAdvance(adv);
   };
@@ -318,8 +317,6 @@ function Billing({ channel, shop, onSale, onAdvance }) {
             <label className="f cust-f">Customer name<input name="mahana-cust-name" value={cust.name} onChange={e => { setCust({ ...cust, name: e.target.value }); suggest('name', e.target.value) }} onBlur={() => setTimeout(() => setSugg({ field: null, list: [] }), 120)} onKeyDown={e => e.key === 'Escape' && setSugg({ field: null, list: [] })} placeholder="Walk-in customer" autoComplete="off" />{suggBox('name')}</label>
             <label className="f cust-f">Mobile number (WhatsApp)<input name="mahana-cust-phone" value={cust.phone} inputMode="tel" onChange={e => { setCust({ ...cust, phone: e.target.value }); suggest('phone', e.target.value) }} onBlur={() => { setTimeout(() => setSugg({ field: null, list: [] }), 120); lookup() }} onKeyDown={e => e.key === 'Escape' && setSugg({ field: null, list: [] })} placeholder="Enter 8-digit number" autoComplete="off" />{suggBox('phone')}</label>
             <label className="f bp-date"><span className="bp-dl"><Icon n="calendar" size={13} />Bill date<em>Custom / past</em></span><input type="date" max={todayStr()} value={billDate} onChange={e => setBillDate(e.target.value || todayStr())} /></label>
-            {!ws && <label className="f">Date of birth (for birthday offers)<input type="date" max={todayStr()} value={cust.dob} onChange={e => setCust({ ...cust, dob: e.target.value })} />{cust.dob && cust.phone.replace(/\D/g, '').length < 8 && <small className="dpos-warn">Add the 8-digit mobile number too, so the birthday is saved to the Date of Birth panel.</small>}</label>}
-            <label className="f bp-addr" style={{ gridColumn: ws ? '1 / -1' : 'span 2' }}>Customer address (optional)<input value={cust.address} maxLength={300} onChange={e => setCust({ ...cust, address: e.target.value })} placeholder="Enter full address" /></label>
           </div>
         </section>
 
@@ -660,20 +657,19 @@ function Analytics({ channel, openInvoice, tick, goExpenses }) {
   );
 }
 
-// ============================ customers (name, mobile, date of birth) ============================
+// ============================ customers (name, mobile) ============================
 function CustomerModal({ c, onClose, onDone }) {
-  const [f, setF] = useState({ name: c?.name || '', phone: c?.phone || '', dob: c?.dob || '', notes: c?.notes || '' }); const [busy, setBusy] = useState(false); const [err, setErr] = useState();
+  const [f, setF] = useState({ name: c?.name || '', phone: c?.phone || '', notes: c?.notes || '' }); const [busy, setBusy] = useState(false); const [err, setErr] = useState();
   const submit = async e => {
     e.preventDefault(); setBusy(true); setErr();
-    try { await api(c ? `/admin/pos/customers/${c.id}` : '/admin/pos/customers', { method: c ? 'PATCH' : 'POST', body: { name: f.name.trim(), phone: f.phone.trim(), dob: f.dob || null, notes: f.notes.trim() || null } }); onDone(); onClose() }
+    try { await api(c ? `/admin/pos/customers/${c.id}` : '/admin/pos/customers', { method: c ? 'PATCH' : 'POST', body: { name: f.name.trim(), phone: f.phone.trim(), notes: f.notes.trim() || null } }); onDone(); onClose() }
     catch (x) { setErr(x.issues?.[0]?.message || x.message) } finally { setBusy(false) }
   };
   return (
-    <Modal title={c ? 'Edit customer' : 'Add customer'} sub="Name, mobile and date of birth for birthday offers" onClose={onClose}>
+    <Modal title={c ? 'Edit customer' : 'Add customer'} sub="Name and mobile number" onClose={onClose}>
       <form onSubmit={submit} style={{ display: 'grid', gap: 14 }}>
         <label className="f">Customer name<input autoFocus value={f.name} onChange={e => setF({ ...f, name: e.target.value })} maxLength={120} /></label>
         <label className="f">Mobile number<input required inputMode="tel" value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })} placeholder="8-digit number" /></label>
-        <label className="f">Date of birth<input type="date" max={todayStr()} value={f.dob} onChange={e => setF({ ...f, dob: e.target.value })} /></label>
         <label className="f">Notes (optional)<input value={f.notes} maxLength={300} onChange={e => setF({ ...f, notes: e.target.value })} /></label>
         <Err>{err}</Err>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><button type="button" className="dpos-btn ghost" onClick={onClose}>Cancel</button><button className="dpos-btn" disabled={busy}>{busy ? 'Saving…' : 'Save customer'}</button></div>
@@ -686,7 +682,7 @@ function CustomerHistory({ id, onClose }) {
   const [d, setD] = useState(null); const [err, setErr] = useState(); const [prev, setPrev] = useState(null);
   useEffect(() => { api(`/admin/pos/customers/${id}/history`).then(setD).catch(e => setErr(e.message)) }, [id]);
   return (
-    <Modal wide title={d ? (d.customer.name || d.customer.phone) : 'Customer'} sub={d ? `${d.customer.phone}${d.customer.dob ? ' · born ' + dmy(d.customer.dob) : ''}` : ''} onClose={onClose}>
+    <Modal wide title={d ? (d.customer.name || d.customer.phone) : 'Customer'} sub={d ? `${d.customer.phone}` : ''} onClose={onClose}>
       <Err>{err}</Err>
       {!d ? <Empty>Loading…</Empty> : <>
         <div className="dpos-grid cust-kpis" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', marginBottom: 14 }}>
@@ -712,14 +708,14 @@ function Customers({ manager }) {
   const del = async c => { if (!confirm(`Delete ${c.name || c.phone}? Their past bills are kept.`)) return; try { await api('/admin/pos/customers/' + c.id, { method: 'DELETE' }); toast('Customer deleted.'); load() } catch (e) { setErr(e.message) } };
   return (
     <>
-      <TitleActions><div className="advh"><ExportCsv name="customers" header={['Name', 'Mobile', 'Date of birth', 'Bills', 'Spent ($)']} rows={shown.map(c => [c.name || '', c.phone, c.dob || '', c.bills, (c.spent / 100).toFixed(2)])} /><button className="dpos-btn" onClick={() => setModal({})}><Icon n="plus" size={16} />Add customer</button></div></TitleActions>
+      <TitleActions><div className="advh"><ExportCsv name="customers" header={['Name', 'Mobile', 'Bills', 'Spent ($)']} rows={shown.map(c => [c.name || '', c.phone, c.bills, (c.spent / 100).toFixed(2)])} /><button className="dpos-btn" onClick={() => setModal({})}><Icon n="plus" size={16} />Add customer</button></div></TitleActions>
       <div className="dpos-bar-tools"><input type="search" style={{ maxWidth: 320 }} value={q} onChange={e => setQ(e.target.value)} placeholder="Search name or mobile…" aria-label="Search customers" />
         {manager && <PeriodFilter value={per} onChange={setPer} />}</div>
       <Err>{err}</Err>
       <section className="dpos-card">
         {!rows ? <Empty>Loading…</Empty> : !shown.length ? <Empty>No customers yet. They are added automatically when you bill with a mobile number.</Empty> : (
-          <div className="dpos-tw"><table><thead><tr><th>Name</th><th>Mobile</th><th>Date of birth</th><th className="r">Bills</th><th className="r">Spent</th><th /></tr></thead>
-            <tbody>{shown.map(c => <tr key={c.id}><td><b>{c.name || '—'}</b></td><td>{c.phone}</td><td>{c.dob ? dmy(c.dob) : <span className="muted">—</span>}</td><td className="r">{c.bills}</td><td className="r">{inr(c.spent)}</td>
+          <div className="dpos-tw"><table><thead><tr><th>Name</th><th>Mobile</th><th className="r">Bills</th><th className="r">Spent</th><th /></tr></thead>
+            <tbody>{shown.map(c => <tr key={c.id}><td><b>{c.name || '—'}</b></td><td>{c.phone}</td><td className="r">{c.bills}</td><td className="r">{inr(c.spent)}</td>
               <td className="r" style={{ whiteSpace: 'nowrap' }}><button className="dpos-btn ghost sm" onClick={() => setHist(c.id)}>View</button> {manager && <><button className="dpos-btn ghost sm" onClick={() => setModal(c)}>Edit</button> <button className="dpos-btn danger sm" onClick={() => del(c)}>Delete</button></>}</td></tr>)}</tbody></table></div>)}
       </section>
       {modal && <CustomerModal c={modal.id ? modal : null} onClose={() => setModal(null)} onDone={() => { toast('Customer saved.'); load() }} />}
@@ -731,7 +727,6 @@ function Customers({ manager }) {
 // ============================ expenses ============================
 // ============================ coupons ============================
 
-// ============================ birthdays ============================
 
 // Delivery & Shipping Rules (laid out like Dhanya's): delivery regions, each with weight brackets and their fee, saved to
 // /admin/pos/delivery-rules in Mahana's format (regions -> tiers of minGrams / maxGrams / fee in cents), plus the other delivery settings.
@@ -740,8 +735,8 @@ function DeliveryRulesCard() {
   const [r, setR] = useState(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState();
   useEffect(() => {
     api('/admin/pos/delivery-rules').then(x => setR({
-      ...x, freeOver: rupees(x.freeOver || 0), defaultWeightGrams: String(x.defaultWeightGrams ?? 500), productLines: (x.productLines || []).join('\n'),
-      regions: x.regions.map(g => ({ ...g, tiers: g.tiers.map(t => ({ minGrams: String(t.minGrams), maxGrams: t.maxGrams == null ? '' : String(t.maxGrams), fee: rupees(t.fee) })) })),
+      ...x, freeOver: dollars(x.freeOver || 0), defaultWeightGrams: String(x.defaultWeightGrams ?? 500), productLines: (x.productLines || []).join('\n'),
+      regions: x.regions.map(g => ({ ...g, tiers: g.tiers.map(t => ({ minGrams: String(t.minGrams), maxGrams: t.maxGrams == null ? '' : String(t.maxGrams), fee: dollars(t.fee) })) })),
     })).catch(e => setErr(e.message));
   }, []);
   if (!r) return err ? <p className="dpos-err" role="alert">{err}</p> : null;
@@ -887,13 +882,13 @@ export default function AdminPos() {
     advance: <AdvanceOrders manager={manager} tick={tick} onBilled={onBilled} />,
     measurements: <PosMeasurements />,
     orders: <OrderHistory manager={manager} tick={tick} openInvoice={openInvoice} onChanged={() => setTick(t => t + 1)} />,
-    inventory: <PosInventory manager={manager} stocker={stocker} />, customers: <Customers manager={manager} />, coupons: <PosCoupons shop={shop} />, birthdays: <PosBirthdays shop={shop} CustomerModal={CustomerModal} />,
+    inventory: <PosInventory manager={manager} stocker={stocker} />, customers: <Customers manager={manager} />, coupons: <PosCoupons shop={shop} />,
     expenses: <PosExpenses />, delivery: <div className="dl-page"><EasyParcelCard /><DeliveryRulesCard /></div>, settings: <Settings />,
   }[tab];
   const sub = {
     billing: 'Quick invoice generator · stock synced with the online store · for in-store (offline) and online-order billing', analytics: 'Real-time store & channel insights', advance: 'Manage deposits and collect balances', orders: 'Manage and track past invoices',
     measurements: 'Tailoring measurements for each saved bill',
-    inventory: 'Manage products and stock — add, edit and adjust', customers: 'Customer details with date of birth', coupons: 'Create discount codes and send them to customers on WhatsApp. Applies to the product subtotal only.', birthdays: 'Customers to wish and reward',
+    inventory: 'Manage products and stock — add, edit and adjust', customers: 'Customer names and mobile numbers', coupons: 'Create discount codes and send them to customers on WhatsApp. Applies to the product subtotal only.', birthdays: 'Customers to wish and reward',
     expenses: 'Record spending by category and see your real net profit', delivery: 'Configure delivery regions and weight-bracket shipping charges (0–1 kg, 1–3 kg, etc.)', settings: 'Stock alerts, store details and staff access',
   }[tab];
   const title = { billing: 'POS Billing Panel', analytics: 'POS Analytics', orders: 'Order History', measurements: 'Measurements', inventory: 'Inventory', advance: 'Advance Orders', customers: 'Customers', coupons: 'Coupon Management', birthdays: 'Date of Birth', expenses: 'Expense Tracker', delivery: 'Delivery & Shipping Rules', settings: 'Settings' }[tab];

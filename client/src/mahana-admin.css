@@ -111,3 +111,26 @@ html body .dpos-modal .ei-row.g, html body .dpos-modal .ei-row.ei-new.g { grid-t
 html body .dpos-modal > .dpos-sheet.adv > .dpos-mhead b { color: #16203f !important }
 html body .dpos-modal > .dpos-sheet.cpm .mfoot .cp-b { padding: 0 10px !important; font-size: 12px !important; min-width: 0 }
 html body div.dpos-modal .dpos-sheet:has(.dpos-types) > .dpos-mhead { margin-top: 0 !important }
+
+/* Delivery → EasyParcel card: header with status on the right, how-it-works steps, pickup + parcel side by side */
+.ep2 .ep-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: start }
+.ep2 .ep-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #1c284f; color: #fff }
+.ep2 .ep-tt h2 { margin: 2px 0 4px }
+.ep2 .ep-tt p { margin: 0; max-width: 72ch; line-height: 1.55 }
+.ep2 .ep-conn { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end }
+.ep2 .ep-steps { list-style: none; counter-reset: ep; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0 0; padding: 0 }
+.ep2 .ep-steps li { counter-increment: ep; position: relative; display: grid; gap: 4px; align-content: start; padding: 14px 14px 14px 52px; border-radius: 14px; background: #f5ebdd; border: 1px solid rgba(166, 95, 78, .18) }
+.ep2 .ep-steps li::before { content: counter(ep); position: absolute; left: 14px; top: 14px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #1c284f; color: #fff; font-size: 12px; font-weight: 800 }
+.ep2 .ep-steps b { font-size: 13px; color: #1c284f }
+.ep2 .ep-steps span { font-size: 12px; line-height: 1.5; color: #6b6672 }
+.ep2 .ep-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: stretch }
+.ep2 .dl-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+.ep2 .ep-note { margin: 0; font-size: 12px; line-height: 1.5; color: #7a7680 }
+.ep2 .ep-hook { display: grid; gap: 8px; padding-top: 14px; border-top: 1px dashed rgba(28, 40, 79, .15) }
+.ep2 .ep-code { display: flex; align-items: center; gap: 8px; min-width: 0 }
+.ep2 .ep-code code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 8px 10px; border-radius: 8px; background: #fff; border: 1px solid #e3e2ef; font-size: 12px }
+.ep2 .ep-save { display: flex; justify-content: flex-end; margin-top: 16px }
+@media (max-width: 1100px) { .ep2 .ep-steps { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 760px) { .ep2 .ep-top { grid-template-columns: auto minmax(0, 1fr) } .ep2 .ep-conn { grid-column: 1 / -1; justify-content: flex-start } .ep2 .ep-grid { grid-template-columns: 1fr } }
+@media (max-width: 520px) { .ep2 .ep-steps, .ep2 .dl-row2 { grid-template-columns: 1fr } .ep2 .ep-save .dpos-btn { width: 100% } }
+.dl-rules .dl-save { display: flex; justify-content: flex-end }

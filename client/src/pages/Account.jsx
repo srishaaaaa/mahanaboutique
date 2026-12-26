@@ -30,13 +30,11 @@ const TABS = [
   ['profile', 'Profile', 'user', 'Your personal details'],
   ['orders', 'Orders', 'bag', 'Track your purchases'],
   ['addresses', 'Addresses', 'pin', 'Where we deliver'],
-  ['security', 'Password', 'lock', 'Keep your account safe'],
 ];
 const HEAD = {
   profile: ['My profile', 'Keep your details up to date so we can reach you about your orders and fittings.'],
   orders: ['My orders', 'Every order you have placed with us, with its current status.'],
   addresses: ['Saved addresses', 'Save an address once and checkout becomes a single tap.'],
-  security: ['Password', 'Change your password, or set one if you signed in with Google.'],
 };
 
 function Field({ label, hint, children }) { return <label className="ax-field"><span>{label}</span>{children}{hint && <small>{hint}</small>}</label> }
@@ -44,15 +42,15 @@ function Field({ label, hint, children }) { return <label className="ax-field"><
 function ProfileTab({ data, onSaved }) {
   const { signIn, toast } = useApp();
   const p = data.profile;
-  const [f, setF] = useState({ name: p.name || '', phone: p.phone || '', birthday: p.birthday || '', gender: p.gender || '' });
+  const [f, setF] = useState({ name: p.name || '', phone: p.phone || '', gender: p.gender || '' });
   const [err, setErr] = useState(); const [busy, setBusy] = useState(false);
   const set = k => e => setF({ ...f, [k]: e.target.value });
   async function save(e) {
     e.preventDefault(); setErr(); setBusy(true);
     try {
-      const d = await api('/auth/profile', { method: 'PATCH', body: { name: f.name, phone: f.phone, birthday: f.birthday || null, gender: f.gender || null } });
+      const d = await api('/auth/profile', { method: 'PATCH', body: { name: f.name, phone: f.phone, birthday: p.birthday || null, gender: f.gender || null } });
       signIn(d.user); onSaved(d); toast('Profile saved.');
-    } catch (x) { setErr(x.message === 'Validation failed' ? 'Please check your name, phone number and birthday.' : x.message) }
+    } catch (x) { setErr(x.message === 'Validation failed' ? 'Please check your name and phone number.' : x.message) }
     setBusy(false);
   }
   return (
@@ -61,7 +59,6 @@ function ProfileTab({ data, onSaved }) {
         <Field label="Full name"><input required autoComplete="name" maxLength={80} value={f.name} onChange={set('name')} /></Field>
         <Field label="Phone number" hint="We send order and fitting updates here."><input type="tel" autoComplete="tel" inputMode="tel" placeholder="+65 9123 4567" value={f.phone} onChange={set('phone')} /></Field>
         <Field label="Email address" hint={p.hasGoogle ? 'Linked to your Google sign-in, so it cannot be changed here.' : 'Your sign-in email cannot be changed here.'}><input value={p.email} readOnly aria-readonly="true" className="ro" /></Field>
-        <Field label="Birthday" hint="We will send you birthday offers on WhatsApp."><input type="date" autoComplete="bday" max={new Date().toISOString().slice(0, 10)} value={f.birthday} onChange={set('birthday')} /></Field>
         <Field label="Gender"><select value={f.gender} onChange={set('gender')}><option value="">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select></Field>
         <Field label="Member since" hint="Thank you for shopping with us."><input value={p.memberSince ? since(p.memberSince) : '—'} readOnly aria-readonly="true" className="ro" /></Field>
       </div>
@@ -166,33 +163,6 @@ function OrdersTab({ orders, err }) {
 }
 
 
-function SecurityTab({ data, onSaved }) {
-  const { toast } = useApp();
-  const has = data.profile.hasPassword;
-  const [f, setF] = useState({ current: '', password: '', again: '' }); const [err, setErr] = useState(); const [busy, setBusy] = useState(false);
-  async function save(e) {
-    e.preventDefault(); setErr();
-    if (f.password.length < 8) return setErr('Use at least 8 characters.');
-    if (f.password !== f.again) return setErr('The two new passwords do not match.');
-    setBusy(true);
-    try { await api('/auth/password', { method: 'POST', body: { current: f.current || undefined, password: f.password } }); setF({ current: '', password: '', again: '' }); onSaved({ ...data, profile: { ...data.profile, hasPassword: true } }); toast(has ? 'Password changed.' : 'Password set.') }
-    catch (x) { setErr(x.message === 'Validation failed' ? 'Use at least 8 characters.' : x.message) }
-    setBusy(false);
-  }
-  return (
-    <form className="ax-form" onSubmit={save} noValidate>
-      {!has && <p className="ax-muted">You signed in with Google. A password lets you also sign in with your email.</p>}
-      <div className="ax-fields">
-      {has && <Field label="Current password"><input type="password" autoComplete="current-password" value={f.current} onChange={e => setF({ ...f, current: e.target.value })} /></Field>}
-      <Field label="New password"><input type="password" autoComplete="new-password" minLength={8} value={f.password} onChange={e => setF({ ...f, password: e.target.value })} /></Field>
-      <Field label="Repeat new password"><input type="password" autoComplete="new-password" value={f.again} onChange={e => setF({ ...f, again: e.target.value })} /></Field>
-      </div>
-      {err && <p role="alert" className="ax-err">{err}</p>}
-      <div className="ax-foot"><button className="ax-btn" disabled={busy}>{busy ? 'Saving…' : has ? 'Change password' : 'Set password'}</button></div>
-    </form>
-  );
-}
-
 export function Account() {
   const { user, authReady, signOut, wish } = useApp();
   const [sp, setSp] = useSearchParams();
@@ -244,7 +214,6 @@ export function Account() {
           {!data && !err && tab !== 'orders' && <p className="ax-muted">Loading…</p>}
           {data && tab === 'profile' && <ProfileTab data={data} onSaved={setData} />}
           {data && tab === 'addresses' && <AddressesTab data={data} onSaved={setData} />}
-          {data && tab === 'security' && <SecurityTab data={data} onSaved={setData} />}
           {tab === 'orders' && <OrdersTab orders={ords} err={oErr} />}
         </section>
       </div>

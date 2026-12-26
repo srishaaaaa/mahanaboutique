@@ -591,3 +591,10 @@ html.lenis, html.lenis body { height: auto }
 
 /* home page: 4 reels and 4 photos on phones (two by two, no gap); 3 in a row on wider screens */
 @media (min-width: 768px) { #reels.insta .insta-block .insta-grid > li:nth-child(n+4) { display: none } }
+
+/* Settings → Stock alerts: level as a row like the toggles, test sound underneath */
+.pset-level .pset-num { display: inline-flex; align-items: center; gap: 6px; flex: none }
+.pset-level .pset-num input { width: 68px; height: 38px; text-align: center; font-weight: 800; border: 1px solid #d9d4cc; border-radius: 10px; padding: 0 6px; background: #fff }
+.pset-level .pset-num span { font-size: 12px; color: #7a7e8a }
+.pset-test { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 2px }
+.pset-test .sub { margin: 0; font-size: 12px }

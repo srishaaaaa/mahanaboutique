@@ -9,7 +9,7 @@ Your privacy matters to us. This policy explains what information Mahana Boutiqu
 - Contact details: your name, phone number, email address and delivery address.
 - Order details: the items you buy, stitching and alteration requests, and your body measurements when you share them for custom work.
 - Account details: your sign-in email and password (stored in encrypted form), or your Google sign-in if you choose it.
-- Optional details you give us, such as your birthday, gender, or messages sent through our enquiry form.
+- Optional details you give us, such as your gender or messages sent through our enquiry form.
 - Basic technical information needed to keep the website working and secure.
 
 ## 2. How we use your information

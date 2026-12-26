@@ -105,7 +105,7 @@ function ReviewPrompt({ order }) {
 export function Checkout() {
   const { cart, cartInfo, clearCart, loadCart, bagSubtotal, user, authReady } = useApp();
   const nav = useNavigate();
-  const [f, setF] = useState({ email: user?.email || '', name: user?.name || '', phone: '', line1: '', city: '', state: '', pin: '', birthday: '' });
+  const [f, setF] = useState({ email: user?.email || '', name: user?.name || '', phone: '', line1: '', city: '', state: '', pin: '' });
   const [err, setErr] = useState(); const [busy, setBusy] = useState(false); const [done, setDone] = useState();
   // Back from the HitPay payment page: ?hitpay_order=…&reference=…&status=…, or ?cancelled=<order> after pressing back.
   const [params, setParams] = useSearchParams();
@@ -131,7 +131,7 @@ export function Checkout() {
     api('/auth/profile').then(({ profile, addresses }) => {
       const a = addresses[0];
       setF(cur => ({ ...cur, email: cur.email || user.email || '', name: cur.name || a?.name || profile.name || '', phone: cur.phone || a?.phone || profile.phone || '',
-        line1: cur.line1 || a?.line1 || '', city: cur.city || a?.city || '', state: cur.state || a?.state || '', pin: cur.pin || a?.pin || '', birthday: cur.birthday || profile.birthday || '' }));
+        line1: cur.line1 || a?.line1 || '', city: cur.city || a?.city || '', state: cur.state || a?.state || '', pin: cur.pin || a?.pin || '' }));
     }).catch(() => {});
   }, [user?.id]); // eslint-disable-line
 
@@ -142,8 +142,8 @@ export function Checkout() {
   async function pay() {
     setErr(); setBusy(true);
     try {
-      const { email, birthday, ...address } = f;
-      const o = await api('/checkout', { method: 'POST', body: { email, ...(birthday ? { birthday } : {}), address: { ...address, regionId: region || cartInfo.shipping?.region?.id || undefined } } });
+      const { email, ...address } = f;
+      const o = await api('/checkout', { method: 'POST', body: { email, address: { ...address, regionId: region || cartInfo.shipping?.region?.id || undefined } } });
       window.location.assign(o.redirectUrl); // HitPay's secure payment page: PayNow, cards ...
     } catch (x) {
       if (x.status === 401) { nav('/login?next=/checkout', { replace: true }); return } // signed out meanwhile: sign in again, the bag stays
@@ -176,8 +176,6 @@ export function Checkout() {
         <div className="co-head"><h1 className="serif">Checkout</h1><p className="co-pb-h co-ship">Shipping Address</p>
           <ol className="co-steps" aria-label="Steps"><li className="done">Bag</li><li className="on">Details</li><li>Payment</li></ol></div>
         {FIELDS.map(([k, l, ac]) => <label key={k} className="field"><span>{l}</span><input required autoComplete={ac} type={k === 'email' ? 'email' : 'text'} value={f[k]} onChange={set(k)} /></label>)}
-        <label className="field co-dob"><span>Date of birth (optional)</span><input type="date" autoComplete="bday" min="1900-01-02" max={new Date().toISOString().slice(0, 10)} value={f.birthday} onChange={set('birthday')} />
-          <small className="muted">Add your date of birth and we will send you birthday offers on WhatsApp.</small></label>
         {(cartInfo.shipping?.regions?.length || 0) > 1 && <label className="field co-region"><span>Delivery region</span>
           <select value={region || cartInfo.shipping.region?.id || ''} onChange={e => setRegion(e.target.value)}>{cartInfo.shipping.regions.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
           <small className="muted">Delivery is charged by your region and the weight of your bag: {cartInfo.shipping?.amount ? inr(cartInfo.shipping.amount) : 'Complimentary'}</small></label>}

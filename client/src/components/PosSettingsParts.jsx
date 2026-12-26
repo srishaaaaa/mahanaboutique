@@ -28,7 +28,21 @@ export function AccentPicker({ value, onChange }) {
 // Low-stock warning for this device. The choice is kept in this browser, so each counter can decide for itself.
 const KEY = 'mahana.pos.alerts';
 export const readAlerts = () => { try { return { on: true, sound: true, level: 5, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { return { on: true, sound: true, level: 5 } } };
-export const beep = () => { try { const a = new (window.AudioContext || window.webkitAudioContext)(); const o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.type = 'sine'; o.frequency.value = 880; g.gain.setValueAtTime(.001, a.currentTime); g.gain.exponentialRampToValueAtTime(.3, a.currentTime + .02); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .6); o.start(); o.stop(a.currentTime + .65) } catch { /* no audio available */ } };
+// One shared audio context. Browsers keep audio silent until the page has been clicked or tapped, so a beep asked for
+// before that (the alert right after a page load) waits for the first click or key press and plays then.
+let audio = null, waiting = false;
+const tone = () => { const a = audio, o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.type = 'sine'; o.frequency.value = 880; g.gain.setValueAtTime(.001, a.currentTime); g.gain.exponentialRampToValueAtTime(.3, a.currentTime + .02); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .6); o.start(); o.stop(a.currentTime + .65) };
+export const beep = () => {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    audio = audio || new AC();
+    if (audio.state === 'running') return tone();
+    audio.resume().then(() => { if (audio.state === 'running') tone() }).catch(() => {});
+    if (waiting) return; waiting = true;
+    const go = () => { ['pointerdown', 'keydown'].forEach(ev => window.removeEventListener(ev, go, true)); waiting = false; audio.resume().then(() => { if (audio.state === 'running') tone() }).catch(() => {}) };
+    setTimeout(() => { if (audio.state === 'running') { waiting = false; return } ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, go, true)) }, 150);
+  } catch { /* no audio available */ }
+};
 const Toggle = ({ on, onChange, label, disabled }) => <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} className={`dpos-switch ${on ? 'on' : ''}`} onClick={() => onChange(!on)} />;
 
 export function StockAlertsCard() {
@@ -39,8 +53,9 @@ export function StockAlertsCard() {
       <p className="sub" style={{ marginBottom: 12 }}>Choose how this device warns you when products run low or go out of stock.</p>
       <div className="pset-row"><div><b>Low-stock notification</b><p className="sub">ON: the Stock Alert window opens when you open Inventory. OFF: no window and no sound.</p></div><Toggle on={a.on} onChange={v => set({ on: v })} label="Low-stock notification" /></div>
       <div className={`pset-row ${a.on ? '' : 'off'}`}><div><b>Alert sound</b><p className="sub">Play a short sound with the popup.</p></div><Toggle on={a.sound} disabled={!a.on} onChange={v => set({ sound: v })} label="Alert sound" /></div>
-      <label className="f">Low-stock level (units)<input inputMode="numeric" value={a.level} onChange={e => set({ level: Math.max(0, Math.min(999, Math.floor(+e.target.value.replace(/\D/g, '')) || 0)) })} /></label>
-      <button type="button" className="dpos-btn ghost sm" onClick={beep}>TEST SOUND</button>
+      <div className={`pset-row pset-level ${a.on ? '' : 'off'}`}><div><b>Low-stock level</b><p className="sub">A size with this many units or fewer shows as Low and is listed in the Stock Alert window.</p></div>
+        <label className="pset-num"><input aria-label="Low-stock level (units)" inputMode="numeric" value={a.level} onChange={e => set({ level: Math.max(0, Math.min(999, Math.floor(+e.target.value.replace(/\D/g, '')) || 0)) })} /><span>units</span></label></div>
+      <div className="pset-test"><button type="button" className="dpos-btn ghost sm" onClick={beep}>▶ Test sound</button><span className="sub">Turn the device volume up if you hear nothing.</span></div>
     </section>
   );
 }

@@ -105,8 +105,10 @@ function ProductsStock({ manager, stocker, slot }) {
   const shown = useMemo(() => (list || []).filter(p => (stock === 'all' || (stock === 'out' ? p.stock < 1 : stock === 'low' ? p.stock >= 1 && p.stock <= lowOf(p) : stock === 'best' ? p.bestSeller : p.stock > lowOf(p))) && (catF === 'all' || p.categorySlug === catF))
     .sort((a, b) => sortBy === 'stock-asc' ? a.stock - b.stock : sortBy === 'stock-desc' ? b.stock - a.stock : sortBy === 'price-asc' ? a.price - b.price : sortBy === 'price-desc' ? b.price - a.price : sortBy === 'name' ? a.name.localeCompare(b.name) : a.id - b.id), [list, stock, catF, sortBy]);
   const needs = useMemo(() => (list || []).filter(p => p.stock < 1 || p.stock <= lowOf(p) || p.variants.some(v => v.active && v.stock < 1)), [list]);
+  const alerted = useRef(false); // once per visit to Inventory, not again after every stock edit
   useEffect(() => {
-    if (!list || !needs.length) return;
+    if (!list || alerted.current) return; alerted.current = true;
+    if (!needs.length) return;
     const a = readAlerts(); if (!a.on) return; // switched off in Settings → Stock alerts: no window, no sound
     setAlerts(true); if (a.sound) beep();
   }, [list]); // eslint-disable-line react-hooks/exhaustive-deps
