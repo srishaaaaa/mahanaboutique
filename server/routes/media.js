@@ -4,7 +4,12 @@ import { one, rows } from '../db/index.js';
 import { HttpError, wrap } from '../lib/http.js';
 import { audit } from '../lib/orders.js';
 
-const MAX_BYTES = 4 * 1024 * 1024; // stays under typical serverless request limits
+// Uploads live inside the database, so they are kept small: the database plan has little storage and pauses when it
+// runs out. Photos are shrunk in the browser to about 150 KB; videos are re-encoded there to a small 30-second clip.
+export const IMAGE_MAX = 400 * 1024;
+export const VIDEO_MAX = Math.round(2.5 * 1024 * 1024);
+export const TOTAL_MAX = 200 * 1024 * 1024; // all uploads together
+const mb = n => (n / 1048576).toFixed(n < 10 * 1048576 ? 1 : 0);
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 // Never trust the declared type: identify the image from its first bytes. SVG is deliberately not accepted.
@@ -23,6 +28,29 @@ export const imageUrl = z.string().max(500).refine(u => /^\/api\/media\/\d+$/.te
 const ref = id => `/api/media/${id}`;
 
 // Removes an uploaded file once nothing references it any more.
+// Every uploaded file some page still uses: any text or JSON column that mentions /api/media/<id>, except the audit
+// trail (which only records history). Files uploaded in the last hour are always kept (they may be about to be saved).
+const MEDIA_REF = /\/api\/media\/(\d+)/g;
+export async function usedMediaIds(db) {
+  const cols = await rows(db, `SELECT table_name AS t, column_name AS c FROM information_schema.columns
+    WHERE table_schema = current_schema() AND table_name NOT IN ('media_files', 'audit_events') AND data_type IN ('text', 'character varying', 'json', 'jsonb', 'ARRAY')`);
+  const q = x => '"' + String(x).replace(/"/g, '""') + '"';
+  const ids = new Set();
+  for (const { t, c } of cols) {
+    const found = await rows(db, `SELECT DISTINCT ${q(c)}::text AS v FROM ${q(t)} WHERE ${q(c)}::text LIKE '%/api/media/%'`);
+    for (const { v } of found) for (const m of String(v).matchAll(MEDIA_REF)) ids.add(Number(m[1]));
+  }
+  return ids;
+}
+export async function mediaUsage(db) {
+  const all = await rows(db, `SELECT id, bytes, mime, created_at > now() - interval '1 hour' AS fresh FROM media_files`);
+  const used = await usedMediaIds(db);
+  const sum = l => l.reduce((t, f) => t + Number(f.bytes), 0);
+  const unused = all.filter(f => !used.has(f.id) && !f.fresh);
+  return { usedBytes: sum(all), files: all.length, limitBytes: TOTAL_MAX, imageBytes: sum(all.filter(f => f.mime.startsWith('image/'))), videoBytes: sum(all.filter(f => f.mime.startsWith('video/'))),
+    unusedBytes: sum(unused), unusedFiles: unused.length, unusedIds: unused.map(f => f.id) };
+}
+
 async function dropIfOrphan(db, url) {
   const m = /^\/api\/media\/(\d+)$/.exec(url || ''); if (!m) return;
   const id = Number(m[1]);
@@ -88,13 +116,27 @@ export function mediaAdmin({ db, auth }) {
   const r = Router();
   const staff = auth.role('owner', 'admin');
 
-  r.post('/media', staff, express.raw({ type: ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'], limit: MAX_BYTES }), wrap(async (req, res) => {
-    if (!Buffer.isBuffer(req.body) || !req.body.length) throw new HttpError(400, 'Send the file as the request body (JPEG, PNG, WebP, MP4 or WebM, up to 4 MB)');
+  r.post('/media', staff, express.raw({ type: ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'], limit: VIDEO_MAX }), wrap(async (req, res) => {
+    if (!Buffer.isBuffer(req.body) || !req.body.length) throw new HttpError(400, `Send the file as the request body (JPEG, PNG or WebP up to ${IMAGE_MAX / 1024} KB, MP4 or WebM up to ${mb(VIDEO_MAX)} MB)`);
     const mime = sniff(req.body);
     if (!mime || mime !== req.get('content-type')?.split(';')[0]) throw new HttpError(400, 'That file is not a valid JPEG, PNG, WebP, MP4 or WebM file');
+    const video = mime.startsWith('video/');
+    if (!video && req.body.length > IMAGE_MAX) throw new HttpError(413, `Photos can be at most ${IMAGE_MAX / 1024} KB. This one is ${Math.round(req.body.length / 1024)} KB.`, 'too_large');
+    if (video && req.body.length > VIDEO_MAX) throw new HttpError(413, `Videos can be at most ${mb(VIDEO_MAX)} MB. This one is ${mb(req.body.length)} MB.`, 'too_large');
+    const total = Number((await one(db, 'SELECT COALESCE(SUM(bytes), 0)::bigint AS n FROM media_files'))?.n || 0);
+    if (total + req.body.length > TOTAL_MAX) throw new HttpError(409, `Photo and video storage is full (${mb(total)} of ${mb(TOTAL_MAX)} MB). Press "Free up space" in Reels & Gallery, or remove old reels and photos first.`, 'storage_full');
     const name = String(req.query.name || '').slice(0, 120) || null;
     const f = await one(db, 'INSERT INTO media_files (data, mime, bytes, original_name, created_by) VALUES ($1,$2,$3,$4,$5) RETURNING id, bytes', [req.body, mime, req.body.length, name, req.user.id]);
     res.status(201).json({ id: f.id, url: ref(f.id), bytes: f.bytes });
+  }));
+
+  // ---- storage: how much is used, and removing files nothing uses any more ----
+  r.get('/media/usage', staff, wrap(async (req, res) => { const { unusedIds, ...u } = await mediaUsage(db); res.json(u) }));
+  r.post('/media/cleanup', staff, wrap(async (req, res) => {
+    const u = await mediaUsage(db);
+    if (u.unusedIds.length) await db.query('DELETE FROM media_files WHERE id = ANY($1::int[])', [u.unusedIds]);
+    await audit(db, req.user.id, 'media.cleanup', 'media', 'all', { deleted: u.unusedIds.length, bytes: u.unusedBytes });
+    res.json({ deleted: u.unusedIds.length, freedBytes: u.unusedBytes });
   }));
 
   // ---- products: list + image gallery management ----

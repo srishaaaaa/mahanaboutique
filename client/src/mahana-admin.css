@@ -134,3 +134,10 @@ html body div.dpos-modal .dpos-sheet:has(.dpos-types) > .dpos-mhead { margin-top
 @media (max-width: 760px) { .ep2 .ep-top { grid-template-columns: auto minmax(0, 1fr) } .ep2 .ep-conn { grid-column: 1 / -1; justify-content: flex-start } .ep2 .ep-grid { grid-template-columns: 1fr } }
 @media (max-width: 520px) { .ep2 .ep-steps, .ep2 .dl-row2 { grid-template-columns: 1fr } .ep2 .ep-save .dpos-btn { width: 100% } }
 .dl-rules .dl-save { display: flex; justify-content: flex-end }
+
+/* Reels & Gallery: photo and video storage meter */
+.rl-store { display: grid; gap: 8px; margin: 0 0 18px; padding: 14px 16px; border-radius: 14px; background: #fff; border: 1px solid var(--d-line, #e3e2ef) }
+.rl-store-t { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap } .rl-store-t b { font-size: 13px; color: #1c284f } .rl-store-t span { font-size: 12px; color: #6b6672 }
+.rl-store-bar { height: 8px; border-radius: 99px; background: #efe9e4; overflow: hidden } .rl-store-bar i { display: block; height: 100%; border-radius: inherit; background: #1c284f; transition: width .4s }
+.rl-store.full .rl-store-bar i { background: #b3261e }
+.rl-store-a { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap } .rl-store-a .muted { max-width: 70ch }

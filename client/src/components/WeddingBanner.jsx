@@ -74,8 +74,6 @@ export default function WeddingBanner({ hero = false }) {
       <span className="hf-side hf-side-l" aria-hidden="true">Sarees · Lehengas · Custom tailoring</span>
       <span className="hf-side hf-side-r" aria-hidden="true">1°18′ N — 103°51′ E · Singapore</span>
       <span className="hf-index" aria-hidden="true"><i>01</i><em />Scroll to discover</span>
-      {/* wide screens: a soft arch behind the model */}
-      <span className="hf-arch" aria-hidden="true" />
 
       <figure className="hf-model"><span className="hf-arch-line" aria-hidden="true" />
         <picture>

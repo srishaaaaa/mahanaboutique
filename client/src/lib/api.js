@@ -34,16 +34,18 @@ export async function apiRetry(path, tries = 4) {
   }
 }
 
-const LIMIT = 3.9 * 1024 * 1024; // the API accepts up to 4 MB per image
-const TARGET = 800 * 1024; // photos are shrunk to about this size before upload (keeps the shop fast)
-const MAX_PICK = 15 * 1024 * 1024; // bigger originals are refused with a clear message
-const MAX_SIDE = 1600; // longest side in pixels
+// Uploads are stored inside the database, whose plan has little storage (it pauses when full), so everything is kept small.
+const LIMIT = 390 * 1024; // the API refuses photos over 400 KB
+const TARGET = 150 * 1024; // photos are shrunk to about this size before upload
+const MAX_PICK = 25 * 1024 * 1024; // bigger originals are refused with a clear message
+const MAX_SIDE = 1200; // longest side in pixels
 
 // The shape each kind of photo is shown in on the website (width / height). Photos are cropped to it on upload so every card lines up.
 export const RATIO = { product: 3 / 4, cover: 3 / 4 };
 
-// Shrinks photos in the browser before upload (keeps PNG/WebP transparency), then returns a Blob of about 800 KB or less.
-// With a ratio, the photo is cropped to that shape first: centred across, and a little towards the top on tall photos (faces and necklines stay in).
+// Shrinks photos in the browser before upload to WebP (keeps transparency) of about 150 KB, stepping the quality down and,
+// if that is not enough, the size too. With a ratio, the photo is cropped to that shape first: centred across, and a little
+// towards the top on tall photos (faces and necklines stay in).
 async function shrink(file, max = MAX_SIDE, ratio = null) {
   const ok = /^image\/(jpeg|png|webp)$/.test(file.type);
   if (!ok && !/^image\//.test(file.type) && !/\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name || '')) throw new Error('Please choose a photo (JPG, PNG or WebP).');
@@ -55,19 +57,65 @@ async function shrink(file, max = MAX_SIDE, ratio = null) {
     else { sh = Math.round(sw / ratio); sy = Math.round((bmp.height - sh) * 0.3) } // too tall: trim more from the bottom than the top
   }
   const cropped = sw !== bmp.width || sh !== bmp.height;
-  const scale = Math.min(1, max / Math.max(sw, sh));
+  let scale = Math.min(1, max / Math.max(sw, sh));
   if (ok && !cropped && scale === 1 && file.size <= TARGET) return file;
-  const c = document.createElement('canvas'); c.width = Math.round(sw * scale); c.height = Math.round(sh * scale);
-  c.getContext('2d').drawImage(bmp, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  const c = document.createElement('canvas');
   const toBlob = (type, q) => new Promise(r => c.toBlob(r, type, q));
-  const keepAlpha = file.type === 'image/png' || file.type === 'image/gif';
-  let blob = await toBlob(keepAlpha ? 'image/png' : 'image/jpeg', 0.86);
-  for (const q of [0.86, 0.76, 0.66, 0.56]) { // lighter and lighter until it is small enough
+  let blob = null;
+  for (let pass = 0; pass < 4; pass++) { // each pass draws a little smaller if the quality steps were not enough
+    c.width = Math.max(1, Math.round(sw * scale)); c.height = Math.max(1, Math.round(sh * scale));
+    c.getContext('2d').drawImage(bmp, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    for (const q of [0.8, 0.72, 0.64, 0.56, 0.48]) {
+      blob = await toBlob('image/webp', q);
+      if (!blob || blob.type !== 'image/webp') blob = await toBlob('image/jpeg', q); // browsers without WebP encoding
+      if (blob.size <= TARGET) break;
+    }
     if (blob.size <= TARGET) break;
-    blob = await toBlob(keepAlpha ? 'image/webp' : 'image/jpeg', q);
+    scale *= 0.8;
   }
   if (blob.size > LIMIT) throw new Error('That image is too large even after shrinking. Try a smaller one.');
   return blob;
+}
+
+// Videos are re-encoded in the browser to a small clip before upload: at most 30 seconds, 540 px on the long side and a
+// low bit rate, which keeps a reel around 1 to 2 MB. Clips already small enough are uploaded as they are.
+const VIDEO_LIMIT = 2.4 * 1024 * 1024, VIDEO_SECONDS = 30, VIDEO_SIDE = 540;
+export async function compressVideo(file, onProgress) {
+  const url = URL.createObjectURL(file);
+  try {
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+    await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error('This video cannot be read here. Please choose an MP4 or WebM file.')) });
+    const secs = Number.isFinite(v.duration) && v.duration > 0 ? Math.min(VIDEO_SECONDS, v.duration) : VIDEO_SECONDS;
+    if (file.size <= 1.2 * 1024 * 1024 && (v.duration || 0) <= VIDEO_SECONDS + 0.5) return file;
+    if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) throw new Error('This browser cannot shrink videos. Use Chrome or Edge, or keep the clip under 1 MB.');
+    const types = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+    const type = types.find(t => MediaRecorder.isTypeSupported(t)); if (!type) throw new Error('This browser cannot shrink videos. Use Chrome or Edge.');
+    const k = Math.min(1, VIDEO_SIDE / Math.max(v.videoWidth, v.videoHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k / 2) * 2; c.height = Math.round(v.videoHeight * k / 2) * 2;
+    const g = c.getContext('2d'); const stream = c.captureStream(24);
+    // keep the sound (quietly encoded) when the browser can hand it over
+    try { const src = v.captureStream ? v.captureStream() : v.mozCaptureStream?.(); src?.getAudioTracks().forEach(t => stream.addTrack(t)) } catch { /* silent clip */ }
+    const bits = Math.max(250000, Math.min(650000, Math.floor((VIDEO_LIMIT * 8 * 0.85) / secs) - 48000));
+    const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: bits, audioBitsPerSecond: 48000 });
+    const parts = []; rec.ondataavailable = e => e.data.size && parts.push(e.data);
+    const done = new Promise(ok => { rec.onstop = ok });
+    v.muted = false; v.volume = 0; // the sound track is only passed on while the element is not muted
+    v.currentTime = 0; await new Promise(ok => { v.onseeked = ok; setTimeout(ok, 400) });
+    rec.start(1000); await v.play().catch(async () => { v.muted = true; await v.play() }); // sound needs a recent tap; without it the clip is kept silent
+    // draw frames on a steady timer until the clip ends, reaches 30 s, or (safety) runs well past its length
+    await new Promise(ok => {
+      const t0 = performance.now(), stop = () => { clearInterval(timer); v.onended = null; ok() };
+      const timer = setInterval(() => {
+        g.drawImage(v, 0, 0, c.width, c.height); onProgress?.(Math.min(1, v.currentTime / secs));
+        if (v.ended || v.currentTime >= secs || performance.now() - t0 > (secs * 1.5 + 5) * 1000) stop();
+      }, 1000 / 24);
+      v.onended = stop;
+    });
+    v.pause(); rec.stop(); await done; stream.getTracks().forEach(t => t.stop());
+    const out = new Blob(parts, { type: type.split(';')[0] });
+    if (out.size > VIDEO_LIMIT) throw new Error(`Even after shrinking this video is ${(out.size / 1048576).toFixed(1)} MB. Please trim it to a shorter clip.`);
+    return out;
+  } finally { URL.revokeObjectURL(url) }
 }
 
 // Admin: uploads one image and returns { id, url, bytes }.
@@ -82,12 +130,12 @@ export async function uploadImage(file, ratio = null) {
   return d;
 }
 
-// Admin: uploads an image OR a short video (MP4/WebM up to 4 MB) and returns { id, url, bytes, video }.
-export async function uploadMedia(file) {
-  if (!/^video\/(mp4|webm)$/.test(file.type)) return { ...(await uploadImage(file)), video: false };
-  if (file.size > 3.9 * 1024 * 1024) throw new Error('Videos must be under 4 MB here. Trim or compress the clip, or paste a video link instead.');
+// Admin: uploads an image OR a video (shrunk first, see compressVideo) and returns { id, url, bytes, video }.
+export async function uploadMedia(file, onProgress) {
+  if (!/^video\//.test(file.type)) return { ...(await uploadImage(file)), video: false }; // any phone video (MP4, MOV, WebM): it is re-encoded first
+  const clip = await compressVideo(file, onProgress);
   const r = await fetch('/api/admin/media?name=' + encodeURIComponent(file.name || 'video'), {
-    method: 'POST', credentials: 'include', headers: { 'Content-Type': file.type, 'X-Requested-With': 'dhanya' }, body: file,
+    method: 'POST', credentials: 'include', headers: { 'Content-Type': clip.type, 'X-Requested-With': 'dhanya' }, body: clip,
   });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || 'Upload failed');
