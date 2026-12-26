@@ -415,7 +415,32 @@
   .pdp .pdp-info .eyebrow { font-size: 10px !important }
 }
 @media (max-width: 699px) { .pdp-wrap .sticky-buy button.sb-wish { background: #fff !important; border: 1.5px solid #16203f !important; color: #16203f !important; margin-left: 0 !important; flex: 1; padding: 0 8px !important; letter-spacing: 0 !important } .pdp-wrap .sticky-buy button.sb-wish.on { background: #f3e1ea !important } .pdp .stage-count, .pdp .stage-count * { color: #fff !important; font-weight: 700 } }
-.co-paybox, .co-ship { display: none }
+.co-ship { display: none }
+/* Payment box (all screen sizes): PayNow and cards with the accepted banks / card brands */
+.co-paybox { display: block; margin: 14px 0 12px; padding: 4px 14px 10px; border-radius: 14px; background: #fff; border: 1px solid rgba(28, 40, 79, .12) }
+.co-pb-h { display: block; margin: 10px 0 4px; font-size: 13px; font-weight: 800; color: #1c284f }
+.co-paybox > div { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 0 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(28, 40, 79, .08) }
+.co-paybox > div:last-of-type { border-bottom: 0 }
+.co-paybox > div i { grid-row: span 3; align-self: start; margin-top: 2px; width: 18px; height: 18px; color: #a75840; font-style: normal }
+.co-paybox > div i::before { content: '✓'; font-weight: 800; font-size: 14px }
+.co-paybox > div b { font-size: 13px; color: #1c284f }
+.co-paybox > div small { font-size: 11px; color: #7a7e8a }
+.co-pb-note { margin: 8px 0 0; font-size: 11px; color: #7a7e8a }
+.co-brands { grid-column: 2; display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0 0; padding: 0; list-style: none }
+.co-brands li { display: inline-flex; align-items: center; justify-content: center; gap: 0; min-width: 40px; height: 24px; padding: 0 7px; border: 1px solid rgba(28, 40, 79, .14); border-radius: 5px; background: #fff; font: 800 10px/1 system-ui, sans-serif; letter-spacing: .02em; white-space: nowrap }
+.co-brands .cb-paynow { color: #7c1a78 }
+.co-brands .cb-paylah { color: #e60012; font-style: italic }
+.co-brands .cb-uob { color: #0b3b8c }
+.co-brands .cb-ocbc { color: #e2231a }
+.co-brands .cb-citi { color: #056dae; font-size: 12px; text-transform: lowercase }
+.co-brands .cb-sc { color: #0473ea }
+.co-brands .cb-gpay { color: #3c4043 }
+.co-brands .cb-visa { color: #1a1f71; font-style: italic; font-size: 11px; letter-spacing: .04em }
+.co-brands .cb-mc em { width: 13px; height: 13px; border-radius: 50%; background: #eb001b }
+.co-brands .cb-mc em + em { margin-left: -5px; background: #f79e1b; mix-blend-mode: multiply }
+.co-brands .cb-jcb { color: #0e4c96; font-style: italic }
+.co-brands .cb-up { color: #fff; background: linear-gradient(90deg, #e21836 0 34%, #00447c 34% 67%, #007b84 67%); border-color: transparent }
+.co-brands .cb-amex { color: #fff; background: #2e77bc; border-color: #2e77bc }
 @media (max-width: 699px) {
   body:has(.checkout) { background: linear-gradient(180deg, var(--app-bg), var(--app-bg2)) fixed !important }
   body:has(.checkout) main.page { background: transparent !important }
@@ -427,9 +452,6 @@
   .co-pb-h { display: block; margin: 10px 0 6px; font-size: 13px; font-weight: 800; color: var(--app-ink) }
   .checkout.co2 .field span { color: #5a5e6b !important; font-size: 11px !important; letter-spacing: .06em }
   .checkout.co2 .field input, .checkout.co2 .field select { background: #fff !important; border: 1px solid rgba(32, 47, 96, .18) !important; border-radius: 10px !important; height: 44px; color: var(--app-ink) !important; padding: 0 12px !important }
-  .co-paybox { display: block; margin: 14px 0 12px; padding: 4px 12px 10px; border-radius: 14px; background: #fff; border: 1px solid rgba(32, 47, 96, .12) }
-  .co-paybox > div { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 0 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(32, 47, 96, .08) }
-  .co-paybox > div i { grid-row: span 2; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #a75840; box-shadow: inset 0 0 0 3px #fff; background: #a75840 }
   .co-paybox > div b { font-size: 13px; color: var(--app-ink) }
   .co-paybox > div small { font-size: 11px; color: #7a7e8a }
   .co-pb-note { margin: 8px 0 0; font-size: 11px; color: #7a7e8a }

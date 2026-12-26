@@ -7,6 +7,12 @@ import ProductCard from '../components/ProductCard3D';
 import { BagLines, BagTotals, ShippingNote } from '../components/CartDrawer';
 import InvoiceDownload from '../components/InvoiceDownload';
 import GoogleSignIn from '../components/GoogleSignIn';
+
+// Shown in the checkout's payment box; HitPay's own page lists what is actually switched on for the shop.
+const PAY_METHODS = [
+  { t: 'PayNow', s: 'Scan the QR with any Singapore bank app', brands: [['paynow', 'PayNow'], ['paylah', 'DBS PayLah!'], ['uob', 'UOB'], ['ocbc', 'OCBC'], ['citi', 'citi'], ['sc', 'SC'], ['gpay', 'G Pay']] },
+  { t: 'Credit / Debit Card', s: 'Visa, Mastercard, JCB, UnionPay and American Express', brands: [['visa', 'VISA'], ['mc', 'Mastercard'], ['jcb', 'JCB'], ['up', 'UnionPay'], ['amex', 'AMEX']] },
+];
 import { ReviewModal } from '../components/CustomerReviews';
 
 export function Wishlist() {
@@ -178,7 +184,8 @@ export function Checkout() {
         {cartInfo.hasIssues && <p role="alert" className="err">Some items in your bag are no longer available in the requested quantity. Please review your bag.</p>}
         {err && <p role="alert" className="err">{err}</p>}
         <div className="co-paybox" aria-label="Payment methods"><p className="co-pb-h">Payment Method</p>
-          {[['PayNow', 'Scan the QR with any Singapore bank app'], ['Credit / Debit Card', 'Visa · Mastercard']].map(([t, s2]) => <div key={t}><i aria-hidden="true" /><b>{t}</b><small>{s2}</small></div>)}
+          {PAY_METHODS.map(m => <div key={m.t}><i aria-hidden="true" /><b>{m.t}</b><small>{m.s}</small>
+            <ul className="co-brands" aria-label={`${m.t} accepted`}>{m.brands.map(([k, label]) => <li key={k} className={`cb-${k}`}>{k === 'mc' ? <><em /><em /></> : label}</li>)}</ul></div>)}
           <p className="co-pb-note">You choose the method on the secure HitPay page.</p></div>
         <button className="btn solid wide" disabled={busy || cartInfo.hasIssues}>{`PAY ${inr(cartInfo.total ?? bagSubtotal)}`}</button>
         <p className="muted small">You will pay on HitPay's secure page by PayNow or card. Totals and delivery are calculated on our server, and an order is confirmed only after HitPay confirms the payment.</p>
