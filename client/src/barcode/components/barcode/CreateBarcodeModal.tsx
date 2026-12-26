@@ -728,12 +728,12 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
           {/* TOP BAR */}
           <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 border-b border-black/10 bg-white shrink-0">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#F6E3B4] via-[#D4AF37] to-[#A88426] text-black shadow-md shadow-[#D4AF37]/20">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#c9897a] via-[#a65f4e] to-[#1c284f] text-white shadow-md shadow-[#c9897a]/20">
                 <ScanBarcode size={19} />
               </span>
               <div className="min-w-0">
-                <h2 className="text-lg font-black tracking-tight text-black leading-tight">Barcode Generator</h2>
-                <p className="text-[10px] font-semibold text-black/45 truncate">Design, queue and print product labels</p>
+                <h2 className="text-lg font-black tracking-tight text-[#1c284f] leading-tight">Barcode Generator</h2>
+                <p className="text-[10px] font-semibold text-[#1c284f]/45 truncate">Design, queue and print product labels</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -741,18 +741,18 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                 type="button"
                 onClick={() => setShowSettingsDrawer(true)}
                 title="Barcode Settings"
-                className="hidden sm:flex items-center gap-2 rounded-full border border-[#D4AF37]/50 bg-[#FBF3DE] pl-1.5 pr-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#F6E7BF] transition-colors cursor-pointer"
+                className="hidden sm:flex items-center gap-2 rounded-full border border-[#c9897a]/50 bg-[#f8ece8] pl-1.5 pr-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#8f5a4a] hover:bg-[#ead7d0] transition-colors cursor-pointer"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#A88426]"><Printer size={12} /></span>
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#a65f4e]"><Printer size={12} /></span>
                 {settings.printerType === 'label' ? 'Label Printer' : 'A4 Printer'}
-                <span className="h-3 w-px bg-[#A88426]/30" />
+                <span className="h-3 w-px bg-[#a65f4e]/30" />
                 {currentSizeConfig.widthMm}×{currentSizeConfig.heightMm} mm
               </button>
               <button
                 type="button"
                 onClick={() => setShowSettingsDrawer(true)}
                 title="Barcode Settings"
-                className="w-9 h-9 rounded-xl border border-black/10 bg-white hover:bg-[#FBF3DE] hover:border-[#D4AF37] flex items-center justify-center text-[#A88426] transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-xl border border-black/10 bg-white hover:bg-[#f8ece8] hover:border-[#c9897a] flex items-center justify-center text-[#a65f4e] transition-colors cursor-pointer"
               >
                 <Settings size={16} />
               </button>
@@ -760,7 +760,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="w-9 h-9 rounded-xl border border-black/10 bg-white hover:bg-[#A88426] hover:text-white flex items-center justify-center text-black transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-xl border border-black/10 bg-white hover:bg-[#1c284f] hover:text-white flex items-center justify-center text-[#1c284f] transition-colors cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -782,7 +782,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
               </div>
               <button
                 onClick={() => setStatusMessage(null)}
-                className="text-gray-500 hover:text-black font-semibold cursor-pointer"
+                className="text-gray-500 hover:text-[#1c284f] font-semibold cursor-pointer"
               >
                 ✕
               </button>
@@ -793,17 +793,17 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
           <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain bg-[#FCFBF7]">
             <div className="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-0 lg:min-h-full">
               {/* LEFT: PREVIEW STUDIO */}
-              <aside className="border-b lg:border-b-0 lg:border-r border-[#D4AF37]/25 bg-gradient-to-b from-[#FBF3DE] via-[#FDF9EF] to-white p-4 sm:p-5">
+              <aside className="border-b lg:border-b-0 lg:border-r border-[#c9897a]/25 bg-gradient-to-b from-[#f8ece8] via-[#fcf6f4] to-white p-4 sm:p-5">
                 <div className="lg:sticky lg:top-0 space-y-4">
                   <div className="flex items-center justify-between">
-                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#8A6A1E]">Live Label</p>
-                    <span className="rounded-full border border-[#D4AF37]/50 bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#8A6A1E]">
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#8f5a4a]">Live Label</p>
+                    <span className="rounded-full border border-[#c9897a]/50 bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#8f5a4a]">
                       {currentSizeConfig.widthMm} × {currentSizeConfig.heightMm} mm
                     </span>
                   </div>
 
                   <div
-                    className="relative flex min-h-[230px] flex-col items-center justify-center rounded-2xl border border-[#D4AF37]/40 bg-white p-4"
+                    className="relative flex min-h-[230px] flex-col items-center justify-center rounded-2xl border border-[#c9897a]/40 bg-white p-4"
                     style={{ backgroundImage: 'radial-gradient(rgba(168,132,38,0.18) 1px, transparent 1px)', backgroundSize: '14px 14px' }}
                   >
                     {(() => {
@@ -841,7 +841,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
 
                       return (
                         <div
-                          className="bg-white border border-black/10 rounded-lg shadow-[0_12px_30px_-12px_rgba(138,106,30,0.45)] flex flex-col items-center justify-center overflow-hidden"
+                          className="bg-white border border-black/10 rounded-lg shadow-[0_12px_30px_-12px_rgba(28,40,79,0.45)] flex flex-col items-center justify-center overflow-hidden"
                           style={{
                             width: `${previewWidthPx}px`,
                             height: `${previewHeightPx}px`,
@@ -865,7 +865,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                         </div>
                       )
                     })()}
-                    <p className="mt-3 text-center text-[10px] font-semibold text-black/45">
+                    <p className="mt-3 text-center text-[10px] font-semibold text-[#1c284f]/45">
                       {settings.printerType === 'label'
                         ? `Thermal roll · ${(currentSizeConfig.labelsPerRow || 1) > 1 ? `${currentSizeConfig.labelsPerRow} labels per row` : '1 label per row'}`
                         : 'Regular printer · A4 sheet layout'}
@@ -879,8 +879,8 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                       ['To Print', String(totalLabelsNeeded)],
                     ].map(([k, v]) => (
                       <div key={k} className="rounded-xl border border-black/10 bg-white py-2">
-                        <p className="text-base font-black text-black leading-none">{v}</p>
-                        <p className="mt-1 text-[8.5px] font-black uppercase tracking-wider text-[#A88426]">{k}</p>
+                        <p className="text-base font-black text-[#1c284f] leading-none">{v}</p>
+                        <p className="mt-1 text-[8.5px] font-black uppercase tracking-wider text-[#a65f4e]">{k}</p>
                       </div>
                     ))}
                   </div>
@@ -890,8 +890,8 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                     onClick={handleAddToQueue}
                     className={`w-full py-3.5 rounded-xl border text-[11px] font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                       isBarcodeAlreadyAssigned
-                        ? 'bg-[#FEF3C7] border-[#F59E0B]/40 text-[#92400E] cursor-not-allowed'
-                        : 'bg-gradient-to-r from-[#A88426] via-[#D4AF37] to-[#A88426] border-[#D4AF37] text-black hover:brightness-110 shadow-lg shadow-[#D4AF37]/30'
+                        ? 'bg-[#f8ece8] border-[#c9897a]/40 text-[#8f5a4a] cursor-not-allowed'
+                        : 'bg-[#1c284f] border-[#1c284f] text-white hover:brightness-110 shadow-lg shadow-[#c9897a]/30'
                     }`}
                   >
                     <Plus size={15} /> {isBarcodeAlreadyAssigned ? 'Barcode Already Exists' : 'Add to Print Queue'}
@@ -904,11 +904,11 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                 {/* PRODUCT */}
                 <section className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
                   <div className="mb-3 flex items-center justify-between gap-2">
-                    <h3 className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-black">
-                      <Package size={14} className="text-[#A88426]" /> Product
+                    <h3 className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-[#1c284f]">
+                      <Package size={14} className="text-[#a65f4e]" /> Product
                     </h3>
                     {selectedProduct && (
-                      <span className="truncate rounded-full bg-[#FBF3DE] px-2.5 py-0.5 text-[10px] font-black text-[#8A6A1E]">
+                      <span className="truncate rounded-full bg-[#f8ece8] px-2.5 py-0.5 text-[10px] font-black text-[#8f5a4a]">
                         {selectedProduct.name}
                       </span>
                     )}
@@ -932,12 +932,12 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                   )}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 first:mt-0">
                     <div className="relative" ref={dropdownRef}>
-                      <label className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
+                      <label className="block text-[9px] font-black uppercase tracking-wider text-[#1c284f] mb-1.5">
                         Item Name <span className="text-red-500">*</span>
                       </label>
                       <div
                         onClick={() => setDropdownOpen(true)}
-                        className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white flex items-center justify-between cursor-pointer focus-within:border-[#D4AF37] focus-within:ring-2 focus-within:ring-[#D4AF37]/20"
+                        className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white flex items-center justify-between cursor-pointer focus-within:border-[#c9897a] focus-within:ring-2 focus-within:ring-[#c9897a]/20"
                       >
                         <input
                           id="barcode-product-search"
@@ -949,7 +949,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                             setProductSearch(e.target.value)
                             setDropdownOpen(true)
                           }}
-                          className="w-full text-xs font-semibold text-black bg-transparent outline-none placeholder:font-medium placeholder:text-gray-400"
+                          className="w-full text-xs font-semibold text-[#1c284f] bg-transparent outline-none placeholder:font-medium placeholder:text-gray-400"
                         />
                         <ChevronDown size={14} className="text-gray-400 shrink-0" />
                       </div>
@@ -1006,7 +1006,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                       )}
                     </div>
                     <div>
-                      <label htmlFor="barcode-item-code" className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
+                      <label htmlFor="barcode-item-code" className="block text-[9px] font-black uppercase tracking-wider text-[#1c284f] mb-1.5">
                         Item Code <span className="text-red-500">*</span>
                       </label>
                       <div className="flex gap-2">
@@ -1018,12 +1018,12 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                           placeholder="Enter Item Code"
                           value={itemCode}
                           onChange={(e) => setItemCode(e.target.value)}
-                          className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-black outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
+                          className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-[#1c284f] outline-none focus:border-[#c9897a] focus:ring-2 focus:ring-[#c9897a]/20"
                         />
                         <button
                           type="button"
                           onClick={handleAssignCode}
-                          className="shrink-0 px-3.5 h-10 rounded-xl border border-[#D4AF37] bg-[#FBF3DE] text-[10px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors cursor-pointer"
+                          className="shrink-0 px-3.5 h-10 rounded-xl border border-[#c9897a] bg-[#f8ece8] text-[10px] font-black uppercase tracking-wider text-[#8f5a4a] hover:bg-[#a65f4e] hover:border-[#a65f4e] hover:text-white transition-colors cursor-pointer"
                         >
                           Assign Code
                         </button>
@@ -1032,9 +1032,9 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                   </div>
                   {/* If product has variants, show variant picker & Add All Variants button */}
                   {variants.length > 0 && (
-                    <div className="mt-3 p-3 bg-[#FBF3DE] border border-[#D4AF37]/50 rounded-xl space-y-2">
+                    <div className="mt-3 p-3 bg-[#f8ece8] border border-[#c9897a]/50 rounded-xl space-y-2">
                       <div className="flex items-center justify-between">
-                        <label className="text-[10px] font-black uppercase tracking-wider text-[#8A6A1E]">
+                        <label className="text-[10px] font-black uppercase tracking-wider text-[#8f5a4a]">
                           Select Variant / Size ({variants.length} available)
                         </label>
                         <button
@@ -1086,7 +1086,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                               })
                             }
                           }}
-                          className="px-2.5 py-1 rounded-lg border border-[#D4AF37] bg-white text-[10px] font-black uppercase tracking-wider text-[#8A6A1E] hover:bg-[#A88426] hover:border-[#A88426] hover:text-white transition-colors flex items-center gap-1 cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg border border-[#c9897a] bg-white text-[10px] font-black uppercase tracking-wider text-[#8f5a4a] hover:bg-[#a65f4e] hover:border-[#a65f4e] hover:text-white transition-colors flex items-center gap-1 cursor-pointer"
                         >
                           <Plus size={11} /> Add Unassigned Variants ({variants.filter(v => !v.barcode?.trim()).length})
                         </button>
@@ -1094,7 +1094,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                       <select
                         value={selectedVariant?.id || ''}
                         onChange={(e) => handleSelectVariant(e.target.value)}
-                        className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-black outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20"
+                        className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-[#1c284f] outline-none focus:border-[#c9897a] focus:ring-2 focus:ring-[#c9897a]/20"
                       >
                         {variants.map((v) => {
                           const hasVarBarcode = Boolean(v.barcode && v.barcode.trim())
@@ -1112,16 +1112,16 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
 
                 {/* LABEL TEXT */}
                 <section className="rounded-2xl border border-black/10 bg-white p-4 shadow-sm">
-                  <h3 className="mb-3 flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-black">
-                    <Type size={14} className="text-[#A88426]" /> Label Text
+                  <h3 className="mb-3 flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-[#1c284f]">
+                    <Type size={14} className="text-[#a65f4e]" /> Label Text
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-[150px_minmax(0,1fr)] gap-3">
                     <div>
-                      <label htmlFor="barcode-no-of-labels" className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">
+                      <label htmlFor="barcode-no-of-labels" className="block text-[9px] font-black uppercase tracking-wider text-[#1c284f] mb-1.5">
                         No of Labels <span className="text-red-500">*</span>
                       </label>
-                      <div className="flex h-10 items-center rounded-xl border border-black/10 bg-white focus-within:border-[#D4AF37] focus-within:ring-2 focus-within:ring-[#D4AF37]/20">
-                        <button type="button" aria-label="Fewer labels" onClick={() => setNoOfLabels(String(Math.max(1, (parseInt(noOfLabels || '0', 10) || 0) - 1)))} className="flex h-full w-9 items-center justify-center text-black/50 hover:text-[#A88426] cursor-pointer"><Minus size={13} /></button>
+                      <div className="flex h-10 items-center rounded-xl border border-black/10 bg-white focus-within:border-[#c9897a] focus-within:ring-2 focus-within:ring-[#c9897a]/20">
+                        <button type="button" aria-label="Fewer labels" onClick={() => setNoOfLabels(String(Math.max(1, (parseInt(noOfLabels || '0', 10) || 0) - 1)))} className="flex h-full w-9 items-center justify-center text-[#1c284f]/50 hover:text-[#a65f4e] cursor-pointer"><Minus size={13} /></button>
                         <input
                           id="barcode-no-of-labels"
                           name="noOfLabels"
@@ -1131,14 +1131,14 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                           placeholder="1"
                           value={noOfLabels}
                           onChange={(e) => setNoOfLabels(e.target.value.replace(/[^0-9]/g, ''))}
-                          className="w-full min-w-0 bg-transparent text-center text-sm font-black text-black outline-none"
+                          className="w-full min-w-0 bg-transparent text-center text-sm font-black text-[#1c284f] outline-none"
                         />
-                        <button type="button" aria-label="More labels" onClick={() => setNoOfLabels(String((parseInt(noOfLabels || '0', 10) || 0) + 1))} className="flex h-full w-9 items-center justify-center text-black/50 hover:text-[#A88426] cursor-pointer"><Plus size={13} /></button>
+                        <button type="button" aria-label="More labels" onClick={() => setNoOfLabels(String((parseInt(noOfLabels || '0', 10) || 0) + 1))} className="flex h-full w-9 items-center justify-center text-[#1c284f]/50 hover:text-[#a65f4e] cursor-pointer"><Plus size={13} /></button>
                       </div>
                     </div>
                     <div>
-                      <label htmlFor="barcode-header" className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">Header</label>
-                      <input id="barcode-header" name="barcodeHeader" type="text" placeholder="Enter Header" value={header} onChange={(e) => setHeader(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-black outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20" />
+                      <label htmlFor="barcode-header" className="block text-[9px] font-black uppercase tracking-wider text-[#1c284f] mb-1.5">Header</label>
+                      <input id="barcode-header" name="barcodeHeader" type="text" placeholder="Enter Header" value={header} onChange={(e) => setHeader(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-[#1c284f] outline-none focus:border-[#c9897a] focus:ring-2 focus:ring-[#c9897a]/20" />
                     </div>
                   </div>
                   <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1149,8 +1149,8 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                       ['line4', 'Line 4', line4, setLine4],
                     ] as const).map(([id, label, value, setter]) => (
                       <div key={id}>
-                        <label htmlFor={`barcode-${id}`} className="block text-[9px] font-black uppercase tracking-wider text-black mb-1.5">{label}</label>
-                        <input id={`barcode-${id}`} name={id} type="text" placeholder={`Enter ${label}`} value={value} onChange={(e) => setter(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-black outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20" />
+                        <label htmlFor={`barcode-${id}`} className="block text-[9px] font-black uppercase tracking-wider text-[#1c284f] mb-1.5">{label}</label>
+                        <input id={`barcode-${id}`} name={id} type="text" placeholder={`Enter ${label}`} value={value} onChange={(e) => setter(e.target.value)} className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-[#1c284f] outline-none focus:border-[#c9897a] focus:ring-2 focus:ring-[#c9897a]/20" />
                       </div>
                     ))}
                   </div>
@@ -1159,17 +1159,17 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                 {/* PRINT QUEUE */}
                 <section className="rounded-2xl border border-black/10 bg-white shadow-sm overflow-hidden">
                   <div className="flex items-center justify-between gap-2 border-b border-black/10 px-4 py-3">
-                    <h3 className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-black">
-                      <ListChecks size={14} className="text-[#A88426]" /> Print Queue
-                      <span className="rounded-full bg-[#FBF3DE] px-2 py-0.5 text-[10px] text-[#8A6A1E]">{queue.length}</span>
+                    <h3 className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-[#1c284f]">
+                      <ListChecks size={14} className="text-[#a65f4e]" /> Print Queue
+                      <span className="rounded-full bg-[#f8ece8] px-2 py-0.5 text-[10px] text-[#8f5a4a]">{queue.length}</span>
                     </h3>
                     {queue.length > 0 && (
-                      <label className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-black cursor-pointer">
+                      <label className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#1c284f] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={queue.every((it) => it.selected)}
                           onChange={(e) => handleToggleSelectAll(e.target.checked)}
-                          className="accent-[#A88426] w-3.5 h-3.5 cursor-pointer"
+                          className="accent-[#a65f4e] w-3.5 h-3.5 cursor-pointer"
                         />
                         Select all
                       </label>
@@ -1178,11 +1178,11 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
 
                   {queue.length === 0 ? (
                     <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
-                      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-dashed border-[#D4AF37]/70 bg-[#FBF3DE] text-[#A88426]">
+                      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-dashed border-[#c9897a]/70 bg-[#f8ece8] text-[#a65f4e]">
                         <Sparkles size={20} />
                       </div>
-                      <p className="text-xs font-black text-black">Your print queue is empty</p>
-                      <p className="mt-1 text-[11px] text-black/45">Pick a product, set the label count and tap &ldquo;Add to Print Queue&rdquo;.</p>
+                      <p className="text-xs font-black text-[#1c284f]">Your print queue is empty</p>
+                      <p className="mt-1 text-[11px] text-[#1c284f]/45">Pick a product, set the label count and tap &ldquo;Add to Print Queue&rdquo;.</p>
                     </div>
                   ) : (
                     <div className="divide-y divide-black/5">
@@ -1193,20 +1193,20 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                               type="checkbox"
                               checked={item.selected}
                               onChange={(e) => handleUpdateQueueItem(item.id, 'selected', e.target.checked)}
-                              className="accent-[#A88426] w-4 h-4 shrink-0 cursor-pointer"
+                              className="accent-[#a65f4e] w-4 h-4 shrink-0 cursor-pointer"
                             />
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FBF3DE] text-[11px] font-black text-[#8A6A1E]">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f8ece8] text-[11px] font-black text-[#8f5a4a]">
                               {item.productName.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-xs font-black text-black">{item.productName}</p>
-                              <p className="truncate font-mono text-[10px] text-black">
+                              <p className="truncate text-xs font-black text-[#1c284f]">{item.productName}</p>
+                              <p className="truncate font-mono text-[10px] text-[#1c284f]">
                                 {item.barcodeValue} {item.variantName ? `· ${item.variantName}` : ''}
                               </p>
                             </div>
                             <div className="flex items-center gap-1.5">
-                              <span className="hidden sm:inline text-[9px] font-black uppercase tracking-wider text-black">Labels</span>
-                              <span className="flex w-14 h-8 items-center justify-center rounded-lg border border-[#D4AF37]/50 bg-[#FBF3DE] text-xs font-black text-black">
+                              <span className="hidden sm:inline text-[9px] font-black uppercase tracking-wider text-[#1c284f]">Labels</span>
+                              <span className="flex w-14 h-8 items-center justify-center rounded-lg border border-[#c9897a]/50 bg-[#f8ece8] text-xs font-black text-[#1c284f]">
                                 {item.noOfLabels || 1}
                               </span>
                             </div>
@@ -1216,7 +1216,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                               <div
                                 key={k}
                                 title={item[k] || undefined}
-                                className={`flex h-8 min-w-0 items-center rounded-lg border border-black/5 bg-black/[0.03] px-2 text-[11px] font-semibold select-none ${item[k] ? 'text-black' : 'text-black/30'}`}
+                                className={`flex h-8 min-w-0 items-center rounded-lg border border-black/5 bg-black/[0.03] px-2 text-[11px] font-semibold select-none ${item[k] ? 'text-[#1c284f]' : 'text-[#1c284f]/30'}`}
                               >
                                 <span className="truncate">{item[k] || (k === 'header' ? 'Header' : `Line ${k.slice(-1)}`)}</span>
                               </div>
@@ -1228,7 +1228,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                   )}
 
                   {queue.length > 0 && (
-                    <div className="flex items-center justify-between border-t border-[#D4AF37]/30 bg-[#FBF3DE] px-4 py-2.5 text-[11px] font-bold text-[#8A6A1E]">
+                    <div className="flex items-center justify-between border-t border-[#c9897a]/30 bg-[#f8ece8] px-4 py-2.5 text-[11px] font-bold text-[#8f5a4a]">
                       <span className="flex items-center gap-1.5"><Info size={14} /> {totalLabelsNeeded} labels needed</span>
                       <span>{queue.filter((i) => i.selected).length} of {queue.length} selected</span>
                     </div>
@@ -1243,7 +1243,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-2.5 py-1.5 sm:px-5 sm:py-2.5 rounded-xl border border-black/10 text-[11px] font-black uppercase tracking-wider text-black hover:bg-black/5 transition-colors cursor-pointer shrink-0"
+              className="px-2.5 py-1.5 sm:px-5 sm:py-2.5 rounded-xl border border-black/10 text-[11px] font-black uppercase tracking-wider text-[#1c284f] hover:bg-black/5 transition-colors cursor-pointer shrink-0"
             >
               Close
             </button>
@@ -1254,7 +1254,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                   type="checkbox"
                   checked={updateStock}
                   onChange={(e) => setUpdateStock(e.target.checked)}
-                  className="w-3.5 h-3.5 rounded border-gray-300 accent-[#A88426] focus:ring-[#D4AF37] cursor-pointer"
+                  className="w-3.5 h-3.5 rounded border-gray-300 accent-[#a65f4e] focus:ring-[#c9897a] cursor-pointer"
                 />
                 <span className="text-[11px] font-medium text-gray-700 select-none hidden sm:inline">
                   Update Stock
@@ -1268,7 +1268,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowSheetPreviewModal(true)}
-                  className="px-2.5 py-1.5 sm:px-5 sm:py-2.5 rounded-xl border-2 border-[#A88426] bg-white text-[#A88426] text-[11px] font-black uppercase tracking-wider hover:bg-[#A88426]/10 transition-all cursor-pointer shrink-0"
+                  className="px-2.5 py-1.5 sm:px-5 sm:py-2.5 rounded-xl border-2 border-[#a65f4e] bg-white text-[#a65f4e] text-[11px] font-black uppercase tracking-wider hover:bg-[#a65f4e]/10 transition-all cursor-pointer shrink-0"
                 >
                   Preview
                 </button>
@@ -1278,7 +1278,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                 type="button"
                 onClick={handleGenerateAndCommitStock}
                 disabled={generating || queue.filter((it) => it.selected).length === 0}
-                className="px-2.5 py-1.5 sm:px-6 sm:py-2.5 rounded-xl bg-gradient-to-r from-[#A88426] via-[#D4AF37] to-[#A88426] border border-[#D4AF37] text-black text-[11px] font-black uppercase tracking-wider hover:brightness-110 transition-all shadow-md shadow-[#D4AF37]/30 flex items-center gap-1 sm:gap-2 cursor-pointer disabled:opacity-50 text-center justify-center shrink-0"
+                className="px-2.5 py-1.5 sm:px-6 sm:py-2.5 rounded-xl bg-[#1c284f] border border-[#1c284f] text-white text-[11px] font-black uppercase tracking-wider hover:brightness-110 transition-all shadow-md shadow-[#c9897a]/30 flex items-center gap-1 sm:gap-2 cursor-pointer disabled:opacity-50 text-center justify-center shrink-0"
               >
                 {generating ? (
                   <>

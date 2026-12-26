@@ -103,12 +103,12 @@ export const CreateCustomSizeModal: React.FC<CreateCustomSizeModalProps> = ({
       <div className="absolute inset-0" onClick={onClose} />
       <div className="relative z-10 bg-white rounded-none sm:rounded-2xl max-w-2xl w-full h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[90dvh] border-0 sm:border border-[#F3F4F6] shadow-2xl overflow-hidden flex flex-col">
         {/* Header - fixed top */}
-        <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-3.5 border-b border-[#D4AF37]/30 bg-gradient-to-br from-[#FBF3DE] via-white to-[#F6E7BF] text-black shrink-0">
-          <h3 className="text-xl font-black tracking-tight text-black">Create Custom Size</h3>
+        <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-3.5 border-b border-[#c9897a]/30 bg-gradient-to-br from-[#f8ece8] via-white to-[#ead7d0] text-[#1c284f] shrink-0">
+          <h3 className="text-xl font-black tracking-tight text-[#1c284f]">Create Custom Size</h3>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-xl border border-black/10 bg-white flex items-center justify-center text-black hover:bg-[#A88426] hover:text-white transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-xl border border-black/10 bg-white flex items-center justify-center text-[#1c284f] hover:bg-[#1c284f] hover:text-white transition-colors cursor-pointer"
           >
             <X size={16} />
           </button>
@@ -145,7 +145,7 @@ export const CreateCustomSizeModal: React.FC<CreateCustomSizeModalProps> = ({
                     placeholder="e.g. custom 50x38"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full h-9 px-3 rounded-xl border border-gray-300 bg-[#FAFAFA] text-xs font-medium text-gray-900 outline-none focus:border-[#D4AF37] focus:bg-white"
+                    className="w-full h-9 px-3 rounded-xl border border-gray-300 bg-[#FAFAFA] text-xs font-medium text-gray-900 outline-none focus:border-[#c9897a] focus:bg-white"
                   />
                 </div>
 
@@ -158,7 +158,7 @@ export const CreateCustomSizeModal: React.FC<CreateCustomSizeModalProps> = ({
                     name="labelsPerRow"
                     value={labelsPerRow}
                     onChange={(e) => setLabelsPerRow(Number(e.target.value))}
-                    className="w-full h-9 px-3 rounded-xl border border-gray-300 bg-[#FAFAFA] text-xs font-medium text-gray-900 outline-none focus:border-[#D4AF37] focus:bg-white"
+                    className="w-full h-9 px-3 rounded-xl border border-gray-300 bg-[#FAFAFA] text-xs font-medium text-gray-900 outline-none focus:border-[#c9897a] focus:bg-white"
                   >
                     <option value={1}>1</option>
                     <option value={2}>2</option>
@@ -179,7 +179,7 @@ export const CreateCustomSizeModal: React.FC<CreateCustomSizeModalProps> = ({
                     placeholder="50"
                     value={widthMm}
                     onChange={(e) => setWidthMm(e.target.value)}
-                    className="w-full h-9 px-3 rounded-xl border border-gray-300 bg-[#FAFAFA] text-xs font-medium text-gray-900 outline-none focus:border-[#D4AF37] focus:bg-white"
+                    className="w-full h-9 px-3 rounded-xl border border-gray-300 bg-[#FAFAFA] text-xs font-medium text-gray-900 outline-none focus:border-[#c9897a] focus:bg-white"
                   />
                 </div>
 
@@ -196,7 +196,7 @@ export const CreateCustomSizeModal: React.FC<CreateCustomSizeModalProps> = ({
                     placeholder="38"
                     value={heightMm}
                     onChange={(e) => setHeightMm(e.target.value)}
-                    className="w-full h-9 px-3 rounded-xl border border-gray-300 bg-[#FAFAFA] text-xs font-medium text-gray-900 outline-none focus:border-[#D4AF37] focus:bg-white"
+                    className="w-full h-9 px-3 rounded-xl border border-gray-300 bg-[#FAFAFA] text-xs font-medium text-gray-900 outline-none focus:border-[#c9897a] focus:bg-white"
                   />
                 </div>
 
@@ -212,7 +212,7 @@ export const CreateCustomSizeModal: React.FC<CreateCustomSizeModalProps> = ({
                     placeholder="2"
                     value={horizontalGapMm}
                     onChange={(e) => setHorizontalGapMm(e.target.value)}
-                    className="w-full h-9 px-3 rounded-xl border border-gray-300 bg-[#FAFAFA] text-xs font-medium text-gray-900 outline-none focus:border-[#D4AF37] focus:bg-white"
+                    className="w-full h-9 px-3 rounded-xl border border-gray-300 bg-[#FAFAFA] text-xs font-medium text-gray-900 outline-none focus:border-[#c9897a] focus:bg-white"
                   />
                   <p className="mt-1 text-[10px] text-gray-500 font-medium">
                     ℹ Use 0 when label size is configured in printer settings
@@ -232,7 +232,7 @@ export const CreateCustomSizeModal: React.FC<CreateCustomSizeModalProps> = ({
                     placeholder="0"
                     value={verticalGapMm}
                     onChange={(e) => setVerticalGapMm(e.target.value)}
-                    className="w-full h-9 px-3 rounded-xl border border-gray-300 bg-[#FAFAFA] text-xs font-medium text-gray-900 outline-none focus:border-[#D4AF37] focus:bg-white"
+                    className="w-full h-9 px-3 rounded-xl border border-gray-300 bg-[#FAFAFA] text-xs font-medium text-gray-900 outline-none focus:border-[#c9897a] focus:bg-white"
                   />
                   <p className="mt-1 text-[10px] text-gray-500 font-medium">
                     ℹ Die-cut gap between rows on the roll. Keep 0 if your printer detects the gap itself
@@ -310,7 +310,7 @@ export const CreateCustomSizeModal: React.FC<CreateCustomSizeModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-5 sm:px-6 py-2 rounded-xl bg-[#A88426] border border-[#A88426] text-white text-xs font-semibold uppercase tracking-[0.08em] hover:bg-[#8A6A1E] transition-all shadow-md cursor-pointer"
+              className="px-5 sm:px-6 py-2 rounded-xl bg-[#a65f4e] border border-[#a65f4e] text-white text-xs font-semibold uppercase tracking-[0.08em] hover:bg-[#8f5a4a] transition-all shadow-md cursor-pointer"
             >
               Save Custom Size
             </button>
