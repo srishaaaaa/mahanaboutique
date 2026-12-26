@@ -14,6 +14,8 @@ export interface LabelSizeConfig {
   heightMm: number
   horizontalGapMm: number
   isCustom?: boolean
+  /** Blank space after each row on the roll (die-cut gap), set when a custom size is created. */
+  verticalGapMm?: number
   /** Die-cut label sheet printed on a normal printer as whole A4 pages (not a roll) */
   sheet?: 'A4'
 }
@@ -22,6 +24,7 @@ export const DEFAULT_LABEL_SIZES: LabelSizeConfig[] = [
   { id: '1_35x22', name: '35 × 22 mm (Compact Tag)', labelsPerRow: 1, widthMm: 35, heightMm: 22, horizontalGapMm: 0 },
   { id: '2_38x25', name: '38 × 25 mm (Tag / Jewelry)', labelsPerRow: 1, widthMm: 38, heightMm: 25, horizontalGapMm: 0 },
   { id: '1_50x25', name: '50 × 25 mm (Standard Compact)', labelsPerRow: 1, widthMm: 50, heightMm: 25, horizontalGapMm: 0 },
+  { id: '1_50x30', name: '50 × 30 mm (Label Roll)', labelsPerRow: 1, widthMm: 50, heightMm: 30, horizontalGapMm: 0 },
   { id: '2_50x25', name: '50 × 38 mm (Retail Standard)', labelsPerRow: 1, widthMm: 50, heightMm: 38, horizontalGapMm: 0 },
   { id: '1_60x40', name: '60 × 40 mm (Shipping / Product)', labelsPerRow: 1, widthMm: 60, heightMm: 40, horizontalGapMm: 0 },
   { id: '1_100x50', name: '100 × 50 mm (Large Carton / Box)', labelsPerRow: 1, widthMm: 100, heightMm: 50, horizontalGapMm: 0 },
@@ -91,8 +94,19 @@ export interface BarcodeSettings {
   showCompanyName: boolean
   showItemName: boolean
   showDiscount: boolean
+  /** Turn the label on the page when the printer feeds labels sideways. 0 = as shown. */
+  labelRotation: 0 | 90 | 270
+  /** Fine tuning for the printer: shift the print (mm, right / down), side space (mm), barcode size (%). */
+  offsetXmm: number
+  offsetYmm: number
+  paddingMm: number
+  barcodeHeightPct: number
+  barcodeWidthPct: number
+  /** Blank gap between labels on the roll (mm); the printer feeds label + gap per label. */
+  labelGapMm: number
 }
 
+// The fine-tune defaults print exactly as before (no turn, no shift, no gap).
 export const DEFAULT_BARCODE_SETTINGS: BarcodeSettings = {
   printerType: 'label',
   selectedSizeId: '2_38x25',
@@ -100,6 +114,13 @@ export const DEFAULT_BARCODE_SETTINGS: BarcodeSettings = {
   showCompanyName: true,
   showItemName: true,
   showDiscount: false,
+  labelRotation: 0,
+  offsetXmm: 0,
+  offsetYmm: 0,
+  paddingMm: 1.6,
+  barcodeHeightPct: 100,
+  barcodeWidthPct: 100,
+  labelGapMm: 0,
 }
 
 const SETTINGS_KEY = 'mahana_barcode_settings'
@@ -148,6 +169,18 @@ export function saveStoredCustomSize(size: LabelSizeConfig): LabelSizeConfig[] {
   // also keep it on the server, so every device and every staff member sees the same custom sizes
   void api('/admin/pos/barcodes/sizes', { method: 'PUT', body: sizeBody(size) }).catch(() => {})
   return updated
+}
+
+/** Remove a custom size here and on the server (so it disappears on every device). */
+export function deleteStoredCustomSize(id: string): LabelSizeConfig[] {
+  const existing = getStoredCustomSizes().filter((s) => s.id !== id)
+  try {
+    localStorage.setItem(CUSTOM_SIZES_KEY, JSON.stringify(existing))
+  } catch (e) {
+    console.error('Failed to delete custom label size:', e)
+  }
+  void api(`/admin/pos/barcodes/sizes/${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {})
+  return existing
 }
 
 /** Pull the shared custom sizes from the server into the local cache (called when a barcode screen opens). */
