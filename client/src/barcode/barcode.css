@@ -1,7 +1,7 @@
 /* Barcode screens (ported from Mahalashmi). Everything is scoped under .bc; imported only by the lazy admin chunks that use barcodes. */
 .bc {
-  /* Mahana theme: the accent comes from the admin accent colour; the old black headers/buttons follow it */
-  --bc-ink: var(--d-acc, #1c284f);
+  /* black headers, buttons and label text (the barcode screens' own look), with Mahana's rose-gold accents */
+  --bc-ink: #111111;
   --bc-ink-2: color-mix(in srgb, var(--bc-ink) 82%, #000);
   --bc-gold: #e3b5a8;
   --bc-gold-soft: #ead7d0;
