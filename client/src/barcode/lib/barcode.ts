@@ -218,6 +218,8 @@ export interface BarcodeQueueItem {
   line3: string
   line4: string
   selected: boolean
+  /** Already had this barcode saved: the row only reprints its labels. */
+  existing?: boolean
 }
 
 export interface BarcodeRenderOptions {

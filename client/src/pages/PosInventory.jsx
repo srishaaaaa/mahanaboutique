@@ -14,8 +14,6 @@ import StockMovements, { downloadCsv } from '../components/StockMovements';
 // The barcode workspace (generator, label printing) is a separate lazy chunk with its own scoped styles.
 const loadBarcode = () => import('../barcode/entry');
 const BarcodeGenerator = lazy(() => loadBarcode().then(m => ({ default: m.BarcodeGenerator })));
-const PrintLabels = lazy(() => loadBarcode().then(m => ({ default: m.PrintLabels })));
-const labelOf = (p, v) => ({ name: p.name, variantName: [v.size, v.color].filter(x => x && x !== 'Default').join(' · '), barcode: v.barcode, price: v.price, stock: v.stock });
 
 const toPaise = s => { const n = Math.round(parseFloat(String(s || '').replace(/,/g, '')) * 100); return Number.isFinite(n) && n > 0 ? n : 0 };
 const dollars = p => (p / 100).toFixed(2).replace(/\.00$/, '');
@@ -99,7 +97,7 @@ function ProductsStock({ manager, stocker, slot }) {
   const { toast } = useApp();
   const [q, setQ] = useState(''); const [stock, setStock] = useState('all'); const [list, setList] = useState(null); const [cats, setCats] = useState([]);
   const [view, setView] = useState('grid'); const [alerts, setAlerts] = useState(false); const [sortBy, setSortBy] = useState('added'); const [catF, setCatF] = useState('all');
-  const [bcGen, setBcGen] = useState(false); const [bcPrint, setBcPrint] = useState(null); const [open, setOpen] = useState(null); const [modal, setModal] = useState(null); const [err, setErr] = useState(); const [nv, setNv] = useState({ size: '', color: '', sku: '', stock: '' });
+  const [bcGen, setBcGen] = useState(false); const [open, setOpen] = useState(null); const [modal, setModal] = useState(null); const [err, setErr] = useState(); const [nv, setNv] = useState({ size: '', color: '', sku: '', stock: '' });
   const load = useCallback(() => api('/admin/pos/products?q=' + encodeURIComponent(q)).then(r => { setList(r); setErr() }).catch(e => setErr(e.message)), [q]);
   useEffect(() => { const t = setTimeout(load, 200); return () => clearTimeout(t) }, [load]);
   useEffect(() => { api('/admin/pos/categories').then(setCats).catch(() => {}) }, []);
@@ -147,7 +145,7 @@ function ProductsStock({ manager, stocker, slot }) {
               <span className="inv-ph-act">{manager && <button type="button" aria-label={`Edit ${p.name}`} onClick={() => setModal({ t: 'edit', p })}><Icon n="edit" size={14} /></button>}{manager && <button type="button" aria-label={`Delete ${p.name}`} onClick={() => del(p)}><Icon n="trash" size={14} /></button>}</span></div>
             <div className="inv-info"><div className="inv-nm"><b>{p.name}</b></div><small>{p.category || 'Uncategorised'}{p.bestSeller ? ' · Best seller' : ''}</small>
               <div className="inv-cs"><span><em>Cost</em><b>{manager && p.costPrice ? inr(p.costPrice) : '—'}</b></span><span><em>Selling</em><b>{inr(p.price)}</b></span><span><em>Weight</em><b>{p.weightGrams ? `${p.weightGrams} g` : '—'}</b></span></div>
-              {(() => { const w = p.variants.filter(v => v.barcode); return <div className="inv-bcl">{w.length ? <span title={w.map(v => v.barcode).join(', ')}>{w.length === 1 ? w[0].barcode : `${w.length} of ${p.variants.length} sizes`}</span> : <span className="none">No barcode</span>}{w.length > 0 && <button type="button" aria-label={`Print barcode labels for ${p.name}`} title="Print barcode labels" onClick={() => setBcPrint(labelOf(p, w[0]))}><Icon n="printer" size={14} /></button>}</div> })()}
+              {(() => { const w = p.variants.filter(v => v.barcode); return <div className="inv-bcl">{w.length ? <span title={w.map(v => v.barcode).join(', ')}>{w.length === 1 ? w[0].barcode : `${w.length} of ${p.variants.length} sizes`}</span> : <span className="none">No barcode</span>}{w.length > 0 && <button type="button" aria-label={`Print barcode labels for ${p.name}`} title="Print barcode labels" onClick={() => setBcGen({ reprint: p.id })}><Icon n="printer" size={14} /></button>}</div> })()}
               <div className="inv-foot"><button type="button" className="inv-units" disabled={!stocker} onClick={() => setModal({ t: 'stock', p })} title="Adjust stock"><b>{p.stock}</b> units</button>
                 <small className={`inv-note ${st}`}>{st === 'out' ? 'Sold out' : st === 'low' ? `Low · reorder at ${lowOf(p)}` : 'In stock'}</small></div></div>
           </article>) })}</div>))}
@@ -191,8 +189,7 @@ function ProductsStock({ manager, stocker, slot }) {
               </div>)}
           </div>))}
       </section>}
-      {bcGen && <Suspense fallback={null}><BarcodeGenerator preselectedVariantId={null} onClose={() => setBcGen(false)} onSuccess={load} /></Suspense>}
-      {bcPrint && <Suspense fallback={null}><PrintLabels item={bcPrint} onClose={() => setBcPrint(null)} /></Suspense>}
+      {bcGen && <Suspense fallback={null}><BarcodeGenerator preselectedVariantId={null} reprintProductId={bcGen?.reprint} onClose={() => setBcGen(false)} onSuccess={load} /></Suspense>}
       {alerts && <AlertsModal list={list || []} canStock={stocker} onClose={() => setAlerts(false)} onDone={load} onEdit={manager ? p => { setAlerts(false); setModal({ t: 'edit', p }) } : null} />}
       {modal?.t === 'stock' && <StockModal product={list.find(x => x.id === modal.p.id) || modal.p} variantId={modal.vid} onClose={() => setModal(null)} onDone={stockDone} />}
       {modal?.t === 'edit' && <ProductEditor product={modal.p} categories={cats} onClose={() => setModal(null)} onDone={load} onPhotos={load} />}

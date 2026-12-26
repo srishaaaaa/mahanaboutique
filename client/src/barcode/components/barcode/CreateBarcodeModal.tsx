@@ -14,6 +14,7 @@ import {
   Type,
   ListChecks,
   Minus,
+  Tags,
 } from 'lucide-react'
 import {
   type BarcodeQueueItem,
@@ -26,7 +27,8 @@ import {
   buildA4SheetPages,
 } from '../../lib/barcode'
 import { BRAND_EN, BRAND_MONOGRAM } from '../../lib/brand'
-import { barcodeService } from '../../services/barcodeService'
+import { barcodeService, type BarcodeItem } from '../../services/barcodeService'
+import { ReprintLabelsPicker, type ReprintCount } from './ReprintLabelsPicker'
 import { fetchVariantsByProduct, type ProductVariant } from '../../services/variantService'
 import { syncCustomSizes } from '../../lib/barcode'
 import { useProductStore } from '../../store/store'
@@ -52,6 +54,10 @@ export interface CreateBarcodeModalProps {
   preselectedProductId?: number
   preselectedVariantId?: string | null
   onSuccess?: () => void
+  /** Sizes that already have a barcode, for printing their labels again. */
+  barcodedItems?: BarcodeItem[]
+  /** Open with every barcoded size of this product already in the queue (the printer button in Inventory). */
+  reprintProductId?: number
 }
 
 export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
@@ -61,6 +67,8 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
   preselectedProductId,
   preselectedVariantId,
   onSuccess,
+  barcodedItems = [],
+  reprintProductId,
 }) => {
   const fetchProducts = useProductStore((state) => state.fetchProducts)
 
@@ -68,6 +76,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
   const [settings, setSettings] = useState<BarcodeSettings>(getStoredBarcodeSettings())
   const [showSettingsDrawer, setShowSettingsDrawer] = useState(false)
   const [showSheetPreviewModal, setShowSheetPreviewModal] = useState(false)
+  const [showReprint, setShowReprint] = useState(false)
   const [updateStock, setUpdateStock] = useState(false)
   const [, setSizesTick] = useState(0)
   // shared custom label sizes come from the server; refresh the list whenever the Generator opens
@@ -77,13 +86,13 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
   useEffect(() => {
     if (!isOpen) return
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !showSettingsDrawer && !showSheetPreviewModal) {
+      if (e.key === 'Escape' && !showSettingsDrawer && !showSheetPreviewModal && !showReprint) {
         onClose()
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose, showSettingsDrawer, showSheetPreviewModal])
+  }, [isOpen, onClose, showSettingsDrawer, showSheetPreviewModal, showReprint])
 
   // Prevent background scrolling when modal is open
   useEffect(() => {
@@ -115,10 +124,59 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
 
   // Queue of items to generate (Bottom Table)
   const [queue, setQueue] = useState<BarcodeQueueItem[]>([])
+  const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+
+  // Sizes that already have a barcode go into the queue as reprints: their code is kept and nothing new is saved.
+  const reprintRow = (i: BarcodeItem, labels: number): BarcodeQueueItem => {
+    const price = i.price / 100
+    const size = i.variantName && i.variantName !== 'Default' ? i.variantName : ''
+    return {
+      id: `queue_${Date.now()}_${i.variantId}_${Math.random()}`,
+      productId: i.productId,
+      productName: i.name,
+      variantId: String(i.variantId),
+      variantName: size || undefined,
+      barcodeValue: String(i.barcode || '').trim(),
+      price,
+      costPrice: i.cost / 100,
+      noOfLabels: Math.max(1, labels),
+      header: header.trim() || BRAND_EN,
+      line1: i.name,
+      line2: size ? `Size: ${size}` : '',
+      line3: settings.showDiscount ? 'Discount: 0%' : `Price: $${price}`,
+      line4: line4.trim(),
+      selected: true,
+      existing: true,
+    }
+  }
+  const addReprints = (picked: BarcodeItem[], count: ReprintCount) => {
+    let updated = 0, total = 0
+    const next = [...queue]
+    for (const i of picked) {
+      if (!i.barcode) continue
+      total++
+      const labels = count.mode === 'stock' ? Math.max(1, i.stock) : count.n
+      const at = next.findIndex((r) => r.variantId === String(i.variantId))
+      if (at >= 0) { next[at] = { ...next[at], noOfLabels: labels, barcodeValue: i.barcode.trim(), existing: true }; updated++ }
+      else next.push(reprintRow(i, labels))
+    }
+    setQueue(next)
+    setShowReprint(false)
+    setStatusMessage({ type: 'success', text: `${total} item${total === 1 ? '' : 's'} with existing barcodes ready to print${updated ? ` (${updated} already in the queue, updated)` : ''}.` })
+  }
+  // Inventory's printer button: start with all of that product's barcoded sizes queued.
+  const reprintLoaded = useRef(false)
+  useEffect(() => {
+    if (reprintLoaded.current || !reprintProductId) return
+    const mine = barcodedItems.filter((i) => i.productId === reprintProductId && i.barcode)
+    if (!mine.length) return
+    reprintLoaded.current = true
+    addReprints(mine, { mode: 'fixed', n: 1 })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reprintProductId, barcodedItems])
 
   // Submission & Status
   const [generating, setGenerating] = useState(false)
-  const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   // Preview SVG Ref
   const previewSvgRef = useRef<SVGSVGElement>(null)
@@ -253,16 +311,11 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
       return
     }
 
-    // Check if item already has a barcode assigned in stock management
-    if (isBarcodeAlreadyAssigned) {
-      setStatusMessage({
-        type: 'error',
-        text: `Barcode already exists for this item (${assignedBarcode}). Please check in Stock Management.`,
-      })
-      return
-    }
+    // An item that already has a barcode keeps it: its labels are printed again and nothing new is saved.
+    const reprint = isBarcodeAlreadyAssigned
+    const code = (reprint ? assignedBarcode : itemCode.trim()) || ''
 
-    if (!itemCode.trim()) {
+    if (!code) {
       setStatusMessage({ type: 'error', text: 'Item Code / Barcode is required' })
       return
     }
@@ -276,12 +329,12 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
 
     const variantId = selectedVariant?.id || null
     const codeInQueue = queue.find(
-      (it) => it.barcodeValue.trim().toUpperCase() === itemCode.trim().toUpperCase() && !(it.productId === selectedProduct.id && (it.variantId || null) === variantId)
+      (it) => it.barcodeValue.trim().toUpperCase() === code.toUpperCase() && !(it.productId === selectedProduct.id && (it.variantId || null) === variantId)
     )
     if (codeInQueue) {
       setStatusMessage({
         type: 'error',
-        text: `Barcode ${itemCode.trim()} is already used for ${codeInQueue.productName}${codeInQueue.variantName ? ` - ${codeInQueue.variantName}` : ''} in the queue. Click "Assign Code" for a new one.`,
+        text: `Barcode ${code} is already used for ${codeInQueue.productName}${codeInQueue.variantName ? ` - ${codeInQueue.variantName}` : ''} in the queue. ${reprint ? '' : 'Click "Assign Code" for a new one.'}`,
       })
       return
     }
@@ -293,7 +346,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
       setQueue((prev) =>
         prev.map((it) =>
           it.id === existingRow.id
-            ? { ...it, barcodeValue: itemCode.trim(), noOfLabels: finalLabels, header: header.trim(), line1: line1.trim(), line2: line2.trim(), line3: line3.trim(), line4: line4.trim() }
+            ? { ...it, barcodeValue: code, existing: reprint, noOfLabels: finalLabels, header: header.trim(), line1: line1.trim(), line2: line2.trim(), line3: line3.trim(), line4: line4.trim() }
             : it
         )
       )
@@ -308,7 +361,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
       productName: selectedProduct.name,
       variantId: selectedVariant?.id || null,
       variantName: selectedVariant?.variantName || undefined,
-      barcodeValue: itemCode.trim(),
+      barcodeValue: code,
       price: selectedVariant?.price || selectedProduct.price,
       costPrice: selectedProduct.cost_price || 0,
       noOfLabels: finalLabels,
@@ -318,10 +371,11 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
       line3: line3.trim(),
       line4: line4.trim(),
       selected: true,
+      existing: reprint,
     }
 
     setQueue((prev) => [...prev, newItem])
-    setStatusMessage(null)
+    setStatusMessage(reprint ? { type: 'success', text: `${selectedProduct.name}${selectedVariant ? ` - ${selectedVariant.variantName}` : ''} already has barcode ${code}: added to print its labels again.` } : null)
     showQueueRow(newItem.id)
 
     // Reset some inputs for rapid entry
@@ -358,6 +412,8 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
 
     try {
       for (const item of selectedItems) {
+        // Reprints already have their barcode saved; they only touch the server when stock is being added.
+        if (item.existing && !updateStock) continue
         await barcodeService.receiveStockWithBarcode({
           product_id: item.productId,
           variant_id: item.variantId || null,
@@ -369,13 +425,15 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
         })
       }
 
-      await fetchProducts(true)
+      const fresh = selectedItems.filter((it) => !it.existing).length
+      const again = selectedItems.length - fresh
+      if (fresh || updateStock) await fetchProducts(true)
       setStatusMessage({
         type: 'success',
-        text: `Successfully generated barcodes for ${selectedItems.length} items (${totalLabelsNeeded} labels)${updateStock ? ' and updated stock' : ''}!`,
+        text: `${[fresh ? `Generated barcodes for ${fresh} item${fresh === 1 ? '' : 's'}` : '', again ? `${fresh ? 'reprinting' : 'Reprinting'} ${again} existing barcode${again === 1 ? '' : 's'}` : ''].filter(Boolean).join(', ')} (${totalLabelsNeeded} labels)${updateStock ? ' and updated stock' : ''}.`,
       })
 
-      onSuccess?.()
+      if (fresh || updateStock) onSuccess?.()
       setShowSheetPreviewModal(true)
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to receive stock with barcodes'
@@ -739,9 +797,20 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                onClick={() => setShowReprint(true)}
+                title="Print labels for items that already have a barcode"
+                className="flex items-center gap-1.5 h-9 rounded-xl border border-[#1c284f]/15 bg-white px-2.5 sm:px-3 text-[10px] font-black uppercase tracking-wider text-[#1c284f] hover:bg-[#1c284f] hover:text-white transition-colors cursor-pointer"
+              >
+                <Tags size={14} />
+                <span className="hidden md:inline">Labels for Generated Barcodes</span>
+                <span className="md:hidden">Reprint</span>
+                {barcodedItems.length > 0 && <span className="rounded-full bg-[#f8ece8] px-1.5 text-[9px] text-[#8f5a4a]">{barcodedItems.length}</span>}
+              </button>
+              <button
+                type="button"
                 onClick={() => setShowSettingsDrawer(true)}
                 title="Barcode Settings"
-                className="hidden sm:flex items-center gap-2 rounded-full border border-[#c9897a]/50 bg-[#f8ece8] pl-1.5 pr-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#8f5a4a] hover:bg-[#ead7d0] transition-colors cursor-pointer"
+                className="hidden lg:flex items-center gap-2 rounded-full border border-[#c9897a]/50 bg-[#f8ece8] pl-1.5 pr-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#8f5a4a] hover:bg-[#ead7d0] transition-colors cursor-pointer"
               >
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#a65f4e]"><Printer size={12} /></span>
                 {settings.printerType === 'label' ? 'Label Printer' : 'A4 Printer'}
@@ -1016,25 +1085,31 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                           type="text"
                           required
                           placeholder="Enter Item Code"
-                          value={itemCode}
+                          value={assignedBarcode || itemCode}
+                          readOnly={isBarcodeAlreadyAssigned}
+                          title={isBarcodeAlreadyAssigned ? 'This item already has a barcode; its labels will be printed again' : undefined}
                           onChange={(e) => setItemCode(e.target.value)}
-                          className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white text-xs font-semibold text-[#1c284f] outline-none focus:border-[#c9897a] focus:ring-2 focus:ring-[#c9897a]/20"
+                          className="w-full h-10 px-3 rounded-xl border border-black/10 bg-white read-only:bg-[#f8ece8] read-only:text-[#8f5a4a] text-xs font-semibold text-[#1c284f] outline-none focus:border-[#c9897a] focus:ring-2 focus:ring-[#c9897a]/20"
                         />
                         <button
                           type="button"
                           onClick={handleAssignCode}
-                          className="shrink-0 px-3.5 h-10 rounded-xl border border-[#c9897a] bg-[#f8ece8] text-[10px] font-black uppercase tracking-wider text-[#8f5a4a] hover:bg-[#a65f4e] hover:border-[#a65f4e] hover:text-white transition-colors cursor-pointer"
+                          disabled={isBarcodeAlreadyAssigned}
+                          className="disabled:opacity-40 disabled:pointer-events-none shrink-0 px-3.5 h-10 rounded-xl border border-[#c9897a] bg-[#f8ece8] text-[10px] font-black uppercase tracking-wider text-[#8f5a4a] hover:bg-[#a65f4e] hover:border-[#a65f4e] hover:text-white transition-colors cursor-pointer"
                         >
                           Assign Code
                         </button>
                       </div>
+                      {isBarcodeAlreadyAssigned && (
+                        <p className="mt-1 text-[10px] font-semibold text-[#8f5a4a]">Already has a barcode. Add to queue to print its labels again.</p>
+                      )}
                     </div>
                   </div>
                   {/* If product has variants, show variant picker & Add All Variants button */}
                   {variants.length > 0 && (
                     <div className="mt-3 p-3 bg-[#f8ece8] border border-[#c9897a]/50 rounded-xl space-y-2">
-                      <div className="flex items-center justify-between">
-                        <label className="text-[10px] font-black uppercase tracking-wider text-[#8f5a4a]">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label className="text-[10px] font-black uppercase tracking-wider text-[#8f5a4a] mr-auto">
                           Select Variant / Size ({variants.length} available)
                         </label>
                         <button
@@ -1090,6 +1165,19 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                         >
                           <Plus size={11} /> Add Unassigned Variants ({variants.filter(v => !v.barcode?.trim()).length})
                         </button>
+                        {variants.some((v) => v.barcode?.trim()) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!selectedProduct) return
+                              const mine = barcodedItems.filter((i) => i.productId === selectedProduct.id && i.barcode)
+                              addReprints(mine, { mode: 'fixed', n: parseInt(noOfLabels, 10) || 1 })
+                            }}
+                            className="px-2.5 py-1 rounded-lg border border-[#1c284f]/20 bg-white text-[10px] font-black uppercase tracking-wider text-[#1c284f] hover:bg-[#1c284f] hover:text-white transition-colors flex items-center gap-1 cursor-pointer"
+                          >
+                            <Tags size={11} /> Reprint Barcoded Sizes ({variants.filter((v) => v.barcode?.trim()).length})
+                          </button>
+                        )}
                       </div>
                       <select
                         value={selectedVariant?.id || ''}
@@ -1199,7 +1287,7 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
                               {item.productName.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-xs font-black text-[#1c284f]">{item.productName}</p>
+                              <p className="truncate text-xs font-black text-[#1c284f]">{item.productName}{item.existing && <span className="ml-1.5 rounded bg-[#1c284f] px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider text-white align-middle">Reprint</span>}</p>
                               <p className="truncate font-mono text-[10px] text-[#1c284f]">
                                 {item.barcodeValue} {item.variantName ? `· ${item.variantName}` : ''}
                               </p>
@@ -1282,14 +1370,14 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
               >
                 {generating ? (
                   <>
-                    <span className="w-3.5 h-3.5 border-2 border-black/30 border-t-black rounded-full animate-spin inline-block" />
+                    <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin inline-block" />
                     <span className="hidden sm:inline">Generating...</span>
                     <span className="sm:hidden">Gen...</span>
                   </>
                 ) : (
                   <>
                     <Printer size={14} className="shrink-0" />
-                    <span className="hidden sm:inline">Generate &amp; Print ({totalLabelsNeeded})</span>
+                    <span className="hidden sm:inline">{queue.some((it) => it.selected && !it.existing) ? 'Generate & Print' : 'Print Labels'} ({totalLabelsNeeded})</span>
                     <span className="sm:hidden">Print ({totalLabelsNeeded})</span>
                   </>
                 )}
@@ -1319,6 +1407,9 @@ export const CreateBarcodeModal: React.FC<CreateBarcodeModalProps> = ({
           onPrint={printQueueDirectly}
         />
       )}
+
+      {/* Labels for items that already have a barcode */}
+      <ReprintLabelsPicker isOpen={showReprint} items={barcodedItems} onClose={() => setShowReprint(false)} onAdd={addReprints} />
     </ModalPortal>
   )
 }

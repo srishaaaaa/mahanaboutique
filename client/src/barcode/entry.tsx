@@ -24,7 +24,7 @@ function useShopBrand() {
 export type { ScannedItemPayload }
 
 /** The "Add barcode" workspace: pick items, set label counts, assign codes, update stock, then print. */
-export function BarcodeGenerator({ onClose, onSuccess, preselectedVariantId = null }: { onClose: () => void; onSuccess?: () => void; preselectedVariantId?: number | null }) {
+export function BarcodeGenerator({ onClose, onSuccess, preselectedVariantId = null, reprintProductId }: { onClose: () => void; onSuccess?: () => void; preselectedVariantId?: number | null; reprintProductId?: number }) {
   useShopBrand()
   const [items, setItems] = useState<BarcodeItem[] | null>(null)
   useEffect(() => { void fetchBarcodeItems(true).then(setItems).catch(() => setItems([])) }, [])
@@ -38,9 +38,10 @@ export function BarcodeGenerator({ onClose, onSuccess, preselectedVariantId = nu
     return [...by.values()].sort((a, b) => a.name.localeCompare(b.name))
   }, [items])
   const pre = items?.find((i) => i.variantId === preselectedVariantId)
+  const barcoded = useMemo(() => (items || []).filter((i) => i.barcode && i.barcode.trim()), [items])
   if (!items) return null
   return (
-    <CreateBarcodeModal isOpen onClose={onClose} products={products} preselectedProductId={pre?.productId} preselectedVariantId={pre ? String(pre.variantId) : null} onSuccess={onSuccess} />
+    <CreateBarcodeModal isOpen onClose={onClose} products={products} preselectedProductId={pre?.productId} preselectedVariantId={pre ? String(pre.variantId) : null} onSuccess={onSuccess} barcodedItems={barcoded} reprintProductId={reprintProductId} />
   )
 }
 
