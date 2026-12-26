@@ -88,20 +88,28 @@ export async function compressVideo(file, onProgress) {
     const secs = Number.isFinite(v.duration) && v.duration > 0 ? Math.min(VIDEO_SECONDS, v.duration) : VIDEO_SECONDS;
     if (file.size <= 0.6 * 1024 * 1024 && (v.duration || 0) <= VIDEO_SECONDS + 0.5) return file;
     if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) throw new Error('This browser cannot shrink videos. Use Chrome or Edge, or keep the clip under 1 MB.');
-    const types = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+    // MP4 (H.264) first: it plays on every phone, iPhones included; WebM only where the browser cannot record MP4
+    const types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
     const type = types.find(t => MediaRecorder.isTypeSupported(t)); if (!type) throw new Error('This browser cannot shrink videos. Use Chrome or Edge.');
     const k = Math.min(1, VIDEO_SIDE / Math.max(v.videoWidth, v.videoHeight));
     const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k / 2) * 2; c.height = Math.round(v.videoHeight * k / 2) * 2;
-    const g = c.getContext('2d'); const stream = c.captureStream(20);
+    const g = c.getContext('2d');
+    v.muted = false; v.volume = 0; // the sound track is only passed on while the element is not muted
+    // start playing first and wait until frames really flow, then jump back to the start: recording a clip that is
+    // still buffering gives a black or frozen opening
+    await v.play().catch(async () => { v.muted = true; await v.play() }); // sound needs a recent tap; without it the clip is kept silent
+    await new Promise(ok => { const t0 = performance.now(); const w = () => (v.currentTime > 0.15 || performance.now() - t0 > 8000 ? ok() : setTimeout(w, 30)); w() });
+    v.currentTime = 0; await new Promise(ok => { v.onseeked = ok; setTimeout(ok, 1500) });
+    g.drawImage(v, 0, 0, c.width, c.height); // the first frame is on the canvas before the capture and recording start (else the clip opens black or late)
+    const stream = c.captureStream(20);
     // keep the sound (quietly encoded) when the browser can hand it over
     try { const src = v.captureStream ? v.captureStream() : v.mozCaptureStream?.(); src?.getAudioTracks().forEach(t => stream.addTrack(t)) } catch { /* silent clip */ }
     const bits = Math.max(180000, Math.min(400000, Math.floor((VIDEO_LIMIT * 8 * 0.8) / secs) - 32000));
-    const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: bits, audioBitsPerSecond: 32000 });
+    // a full picture every 2 s, so a low bit rate never smears one bad frame across the clip
+    const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: bits, audioBitsPerSecond: 32000, videoKeyFrameIntervalDuration: 2000 });
     const parts = []; rec.ondataavailable = e => e.data.size && parts.push(e.data);
     const done = new Promise(ok => { rec.onstop = ok });
-    v.muted = false; v.volume = 0; // the sound track is only passed on while the element is not muted
-    v.currentTime = 0; await new Promise(ok => { v.onseeked = ok; setTimeout(ok, 400) });
-    rec.start(1000); await v.play().catch(async () => { v.muted = true; await v.play() }); // sound needs a recent tap; without it the clip is kept silent
+    rec.start(1000); g.drawImage(v, 0, 0, c.width, c.height); // a frame at time 0, so the picture starts with the sound
     // draw frames on a steady timer until the clip ends, reaches 30 s, or (safety) runs well past its length
     await new Promise(ok => {
       const t0 = performance.now(), stop = () => { clearInterval(timer); v.onended = null; ok() };
