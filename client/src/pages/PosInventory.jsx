@@ -271,9 +271,9 @@ function ProductEditor({ product: start, categories, onClose, onDone, onPhotos }
         for (const file of files) { try { ups.push(await uploadImage(file.file, RATIO.product)) } catch (x) { throw new Error(`Photo “${file.file.name}” could not be uploaded: ${x.message}`) } }
         const base = slugify(f.name) || 'product';
         const rowsOk = vars.filter(v => v.size.trim() || v.stock || v.price || v.cost);
-        const list = (rowsOk.length ? rowsOk : [{ size: '', color: '', sku: '', stock: '' }]);
+        const list = (rowsOk.length ? rowsOk : [{ size: '', color: '', sku: '', stock: '', price: '', cost: '', weight: '', barcode: '' }]);
         const payload = slug => ({ slug, name: f.name.trim(), description: f.description.trim(), category: f.cat || undefined, price: priceP, ...(costP ? { cost_price: costP } : {}), gst_rate: +f.tax, status: f.status, featured: f.featured,
-          variants: list.map(v => ({ size: v.size.trim() || 'Free Size', color: v.color.trim() || 'Default', sku: (v.sku.trim() || `${slug}-${slugify(v.size) || 'free'}-${slugify(v.color) || 'default'}`).toUpperCase(), stock: rowStock(v), ...(v.weight !== '' && v.weight != null ? { weight: +v.weight } : {}), ...(toPaise(v.cost) ? { cost: toPaise(v.cost) } : {}), ...(v.barcode.trim() ? { barcode: v.barcode.trim() } : {}) })) });
+          variants: list.map(v => ({ size: v.size.trim() || 'Free Size', color: v.color.trim() || 'Default', sku: (v.sku.trim() || `${slug}-${slugify(v.size) || 'free'}-${slugify(v.color) || 'default'}`).toUpperCase(), stock: rowStock(v), ...(v.weight !== '' && v.weight != null ? { weight: +v.weight } : {}), ...(toPaise(v.cost) ? { cost: toPaise(v.cost) } : {}), ...(v.barcode?.trim() ? { barcode: v.barcode.trim() } : {}) })) });
         let made;
         try { made = await api('/admin/products', { method: 'POST', body: payload(base) }) }
         catch (x) { if (x.status !== 409) throw x; made = await api('/admin/products', { method: 'POST', body: payload(`${base}-${Math.random().toString(36).slice(2, 6)}`) }) }
