@@ -149,6 +149,14 @@ html body .msr-charge .msr-amt { position: relative !important; display: block !
 html body .msr-charge .msr-amt em { position: absolute !important; left: 12px !important; right: auto !important; top: 50% !important; bottom: auto !important; transform: translateY(-50%) !important; margin: 0 !important; font-size: 13px !important; font-weight: 800; opacity: 1 !important; color: #1c284f !important; pointer-events: none }
 html body .msr-charge .msr-amt input { display: block; width: 100% !important; height: 34px !important; margin: 0 !important; padding: 0 12px 0 26px !important }
 
-/* Bill Generated / Order Details windows: one font throughout (the admin's Poppins), no typewriter figures. */
-html body .dpos-sheet.dn, html body .dpos-sheet.dn * { font-family: 'Poppins', system-ui, sans-serif !important }
-html body .dpos-sheet.dn .mono, html body .dpos-sheet.dn .bsum b, html body .dpos-sheet.dn .dn-code { font-variant-numeric: tabular-nums }
+/* Edit bill: GST % and Qty boxes wide enough to read, numbers centred, no spinner arrows. */
+html body .dpos-modal .ei-items .ei-row.g, html body .dpos-modal .ei-items .ei-row.ei-new.g { grid-template-columns: minmax(0, 1fr) 64px 64px 92px 124px !important }
+html body .dpos-modal .ei-items .ei-row:not(.g), html body .dpos-modal .ei-items .ei-row.ei-new:not(.g) { grid-template-columns: minmax(0, 1fr) 64px 92px 124px !important }
+html body .dpos-modal .ei-items .ei-row > input { min-width: 0; padding: 4px 6px !important; text-align: center; font-size: 13px !important; -moz-appearance: textfield; appearance: textfield }
+html body .dpos-modal .ei-items .ei-row > input::-webkit-inner-spin-button, html body .dpos-modal .ei-items .ei-row > input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0 }
+html body .dpos-modal .ei-items .ei-head > span { text-align: center } html body .dpos-modal .ei-items .ei-head > span:first-child { text-align: left }
+html body .dpos-modal .ei-items .ei-head > span:last-child { text-align: right }
+
+/* As in Dhanya: the admin side uses one font family (Poppins) for everything, numbers and codes included (no serif, no monospace). */
+div.dpos, div.dpos *:not(svg):not(svg *), .dpos-modal, .dpos-modal *:not(svg):not(svg *) { font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif !important; font-style: normal }
+div.dpos .mono, div.dpos code, div.dpos .oid, div.dpos .stc-mono, div.dpos .sd-ref, div.dpos .cp-c, .dpos-modal .mono { font-variant-numeric: tabular-nums; letter-spacing: .02em; font-weight: 600 }

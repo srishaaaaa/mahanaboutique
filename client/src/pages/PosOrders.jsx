@@ -251,7 +251,6 @@ export function EditInvoice({ sale, onClose, onSaved }) {
             <label className="f">Name<input value={f.customerName} onChange={e => setF({ ...f, customerName: e.target.value })} /></label>
             <label className="f">Mobile<input inputMode="tel" value={f.customerPhone} onChange={e => setF({ ...f, customerPhone: e.target.value })} /></label>
             <label className="f">Bill date<input type="date" max={todayStr()} value={f.billDate} onChange={e => setF({ ...f, billDate: e.target.value || todayStr() })} /></label>
-            <label className="f">Address<input value={f.customerAddress} onChange={e => setF({ ...f, customerAddress: e.target.value })} /></label>
           </div>)}
           {canItems && sec('Add product', <div className="ei-add">
             <label className="ei-search"><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search name, colour or barcode…" aria-label="Search inventory to add an item" /></label>
