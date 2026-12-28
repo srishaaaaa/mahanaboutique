@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useApp } from '../context/App';
 import Modal from './Modal';
@@ -59,6 +59,7 @@ export function EasyParcelCard() {
               <label className="f">Postal code<input value={f.pickup.postcode} maxLength={10} inputMode="numeric" onChange={e => p('postcode', e.target.value.replace(/\D/g, ''))} placeholder="217701" /></label>
               <label className="f">City<input value={f.pickup.city || ''} maxLength={60} onChange={e => p('city', e.target.value)} placeholder="Singapore" /></label>
             </div>
+            <div className="ep-save"><button className="dpos-btn" disabled={busy}>{busy ? 'Saving…' : 'Save pickup details'}</button></div>
           </div>
           <div className="dl-box">
             <p className="dl-h">Usual parcel size <span>in cm</span></p>
@@ -71,7 +72,6 @@ export function EasyParcelCard() {
               <div className="ep-code"><code>{hook}</code><button type="button" className="dpos-btn ghost sm" onClick={() => copy(hook)}>Copy</button></div></div>}
           </div>
         </div>
-        <div className="ep-save"><button className="dpos-btn" disabled={busy}>{busy ? 'Saving…' : 'Save pickup details'}</button></div>
       </form>
     </section>
   );
@@ -106,5 +106,27 @@ export function ShipModal({ order, onClose, onDone }) {
           </>)}
       </div>
     </Modal>
+  );
+}
+
+// Delivery page: the latest courier bookings made from Online orders, with their courier, tracking number, label and status.
+export function RecentShipments() {
+  const [rows, setRows] = useState(null); const [err, setErr] = useState();
+  useEffect(() => { api('/admin/orders').then(list => setRows(list.filter(x => x.shipment).sort((a, b) => String(b.shipment.bookedAt || b.created_at).localeCompare(String(a.shipment.bookedAt || a.created_at))).slice(0, 8))).catch(e => setErr(e.message)) }, []);
+  const when = t => t ? new Date(t).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Singapore' }) : '';
+  return (
+    <section className="dpos-card ep-recent">
+      <div className="ep-rhead"><div><h2 style={{ margin: 0 }}><Icon n="truck" />Recent courier bookings</h2><p className="sub">Booked from Online orders with the truck button. Tracking updates on its own once the courier scans the parcel.</p></div>
+        <Link className="dpos-btn ghost sm" to="/admin/orders">Open online orders</Link></div>
+      {err ? <p className="dpos-err" role="alert">{err}</p> : !rows ? <p className="dpos-empty">Loading…</p> : !rows.length
+        ? <div className="ep-none"><Icon n="truck" size={22} /><div><b>No courier bookings yet</b><span>When an online order is paid, press the truck button on it in Online orders to compare courier prices and book a pickup.</span></div></div>
+        : <div className="ep-list">{rows.map(x => { const s = x.shipment; return (
+          <div className="ep-item" key={x.id}>
+            <div className="ep-i1"><b className="oid">{x.invoiceNo || x.order_number}</b><span>{x.customerName || x.name || x.email}</span></div>
+            <div className="ep-i2"><span>{s.courier || 'Courier'}</span><code>{s.awb || 'Awaiting AWB'}</code></div>
+            <div className="ep-i3"><span className={`ep-st ${/deliver/i.test(s.status || '') ? 'ok' : ''}`}>{s.status || 'booked'}</span><small>{when(s.bookedAt)}</small></div>
+            <div className="ep-i4">{s.tracking && <a className="dpos-btn ghost sm" href={s.tracking} target="_blank" rel="noopener noreferrer">Track</a>}{s.label && <a className="dpos-btn ghost sm" href={s.label} target="_blank" rel="noopener noreferrer">Label</a>}</div>
+          </div>) })}</div>}
+    </section>
   );
 }

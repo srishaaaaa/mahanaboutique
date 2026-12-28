@@ -193,7 +193,7 @@ export default function Product() {
           <section className="pdp-delivery" aria-labelledby="dr-h">
             <h3 id="dr-h">DELIVERY &amp; RETURNS</h3>
             <ul>
-              {dinfo?.productLines?.length ? dinfo.productLines.map(l => <li key={l}><PdpIcon n="truck" />{l}</li>) : <li><PdpIcon n="truck" />Delivery is charged by the weight of your bag{dinfo?.freeOver ? `, free on orders above ${inr(dinfo.freeOver)}` : ''}</li>}
+              {dinfo?.productLines?.length ? dinfo.productLines.map(l => <li key={l}><PdpIcon n="truck" />{l}</li>) : <li><PdpIcon n="truck" />Free delivery across Singapore</li>}
               {p.weightGrams ? <li><PdpIcon n="scale" />Weight of this piece: {p.weightGrams >= 1000 ? `${(p.weightGrams / 1000).toFixed(p.weightGrams % 1000 ? 2 : 0)} kg` : `${p.weightGrams} g`}</li> : null}
               <li><PdpIcon n="receipt" />{p.gst_rate > 0 ? `Price includes ${p.gst_rate}% GST, itemised at checkout and on your bill` : 'This piece carries no GST'}</li>
               <li><PdpIcon n="scissors" />Made-to-measure and altered garments are non-returnable</li>

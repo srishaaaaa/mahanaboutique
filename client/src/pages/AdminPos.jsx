@@ -14,7 +14,7 @@ import { billMessage } from '../lib/waMessage';
 import PosInventory from './PosInventory';
 import { StockAlertsCard } from '../components/PosSettingsParts';
 import { StaffAccessCard as StaffPermissionsCard } from './AdminStaff';
-import { EasyParcelCard } from '../components/EasyParcel';
+import { EasyParcelCard, RecentShipments } from '../components/EasyParcel';
 import PosExpenses from './PosExpenses';
 import PosCoupons from './PosCoupons';
 import PosMeasurements from './PosMeasurements';
@@ -722,44 +722,6 @@ function Customers({ manager }) {
 // ============================ coupons ============================
 
 
-// Delivery & Shipping Rules (laid out like Dhanya's): delivery regions, each with weight brackets and their fee, saved to
-// /admin/pos/delivery-rules in Mahana's format (regions -> tiers of minGrams / maxGrams / fee in cents), plus the other delivery settings.
-function DeliveryRulesCard() {
-  const { toast } = useApp();
-  const [r, setR] = useState(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState();
-  useEffect(() => {
-    api('/admin/pos/delivery-rules').then(x => setR({
-      ...x, freeOver: dollars(x.freeOver || 0), defaultWeightGrams: String(x.defaultWeightGrams ?? 500), productLines: (x.productLines || []).join('\n'),
-      regions: x.regions.map(g => ({ ...g, tiers: g.tiers.map(t => ({ minGrams: String(t.minGrams), maxGrams: t.maxGrams == null ? '' : String(t.maxGrams), fee: dollars(t.fee) })) })),
-    })).catch(e => setErr(e.message));
-  }, []);
-  if (!r) return err ? <p className="dpos-err" role="alert">{err}</p> : null;
-  const save = async e => {
-    e.preventDefault(); setBusy(true); setErr();
-    try {
-      const body = {
-        enabled: r.enabled, note: (r.note || '').trim(), landingText: (r.landingText || '').trim(), freeOver: toPaise(r.freeOver), defaultWeightGrams: Math.max(0, parseInt(r.defaultWeightGrams, 10) || 0),
-        productLines: r.productLines.split('\n').map(l => l.trim()).filter(Boolean),
-        regions: r.regions.map(g => ({ id: g.id, name: g.name.trim(), active: g.active, tiers: g.tiers.map(t => ({ minGrams: Math.max(0, parseInt(t.minGrams, 10) || 0), maxGrams: t.maxGrams.trim() === '' ? null : parseInt(t.maxGrams, 10) || 0, fee: toPaise(t.fee) })) })),
-      };
-      await api('/admin/pos/delivery-rules', { method: 'PUT', body }); toast('Delivery text saved.');
-    } catch (x) { setErr(x.issues?.[0]?.message || x.message) } finally { setBusy(false) }
-  };
-  return (
-    <form className="dpos-card dl-rules" onSubmit={save}>
-      <h2><Icon n="truck" />What customers see</h2>
-      <p className="sub dl-intro">Delivery lines shown on the bag, checkout, landing page and product pages.</p>
-      <div className="dl-box dl-copy">
-        <label className="f">Shipping note (bag and checkout)<textarea rows={3} maxLength={300} value={r.note || ''} onChange={e => setR({ ...r, note: e.target.value })} placeholder="e.g. Delivered within 3 to 5 working days across Singapore." /></label>
-        <label className="f">Landing page delivery line<textarea rows={3} maxLength={500} value={r.landingText || ''} onChange={e => setR({ ...r, landingText: e.target.value })} placeholder="e.g. Fast delivery: get your order within 3 to 5 days." /></label>
-        <label className="f dl-wide">Product page delivery lines (one per line)<textarea rows={3} value={r.productLines} onChange={e => setR({ ...r, productLines: e.target.value })} placeholder={'Standard delivery: 3 to 5 working days\nFree delivery over $150'} /></label>
-      </div>
-      <Err>{err}</Err>
-      <div className="dl-save"><button className="dpos-btn" disabled={busy}>{busy ? 'Saving…' : 'Save delivery text'}</button></div>
-    </form>
-  );
-}
-
 // Website on / off: when off, customers see "We are not currently taking orders" and checkout is refused by the server.
 function WebsiteSwitchCard() {
   const { toast, loadSite } = useApp();
@@ -866,15 +828,15 @@ export default function AdminPos() {
     measurements: <PosMeasurements />,
     orders: <OrderHistory manager={manager} tick={tick} openInvoice={openInvoice} onChanged={() => setTick(t => t + 1)} />,
     inventory: <PosInventory manager={manager} stocker={stocker} />, customers: <Customers manager={manager} />, coupons: <PosCoupons shop={shop} />,
-    expenses: <PosExpenses />, delivery: <div className="dl-page"><EasyParcelCard /><DeliveryRulesCard /></div>, settings: <Settings />,
+    expenses: <PosExpenses />, delivery: <div className="dl-page"><EasyParcelCard /><RecentShipments /></div>, settings: <Settings />,
   }[tab];
   const sub = {
     billing: 'Quick invoice generator · stock synced with the online store · for in-store (offline) and online-order billing', analytics: 'Real-time store & channel insights', advance: 'Manage deposits and collect balances', orders: 'Manage and track past invoices',
     measurements: 'Tailoring measurements for each saved bill',
     inventory: 'Manage products and stock — add, edit and adjust', customers: 'Customer names and mobile numbers', coupons: 'Create discount codes and send them to customers on WhatsApp. Applies to the product subtotal only.', birthdays: 'Customers to wish and reward',
-    expenses: 'Record spending by category and see your real net profit', delivery: 'Courier booking with EasyParcel and the delivery text customers see', settings: 'Stock alerts, store details and staff access',
+    expenses: 'Record spending by category and see your real net profit', delivery: 'Book couriers, print labels and track online orders with EasyParcel', settings: 'Stock alerts, store details and staff access',
   }[tab];
-  const title = { billing: 'POS Billing Panel', analytics: 'POS Analytics', orders: 'Order History', measurements: 'Measurements', inventory: 'Inventory', advance: 'Advance Orders', customers: 'Customers', coupons: 'Coupon Management', birthdays: 'Date of Birth', expenses: 'Expense Tracker', delivery: 'Delivery & Shipping Rules', settings: 'Settings' }[tab];
+  const title = { billing: 'POS Billing Panel', analytics: 'POS Analytics', orders: 'Order History', measurements: 'Measurements', inventory: 'Inventory', advance: 'Advance Orders', customers: 'Customers', coupons: 'Coupon Management', birthdays: 'Date of Birth', expenses: 'Expense Tracker', delivery: 'Delivery', settings: 'Settings' }[tab];
   return (
     <AdminShell title={title} sub={sub}>
       <Err>{err}</Err>

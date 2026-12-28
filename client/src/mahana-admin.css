@@ -205,3 +205,26 @@ html body div.dpos .ws-pill.off { background: #fde2e2; color: #b91c1c }
 }
 html body div.dpos .ws-card .ws-foot { grid-column: 1 } html body div.dpos .ws-card > .f { grid-column: 2; grid-row: 1 / span 2 }
 @media (max-width: 760px) { html body div.dpos .ws-card { grid-template-columns: 1fr } html body div.dpos .ws-card > .f { grid-column: 1; grid-row: auto } html body div.dpos .pset-cards { grid-template-columns: 1fr } }
+
+/* Delivery page: Save sits at the foot of the Pickup address box (no empty strip), and the Recent courier bookings card fills the page */
+html body div.dpos .ep2 .dl-box .ep-save { margin-top: auto; padding-top: 4px }
+html body div.dpos .ep2 .dl-two > .dl-box, html body div.dpos .ep2 .dl-box { align-content: stretch }
+html body div.dpos .ep2 .dl-box:first-child { display: flex; flex-direction: column; gap: 14px }
+html body div.dpos .dl-page { display: grid; gap: 16px }
+html body div.dpos .ep-recent { display: grid; gap: 14px; margin: 0 }
+html body div.dpos .ep-rhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap }
+html body div.dpos .ep-rhead h2 { display: flex; align-items: center; gap: 8px } html body div.dpos .ep-rhead .sub { margin: 4px 0 0 }
+html body div.dpos .ep-none { display: flex; align-items: center; gap: 14px; padding: 18px; border: 1px dashed #d9cdb9; border-radius: 14px; background: #faf6ef; color: #1c284f }
+html body div.dpos .ep-none > div { display: grid; gap: 3px } html body div.dpos .ep-none span { color: #6b6760; font-size: 13px }
+html body div.dpos .ep-list { display: grid; gap: 8px }
+html body div.dpos .ep-item { display: grid; grid-template-columns: 1.3fr 1.3fr 1fr auto; align-items: center; gap: 14px; padding: 12px 16px; border: 1px solid #e8e3da; border-radius: 12px; background: #fff }
+html body div.dpos .ep-item > div { display: grid; gap: 2px; min-width: 0 } html body div.dpos .ep-item span, html body div.dpos .ep-item code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px }
+html body div.dpos .ep-item .ep-i1 span, html body div.dpos .ep-item small { color: #7a766f; font-size: 12px }
+html body div.dpos .ep-item .ep-i4 { display: flex; gap: 6px; justify-content: flex-end }
+html body div.dpos .ep-st { justify-self: start; padding: 3px 10px; border-radius: 999px; background: #fdf0d8; color: #9a5b06; font-size: 11px !important; font-weight: 700; text-transform: capitalize }
+html body div.dpos .ep-st.ok { background: #dff3e8; color: #0a6b47 }
+@media (max-width: 760px) { html body div.dpos .ep-item { grid-template-columns: 1fr 1fr } html body div.dpos .ep-item .ep-i4 { grid-column: 1 / -1; justify-content: flex-start } }
+html body div.dpos .ep-item { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.3fr) 150px 150px !important }
+html body div.dpos .ep-item code { justify-self: start; max-width: 100%; padding: 1px 8px; border-radius: 6px; background: #f3efe8 !important; color: #1c284f; font-weight: 600; letter-spacing: .02em }
+@media (max-width: 760px) { html body div.dpos .ep-item { grid-template-columns: 1fr 1fr !important } }
+html body div.dpos .ep2 .dl-row3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px }

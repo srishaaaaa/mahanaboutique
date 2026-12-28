@@ -6,10 +6,10 @@ const getSetting = async (db, key, fallback) => (await one(db, 'SELECT value FRO
 // Everything is configured in Admin -> POS Settings -> "Delivery charge"; only first-run defaults live here. Money is in cents.
 export const DEFAULT_WEIGHT_GRAMS = 500; // a product or size with no weight counts as this (Shalistone does the same)
 export const DELIVERY_DEFAULTS = {
-  enabled: true,
+  enabled: false, // delivery is free: charges by weight are switched off
   note: 'Delivered within 3 to 5 working days across Singapore. You will get a message when your order ships.',
   landingText: 'Fast delivery across Singapore: get your order within 3 to 5 days.',
-  productLines: ['Standard delivery: 3 to 5 working days', 'Delivery is charged by the weight of your bag', 'Free delivery on large orders'],
+  productLines: ['Free delivery across Singapore', 'Delivered in 3 to 5 working days'],
   freeOver: 15000, // order value at or above this ships free (0 = never)
   defaultWeightGrams: DEFAULT_WEIGHT_GRAMS,
   regions: [{ id: 'singapore', name: 'Singapore', active: true, tiers: [
