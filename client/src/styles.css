@@ -339,3 +339,19 @@ a.insta-tile:hover { transform: translateY(-6px) } .insta-tile img { width: 100%
 @keyframes map-hop { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-9px) } }
 @media (prefers-reduced-motion: reduce) { .map-here span { animation: none } }
 
+
+/* Website switched off (Admin → Settings → Website): the "not currently taking orders" page */
+.sc-page { min-height: 100svh; display: grid; place-items: center; padding: 32px 18px; background: #f5ebdd }
+.sc-card { width: min(560px, 100%); text-align: center; background: #fffaf3; border: 1px solid #e6d6bf; border-radius: 22px; padding: 44px 30px 30px; box-shadow: 0 24px 60px -30px rgba(28, 40, 79, .35) }
+.sc-logo { width: 110px; height: auto; margin: 0 auto 14px; display: block; border-radius: 14px }
+.sc-eye { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: #b87561 }
+.sc-h { margin: 10px 0 12px; font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif; font-size: clamp(28px, 6vw, 40px); line-height: 1.12; font-weight: 600; color: #1c284f }
+.sc-p { margin: 0 auto 24px; max-width: 420px; color: #5a5650; font-size: 15px; line-height: 1.65 }
+.sc-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px }
+.sc-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: #1c284f; color: #fff; font-size: 12.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; text-decoration: none }
+.sc-btn.ghost { background: transparent; color: #1c284f; border: 1.5px solid #1c284f }
+.sc-addr { margin: 22px 0 0; color: #8a8379; font-size: 13px }
+.sc-staff { display: inline-block; margin-top: 18px; color: #9a948b; font-size: 12px; text-decoration: underline }
+.sc-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); border-radius: 999px; box-shadow: 0 10px 30px -10px rgba(0,0,0,.4); z-index: 9999; padding: 9px 18px; background: #b91c1c; color: #fff; text-align: center; font-size: 12.5px; font-weight: 600 }
+.sc-bar a { color: #fff; text-decoration: underline; margin-left: 6px }
+@media (max-width: 480px) { .sc-card { padding: 34px 20px 24px } .sc-btn { flex: 1 1 100% } }

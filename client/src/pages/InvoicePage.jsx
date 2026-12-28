@@ -226,7 +226,7 @@ const thTime = t => t ? new Intl.DateTimeFormat('en-SG', { timeZone: 'Asia/Singa
 function ThItems({ items, incl = false, paper }) {
   const line = i => incl ? (i.lineTotal || 0) + (i.tax || 0) : i.lineTotal, unit = i => incl ? Math.round(line(i) / (i.quantity || 1)) : i.unitPrice;
   const name = i => `${i.name}${i.variant?.size ? ` (${i.variant.size})` : ''}`;
-  const f = v => String(paper) === '58' && Number(v) % 100 === 0 ? num2(v).replace(/\.00$/, '') : num2(v);
+  const f = v => `$${String(paper) === '58' && Number(v) % 100 === 0 ? num2(v).replace(/\.00$/, '') : num2(v)}`;
   return (
     <div className="th-items">
       <table className="th-tbl"><thead><tr><th className="l">Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
@@ -355,7 +355,7 @@ function ReturnThermal({ ret, shop, paper }) {
       {ret.returned.map((i, n) => <div key={n} className="inv-ti"><div className="inv-tr"><span className="nm">{i.name}</span><span className="q">{i.qty}</span><span>{num2(i.amount)}</span></div><hr className="soft" /></div>)}
       {returnRows(ret).map((r, n) => r.kind === 'total'
         ? <div key={n}><hr />{row(`${r.label}:`, money(r.value), 'tot')}<hr /></div>
-        : <div key={n}>{row(r.kind === 'paysub' ? `  ${r.label}` : r.label, r.value == null ? '' : r.value < 0 ? `- ${num2(-r.value)}` : num2(r.value), r.kind === 'paysub' || r.kind === 'muted' ? 'sub' : r.kind === 'pay' || r.kind === 'strong' ? 'b' : '')}</div>)}
+        : <div key={n}>{row(r.kind === 'paysub' ? `  ${r.label}` : r.label, r.value == null ? '' : r.value < 0 ? `-${money(-r.value)}` : money(r.value), r.kind === 'paysub' || r.kind === 'muted' ? 'sub' : r.kind === 'pay' || r.kind === 'strong' ? 'b' : '')}</div>)}
       {ret.reason && <p className="c words">Reason: {ret.reason}</p>}
       <p className="c words">{inWords(ret.total).toUpperCase()}</p>
       <p className="c thanks">Credit note against invoice #{ret.invoiceNo}</p>

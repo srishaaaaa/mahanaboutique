@@ -28,7 +28,8 @@ export const socialSchema = z.object({
   }).default({}),
   links: z.array(z.object({ label: text(40).min(1), url: z.string().url() })).max(6).default([]),
 });
-export const flagsSchema = z.object({ demoReviews: z.boolean().default(false) });
+// ordersOff: the website switch in Admin → Settings. When on, the storefront shows "not currently taking orders" and checkout is refused.
+export const flagsSchema = z.object({ demoReviews: z.boolean().default(false), ordersOff: z.boolean().default(false), offMessage: nullableText(300) });
 // Storefront imagery managed from the admin (each is an uploaded image URL or null to use the built-in default).
 export const brandingSchema = z.object({
   logo: z.string().max(500).nullable().default(null), logoAlt: z.string().trim().max(200).nullable().default(null),
@@ -122,7 +123,8 @@ export default function settingsRoutes({ db, cfg, auth }) {
   r.put('/admin/settings/branding', staff, wrap(async (req, res) => { const v = brandingSchema.parse(req.body); await save(req, 'branding', v); await sweepMedia(db, true); res.json(v) }));
   r.put('/admin/settings/homepage', staff, wrap(async (req, res) => { const v = homepageSchema.parse(req.body); await save(req, 'homepage', v); res.json(v) }));
   r.put('/admin/settings/content', staff, wrap(async (req, res) => { const v = contentSchema.parse(req.body); await save(req, 'content', v); res.json(v) }));
-  r.put('/admin/settings/flags', staff, wrap(async (req, res) => { const v = flagsSchema.parse(req.body); await save(req, 'flags', v); res.json(v) }));
+  // a partial flags save keeps the other switches
+  r.put('/admin/settings/flags', staff, wrap(async (req, res) => { const v = flagsSchema.parse({ ...(await readSetting(db, 'flags')), ...req.body }); await save(req, 'flags', v); res.json(v) }));
   r.put('/admin/pages/:slug', staff, wrap(async (req, res) => {
     if (!PAGE_SLUGS.includes(req.params.slug)) throw new HttpError(404, 'Unknown page');
     const v = pageSchema.parse(req.body); await save(req, 'page:' + req.params.slug, v); res.json(v);

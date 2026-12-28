@@ -734,9 +734,6 @@ function DeliveryRulesCard() {
     })).catch(e => setErr(e.message));
   }, []);
   if (!r) return err ? <p className="dpos-err" role="alert">{err}</p> : null;
-  const region = (i, p) => setR({ ...r, regions: r.regions.map((g, n) => n === i ? { ...g, ...p } : g) });
-  const tier = (i, j, p) => region(i, { tiers: r.regions[i].tiers.map((t, n) => n === j ? { ...t, ...p } : t) });
-  const addRegion = () => setR({ ...r, regions: [...r.regions, { id: 'region-' + Math.random().toString(36).slice(2, 7), name: '', active: true, tiers: [{ minGrams: '0', maxGrams: '', fee: '' }] }] });
   const save = async e => {
     e.preventDefault(); setBusy(true); setErr();
     try {
@@ -745,50 +742,45 @@ function DeliveryRulesCard() {
         productLines: r.productLines.split('\n').map(l => l.trim()).filter(Boolean),
         regions: r.regions.map(g => ({ id: g.id, name: g.name.trim(), active: g.active, tiers: g.tiers.map(t => ({ minGrams: Math.max(0, parseInt(t.minGrams, 10) || 0), maxGrams: t.maxGrams.trim() === '' ? null : parseInt(t.maxGrams, 10) || 0, fee: toPaise(t.fee) })) })),
       };
-      await api('/admin/pos/delivery-rules', { method: 'PUT', body }); toast('Delivery rules saved.');
+      await api('/admin/pos/delivery-rules', { method: 'PUT', body }); toast('Delivery text saved.');
     } catch (x) { setErr(x.issues?.[0]?.message || x.message) } finally { setBusy(false) }
   };
   return (
     <form className="dpos-card dl-rules" onSubmit={save}>
-      <h2><Icon n="truck" />Delivery charge (by weight)</h2>
-      <p className="sub dl-intro">The delivery charge is picked from the bag's total weight (each size's weight × quantity). Set each product's weight in Inventory → Edit product; a product with no weight counts as the default below.</p>
-      <div className="dl-box">
-        <label className="dl-check"><input type="checkbox" checked={r.enabled} onChange={e => setR({ ...r, enabled: e.target.checked })} /><span><b>Charge for delivery</b><em>Untick to deliver every online order free.</em></span></label>
-        <div className="dl-row2">
-          <label className="f">Free delivery when the order is at least ($, 0 = never)<input inputMode="decimal" value={r.freeOver} onChange={e => setR({ ...r, freeOver: e.target.value })} /></label>
-          <label className="f">Weight counted for a product with none (grams)<input inputMode="numeric" value={r.defaultWeightGrams} onChange={e => setR({ ...r, defaultWeightGrams: e.target.value.replace(/\D/g, '') })} /></label>
-        </div>
-      </div>
-      <p className="dl-h dl-sec">Delivery regions &amp; weight tiers</p>
-      {r.regions.map((g, i) => (
-        <div key={g.id} className="dl-box dl-region">
-          <div className="dl-rhead">
-            <input aria-label="Region name" placeholder="Region name, e.g. Singapore" value={g.name} onChange={e => region(i, { name: e.target.value })} />
-            <label className="dl-active"><input type="checkbox" checked={g.active} onChange={e => region(i, { active: e.target.checked })} /><span>Active</span></label>
-            <button type="button" className="dpos-btn ghost sm" disabled={r.regions.length < 2} onClick={() => setR({ ...r, regions: r.regions.filter((_, n) => n !== i) })}>Remove region</button>
-          </div>
-          <div className="dl-tiers">
-            <div className="dl-tier dl-th" aria-hidden="true"><span>From (g)</span><span>Up to (g)</span><span>Charge ($)</span><span /></div>
-            {g.tiers.map((t, j) => (
-              <div key={j} className="dl-tier">
-                <input aria-label="From grams" inputMode="numeric" value={t.minGrams} onChange={e => tier(i, j, { minGrams: e.target.value.replace(/\D/g, '') })} />
-                <input aria-label="Up to grams (blank = no limit)" inputMode="numeric" placeholder="no limit" value={t.maxGrams} onChange={e => tier(i, j, { maxGrams: e.target.value.replace(/\D/g, '') })} />
-                <input aria-label="Charge in dollars" inputMode="decimal" value={t.fee} onChange={e => tier(i, j, { fee: e.target.value })} />
-                <button type="button" className="dpos-btn ghost sm" aria-label="Remove tier" disabled={g.tiers.length < 2} onClick={() => region(i, { tiers: g.tiers.filter((_, n) => n !== j) })}>✕</button>
-              </div>))}
-          </div>
-          <button type="button" className="dpos-btn ghost sm" onClick={() => region(i, { tiers: [...g.tiers, { minGrams: g.tiers.length ? (g.tiers[g.tiers.length - 1].maxGrams || '') : '0', maxGrams: '', fee: '' }] })}>+ Add tier</button>
-        </div>))}
-      <div><button type="button" className="dpos-btn ghost sm" onClick={addRegion}>+ Add region</button></div>
-      <p className="dl-h dl-sec">What customers see</p>
+      <h2><Icon n="truck" />What customers see</h2>
+      <p className="sub dl-intro">Delivery lines shown on the bag, checkout, landing page and product pages.</p>
       <div className="dl-box dl-copy">
         <label className="f">Shipping note (bag and checkout)<textarea rows={3} maxLength={300} value={r.note || ''} onChange={e => setR({ ...r, note: e.target.value })} placeholder="e.g. Delivered within 3 to 5 working days across Singapore." /></label>
         <label className="f">Landing page delivery line<textarea rows={3} maxLength={500} value={r.landingText || ''} onChange={e => setR({ ...r, landingText: e.target.value })} placeholder="e.g. Fast delivery: get your order within 3 to 5 days." /></label>
         <label className="f dl-wide">Product page delivery lines (one per line)<textarea rows={3} value={r.productLines} onChange={e => setR({ ...r, productLines: e.target.value })} placeholder={'Standard delivery: 3 to 5 working days\nFree delivery over $150'} /></label>
       </div>
       <Err>{err}</Err>
-      <div className="dl-save"><button className="dpos-btn" disabled={busy}>{busy ? 'Saving…' : 'Save delivery rules'}</button></div>
+      <div className="dl-save"><button className="dpos-btn" disabled={busy}>{busy ? 'Saving…' : 'Save delivery text'}</button></div>
     </form>
+  );
+}
+
+// Website on / off: when off, customers see "We are not currently taking orders" and checkout is refused by the server.
+function WebsiteSwitchCard() {
+  const { toast, loadSite } = useApp();
+  const [f, setF] = useState(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState();
+  useEffect(() => { api('/store').then(d => setF({ on: !d.flags?.ordersOff, msg: d.flags?.offMessage || '' })).catch(e => setErr(e.message)) }, []);
+  if (!f) return err ? <Err>{err}</Err> : null;
+  const save = async (next = f) => {
+    setBusy(true); setErr();
+    try { await api('/admin/settings/flags', { method: 'PUT', body: { ordersOff: !next.on, offMessage: next.msg.trim() } }); setF(next); toast(next.on ? 'Website is ON: taking orders.' : 'Website is OFF: not taking orders.'); loadSite?.() }
+    catch (x) { setErr(x.message) } finally { setBusy(false) }
+  };
+  return (
+    <section className={`dpos-card ws-card ${f.on ? 'on' : 'off'}`}>
+      <div className="ws-top">
+        <div><h2 style={{ margin: 0 }}>Website</h2><p className="sub">{f.on ? 'Open: customers can browse and place orders.' : 'Off: customers see “We are not currently taking orders”.'}</p></div>
+        <button type="button" role="switch" aria-checked={f.on} aria-label="Website on or off" className="ws-sw" disabled={busy} onClick={() => save({ ...f, on: !f.on })}><i /></button>
+      </div>
+      <label className="f">Message shown while off (optional)<textarea rows={2} maxLength={300} value={f.msg} placeholder="Our online store is resting for a little while. Please check back soon." onChange={e => setF({ ...f, msg: e.target.value })} /></label>
+      <div className="ws-foot"><span className={`ws-pill ${f.on ? 'on' : 'off'}`}>{f.on ? 'TAKING ORDERS' : 'NOT TAKING ORDERS'}</span><button type="button" className="dpos-btn ghost sm" disabled={busy} onClick={() => save()}>Save message</button></div>
+      <Err>{err}</Err>
+    </section>
   );
 }
 
@@ -800,15 +792,12 @@ function Settings() {
   return (
     <div className="pset">
       <section className="dpos-card pset-top"><span className="pset-ico"><Icon n="gear" /></span><div><h2 style={{ margin: 0 }}>Shop settings</h2><p className="sub">Stock alerts, store details and page access for the POS.</p></div></section>
-      <div className="pset-left">
-      <div className="pset-grid">
-        <div className="pset-col">
-          <StockAlertsCard />
-          <StaffPermissionsCard />
-        </div>
+      <WebsiteSwitchCard />
+      <div className="pset-cards">
+        <StockAlertsCard />
+        <StaffPermissionsCard />
       </div>
-      </div>
-      <div className="pset-flow">
+      <div className="pset-store">
         <StoreSettingsCard />
       </div>
     </div>
@@ -883,7 +872,7 @@ export default function AdminPos() {
     billing: 'Quick invoice generator · stock synced with the online store · for in-store (offline) and online-order billing', analytics: 'Real-time store & channel insights', advance: 'Manage deposits and collect balances', orders: 'Manage and track past invoices',
     measurements: 'Tailoring measurements for each saved bill',
     inventory: 'Manage products and stock — add, edit and adjust', customers: 'Customer names and mobile numbers', coupons: 'Create discount codes and send them to customers on WhatsApp. Applies to the product subtotal only.', birthdays: 'Customers to wish and reward',
-    expenses: 'Record spending by category and see your real net profit', delivery: 'Configure delivery regions and weight-bracket shipping charges (0–1 kg, 1–3 kg, etc.)', settings: 'Stock alerts, store details and staff access',
+    expenses: 'Record spending by category and see your real net profit', delivery: 'Courier booking with EasyParcel and the delivery text customers see', settings: 'Stock alerts, store details and staff access',
   }[tab];
   const title = { billing: 'POS Billing Panel', analytics: 'POS Analytics', orders: 'Order History', measurements: 'Measurements', inventory: 'Inventory', advance: 'Advance Orders', customers: 'Customers', coupons: 'Coupon Management', birthdays: 'Date of Birth', expenses: 'Expense Tracker', delivery: 'Delivery & Shipping Rules', settings: 'Settings' }[tab];
   return (

@@ -8,6 +8,7 @@ import { resolveCart } from '../lib/cart.js';
 import { loadRules, activeRegions } from '../lib/delivery.js';
 import { syncWebOrders } from '../lib/webSales.js';
 import { birthday, shareBirthday } from '../lib/customerBirthday.js';
+import { readSetting } from './settings.js';
 import { createPendingOrder, markPaid, ordersForUser, releaseOrder, releaseExpired } from '../lib/orders.js';
 
 const address = z.object({
@@ -38,6 +39,7 @@ export function commerceRoutes(ctx) {
   // Builds the order from the SERVER cart. The browser never submits prices or totals.
   r.post('/checkout', limiter, auth.optional, wrap(async (req, res) => {
     const d = z.object({ email: z.string().trim().email().max(254), address, birthday: birthday.optional() }).parse(req.body);
+    if ((await readSetting(db, 'flags'))?.ordersOff) throw new HttpError(503, 'We are not currently taking orders. Please check back soon.', 'orders_off');
     await releaseExpired(db).catch(() => {});
     const cart = await resolveCart(ctx, req, res);
     if (!cart) throw new HttpError(400, 'Your bag is empty', 'empty_cart');

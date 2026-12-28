@@ -8,6 +8,7 @@ import LuxuryFooter from './components/LuxuryFooter';
 import ReloadSplash from './components/ReloadSplash';
 import ErrorBoundary from './components/ErrorBoundary';
 import Toasts from './components/Toasts';
+import StoreClosed from './components/StoreClosed';
 import CartDrawer from './components/CartDrawer';
 import SearchOverlay from './components/SearchOverlay';
 import { GalleryPage, ReelsPage } from './components/InstagramStrip';
@@ -57,13 +58,16 @@ function warmAdmin() {
 const POLICY = { '/privacy': 'Privacy Policy', '/terms': 'Terms and Conditions', '/shipping-returns': 'Shipping and Returns' };
 
 export default function App() {
-  const { entered, enter, setBagOpen, setSearchOpen, setMenuOpen, setQuick } = useApp();
+  const { entered, enter, setBagOpen, setSearchOpen, setMenuOpen, setQuick, site: siteData, user } = useApp();
   const location = useLocation();
   useEffect(() => { if (location.pathname === '/admin' || location.pathname.startsWith('/admin/')) warmAdmin() }, [location.pathname]);
   const bare = location.pathname.startsWith('/invoice/') || location.pathname.startsWith('/coupon/'); // invoice / job card pages are clean documents: no site header, footer, intro or overlays
 
   const admin = location.pathname === '/admin' || location.pathname.startsWith('/admin/'); // the admin panel has its own sidebar: no website menu, footer or intro
   const site = !bare && !admin;
+  // Website switched off in Admin → Settings: customers see the "not currently taking orders" page; staff still see the site (with a red strip) and sign-in stays open.
+  const staffUser = !!user && user.role !== 'customer';
+  const closed = site && !!siteData?.flags?.ordersOff && !staffUser && !['/login', '/register'].includes(location.pathname);
   // The name splash is the only loading screen: it shows when the homepage is opened or refreshed, nowhere else.
   const [splash] = useState(() => location.pathname === '/');
 
@@ -81,8 +85,10 @@ export default function App() {
   // Overlays never outlive a navigation.
   useEffect(() => { setBagOpen(false); setSearchOpen(false); setMenuOpen(false); setQuick(null) }, [location.pathname]); // eslint-disable-line
 
+  if (closed) return <><StoreClosed /><Toasts /></>;
   return (
     <>
+      {site && staffUser && siteData?.flags?.ordersOff && <div className="sc-bar" role="status">Website is OFF: customers see "We are not currently taking orders".<a href="/admin/billing/settings">Turn it on</a></div>}
       <a className="skip-link" href="#main">Skip to content</a>
       {splash && location.pathname === '/' && <ReloadSplash />}
       {site && <FloatingNavbar />}
