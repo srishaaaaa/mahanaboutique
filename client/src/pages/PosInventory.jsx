@@ -349,12 +349,10 @@ function ProductEditor({ product: start, categories, onClose, onDone, onPhotos }
             </>
           ) : (
             <div className="pe2-rows">
-              <div className="pe2-rh"><span>SIZE</span><span>COLOUR</span><span>BARCODE</span><span>COST ($)</span><span>SELLING ($)</span><span>WEIGHT (G)</span><span>STOCK</span><span /></div>
+              <div className="pe2-rh"><span>SIZE</span><span>COST ($)</span><span>SELLING ($)</span><span>WEIGHT (G)</span><span>STOCK</span><span /></div>
               {vars.map((v, i) => (
                 <div className="pe2-row" key={i}>
                   <input aria-label="Size" placeholder="e.g. M" value={v.size} onChange={e => setV(i, { size: e.target.value })} />
-                  <input aria-label="Colour" placeholder="Optional" value={v.color} onChange={e => setV(i, { color: e.target.value })} />
-                  <input aria-label="Barcode" className="bc-in" placeholder="Optional" maxLength={32} value={v.barcode} onChange={e => setV(i, { barcode: e.target.value.toUpperCase() })} />
                   <input aria-label="Cost price" inputMode="decimal" placeholder="Cost" value={v.cost} onChange={e => setV(i, { cost: e.target.value })} />
                   <input aria-label="Selling price" inputMode="decimal" placeholder="Price" required={sized && !!v.size.trim()} value={v.price} onChange={e => setV(i, { price: e.target.value })} />
                   <input aria-label="Weight in grams" inputMode="numeric" placeholder="Base" value={v.weight} onChange={e => setV(i, { weight: e.target.value.replace(/\D/g, '') })} />

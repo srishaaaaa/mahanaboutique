@@ -401,7 +401,7 @@ html body article.bill-doc.bd2 p { margin: 0 }
 html body article.bill-doc.bd2 .bd-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin: 0; padding: 34px 36px 26px; border-bottom: 1px solid #eaecf1 }
 html body article.bill-doc.bd2 .bd-brand { min-width: 0 }
 html body article.bill-doc.bd2 .bd-name { display: flex; align-items: center; gap: 14px }
-html body article.bill-doc.bd2 .bd-name img { width: 46px; height: 46px; border-radius: 10px; object-fit: contain; flex: none }
+html body article.bill-doc.bd2 .bd-name img { width: 96px; height: 64px; border-radius: 10px; object-fit: contain; flex: none }
 html body article.bill-doc.bd2 .bd-name h1 { margin: 0; font: 800 20px/1.15 var(--sans, 'Inter', system-ui, sans-serif); letter-spacing: -.01em; text-transform: uppercase; color: #0b0e16 }
 html body article.bill-doc.bd2 .bd-tag { margin-top: 4px; font-size: 9.5px; font-weight: 700; letter-spacing: .22em; color: #8f929d }
 html body article.bill-doc.bd2 .bd-addr, html body article.bill-doc.bd2 .bd-gstin { margin-top: 10px; max-width: 380px; font-size: 11.5px; color: #646773 }
@@ -467,7 +467,7 @@ html body article.bill-doc.bd2 .bd-pw { margin-top: 8px; font-size: 10px; color:
   html body article.bill-doc.bd2 { width: 100% !important; zoom: 1 !important; border-radius: 20px }
   html body article.bill-doc.bd2 > * { margin-left: 18px; margin-right: 18px }
   html body article.bill-doc.bd2 .bd-head { gap: 12px; padding: 22px 18px 18px }
-  html body article.bill-doc.bd2 .bd-name { gap: 10px } html body article.bill-doc.bd2 .bd-name img { width: 40px; height: 40px }
+  html body article.bill-doc.bd2 .bd-name { gap: 10px } html body article.bill-doc.bd2 .bd-name img { width: 72px; height: 48px }
   html body article.bill-doc.bd2 .bd-name h1 { font-size: 16px } html body article.bill-doc.bd2 .bd-tag { font-size: 8.5px; letter-spacing: .16em }
   html body article.bill-doc.bd2 .bd-addr, html body article.bill-doc.bd2 .bd-gstin { font-size: 10.5px }
   html body article.bill-doc.bd2 .bd-meta h2 { font-size: 10px; letter-spacing: .2em } html body article.bill-doc.bd2 .bd-no { font-size: 12px } html body article.bill-doc.bd2 .bd-dt { font-size: 10.5px }
@@ -548,7 +548,7 @@ html body article.bill-doc.bd2 .bd-items td.c { color: #353842 }
   html body article.bill-doc.bd2 .bd-head { padding: 40px 40px 34px }
   html body article.bill-doc.bd2 > * { margin-left: 40px; margin-right: 40px }
   html body article.bill-doc.bd2 .bd-bill { padding: 40px; }
-  html body article.bill-doc.bd2 .bd-name img { width: 48px; height: 48px }
+  html body article.bill-doc.bd2 .bd-name img { width: 96px; height: 64px }
   html body article.bill-doc.bd2 .bd-name h1 { font-size: 22px }
   html body article.bill-doc.bd2 .bd-tag { font-size: 10.5px }
   html body article.bill-doc.bd2 .bd-meta h2 { font-size: 12.5px } html body article.bill-doc.bd2 .bd-no { font-size: 15px } html body article.bill-doc.bd2 .bd-dt { font-size: 12px }

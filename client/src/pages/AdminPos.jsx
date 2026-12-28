@@ -347,12 +347,6 @@ function Billing({ channel, shop, onSale, onAdvance }) {
       <div className="dpos-col dpos-sticky">
         <section className="dpos-card bp-sum"><div className="dpos-head" style={{ marginBottom: 10 }}><h2 style={{ marginBottom: 0 }}><Icon n="orders" size={20} />Current order{priced.length > 0 && <b key={added?.id ?? 0} className="dpos-count">{priced.reduce((a, l) => a + l.qty, 0)}</b>}</h2>
 <span className="bp-live"><i />{ws ? 'WHOLESALE' : source === 'online' ? 'ONLINE ORDER' : 'OFFLINE (POS)'}</span></div>
-          <div className="bp-summary">
-            <div className="bp-srow"><span>SOURCE</span><span className="bp-tag">{ws ? 'WHOLESALE' : source === 'online' ? 'ONLINE' : 'OFFLINE'}</span></div>
-            <div className="bp-srow"><span>CUSTOMER</span><b>{cust.name.trim() || '—'}</b></div>
-            <div className="bp-srow"><span>PHONE</span><b>{cust.phone.trim() || '—'}</b></div>
-            <div className="bp-sitems">{priced.length ? priced.map((l, n) => <div key={n}><span>{l.name || 'Item'} <small>× {l.qty}</small></span><b>{inr(l.price * l.qty)}</b></div>) : <em>No items added yet</em>}</div>
-          </div>
           <div className="bp-disc">
             <div><p className="bp-l">MANUAL DISCOUNT</p>
           <div className="bp-disc-in">

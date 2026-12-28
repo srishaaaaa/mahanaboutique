@@ -6,7 +6,7 @@ import { useReduced } from '../lib/hooks';
 import { usePointerVars } from '../lib/usePointerVars';
 import { api, apiRetry } from '../lib/api';
 import { inr } from '../lib/format';
-import { telLink, waLink } from '../lib/contact';
+import { telLink, waLink, enquiryWa } from '../lib/contact';
 import { useSiteText, noYear } from '../lib/siteText';
 import { Magnetic, Reveal } from './Motion';
 import { ProductMedia } from './ProductCard3D';
@@ -361,15 +361,16 @@ function EnquirySection() {
   const { store, social, map } = site;
   const [f, setF] = useState(EMPTY);
   const [state, setState] = useState({ s: 'idle', msg: '' });
+  const [last, setLast] = useState(null); // the enquiry just sent, for the WhatsApp button
   const set = k => e => setF({ ...f, [k]: e.target.value });
-  const wa = waLink(store?.whatsapp || store?.phone, `Hello MAHANA BOUTIQUE & TAILORS, I would like to enquire${f.interest ? ` (${f.interest})` : ''}.${f.name ? ` — ${f.name}` : ''}`);
+  const wa = enquiryWa(store?.whatsapp || store?.phone, f, last);
   const tel = telLink(store?.phone), ig = social?.instagram?.url;
 
   async function submit(e) {
     e.preventDefault(); setState({ s: 'busy', msg: '' });
     try {
       await api('/enquiries', { method: 'POST', body: { kind: 'retail', ...f, business: '', quantity: '' } });
-      setState({ s: 'ok', msg: `Thank you${f.name ? ', ' + f.name.split(' ')[0] : ''}. Your enquiry has been recorded and we will contact you on ${f.phone}.` }); setF(EMPTY);
+      setState({ s: 'ok', msg: `Thank you${f.name ? ', ' + f.name.split(' ')[0] : ''}. Your enquiry has been recorded and we will contact you on ${f.phone}.` }); setLast(f); setF(EMPTY);
     } catch (err) {
       setState({ s: 'error', msg: err.issues?.[0]?.message || (err.message === 'Validation failed' ? 'Please check the highlighted details.' : err.message) });
     }

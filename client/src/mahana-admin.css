@@ -89,7 +89,7 @@ html body div.dpos .dpos-titlebar button.bd-add { background: #1c284f !important
 
 /* product window: Mahana's rows also carry a colour and a barcode */
 @media (min-width: 900px) {
-  .pe2 .pe2-rh, .pe2 .pe2-row { grid-template-columns: 1fr .9fr 1.2fr .8fr .9fr .7fr .6fr 34px; gap: 8px }
+  .pe2 .pe2-rh, .pe2 .pe2-row { grid-template-columns: 1.3fr 1fr 1fr .9fr .8fr 34px; gap: 10px }
   .pe2 .pe2-rh { font-size: 10px; letter-spacing: .08em } .pe2 .pe2-row input { padding: 0 10px !important }
   .pe2 .pe-vars thead th { font-size: 10px !important; letter-spacing: .06em !important }
   .pe2 .pe-vars th:nth-child(1) { width: 12% } .pe2 .pe-vars th:nth-child(3) { width: 13% } .pe2 .pe-vars th:nth-child(4) { width: 17% } .pe2 .pe-vars th:nth-child(5) { width: 11% }
@@ -141,3 +141,14 @@ html body div.dpos-modal .dpos-sheet:has(.dpos-types) > .dpos-mhead { margin-top
 .rl-store-bar { height: 8px; border-radius: 99px; background: #efe9e4; overflow: hidden } .rl-store-bar i { display: block; height: 100%; border-radius: inherit; background: #1c284f; transition: width .4s }
 .rl-store.full .rl-store-bar i { background: #b3261e }
 .rl-store-a { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap } .rl-store-a .muted { max-width: 70ch }
+
+/* Measurements → extra charge: the amount box sits on the same line as the two chips, with the $ inside the box. */
+html body .msr-charge { display: flex !important; align-items: center !important; gap: 10px !important; flex-wrap: wrap }
+html body .msr-charge .msr-chips { margin: 0 !important }
+html body .msr-charge .msr-amt { position: relative !important; display: block !important; width: 140px !important; margin: 0 !important }
+html body .msr-charge .msr-amt em { position: absolute !important; left: 12px !important; right: auto !important; top: 50% !important; bottom: auto !important; transform: translateY(-50%) !important; margin: 0 !important; font-size: 13px !important; font-weight: 800; opacity: 1 !important; color: #1c284f !important; pointer-events: none }
+html body .msr-charge .msr-amt input { display: block; width: 100% !important; height: 34px !important; margin: 0 !important; padding: 0 12px 0 26px !important }
+
+/* Bill Generated / Order Details windows: one font throughout (the admin's Poppins), no typewriter figures. */
+html body .dpos-sheet.dn, html body .dpos-sheet.dn * { font-family: 'Poppins', system-ui, sans-serif !important }
+html body .dpos-sheet.dn .mono, html body .dpos-sheet.dn .bsum b, html body .dpos-sheet.dn .dn-code { font-variant-numeric: tabular-nums }

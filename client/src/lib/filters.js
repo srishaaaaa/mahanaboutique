@@ -11,13 +11,13 @@ export function useFilters() {
   const f = useMemo(() => ({
     category: list(sp.get('category')), material: list(sp.get('material')), size: list(sp.get('size')), color: list(sp.get('color')),
     min: num(sp.get('min')), max: num(sp.get('max')), stock: sp.get('stock') === '1',
-    sort: sp.get('sort') || 'featured', view: sp.get('view') === '3' ? 3 : 2, flag: sp.get('flag') === 'best' ? 'best' : '',
+    sort: sp.get('sort') || 'featured', view: sp.get('view') === '2' ? 2 : 3, flag: sp.get('flag') === 'best' ? 'best' : '',
   }), [sp]);
 
   const set = patch => {
     const n = new URLSearchParams(sp);
     for (const [k, v] of Object.entries(patch)) {
-      const empty = v == null || v === '' || v === false || (Array.isArray(v) && !v.length) || (k === 'sort' && v === 'featured') || (k === 'view' && v === 2);
+      const empty = v == null || v === '' || v === false || (Array.isArray(v) && !v.length) || (k === 'sort' && v === 'featured') || (k === 'view' && v === 3);
       if (empty) n.delete(k); else n.set(k, Array.isArray(v) ? v.join(',') : v === true ? '1' : String(v));
     }
     setSp(n, { replace: true });

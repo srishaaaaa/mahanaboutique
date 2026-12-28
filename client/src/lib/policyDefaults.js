@@ -127,9 +127,6 @@ Please check your order when you receive it. If a piece is damaged, faulty or no
 - Custom-stitched, altered and made-to-measure pieces, unless they are faulty or differ from what was agreed.
 - Pieces that have been worn, washed, perfumed or damaged after delivery.
 
-## 7. Refunds
-Once we have received and checked the piece, we refund you by your original payment method where possible. Your bank may take a few more days to show the amount.
-
-## 8. Contact us
+## 7. Contact us
 Call +65 6979 1072, WhatsApp +65 8302 9299, or visit us at 1 Tessensohn Rd, #01-03, Singapore 217701 (opposite Singapore Khalsa Association).`,
 };

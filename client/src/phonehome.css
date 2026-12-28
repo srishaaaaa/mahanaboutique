@@ -916,3 +916,17 @@ html body .site-header .cart-pill::after, html body .site-header .cart-pill::bef
   html body main.page, html body:has(.account.ax) main.page, html body:has(.auth2) main.page, html body:has(.checkout) main.page { background: #f5ebdd !important }
   html body main.page > :is(.account.ax, .auth.auth2, .catalog, .cart-page, .wish, .wishlist, .checkout, .pdp-wrap, .about2, .policy) { background: transparent !important }
 }
+
+/* Phone search results: compact rows, so several pieces and the category / "see all" links fit on one screen. */
+@media (max-width: 699px) {
+  html body .search.sbar .search-body { display: grid; gap: 6px }
+  html body .search.sbar .s-item { display: flex !important; align-items: center !important; gap: 10px !important; min-height: 0 !important; padding: 8px 12px !important; border-radius: 14px !important }
+  html body .search.sbar .s-thumb { flex: none !important; width: 40px !important; height: 52px !important; border-radius: 9px !important; overflow: hidden }
+  html body .search.sbar .s-thumb img, html body .search.sbar .s-thumb video { width: 100%; height: 100%; object-fit: cover }
+  html body .search.sbar .s-text { flex: 1; min-width: 0; display: grid; gap: 1px }
+  html body .search.sbar .s-text .serif { font-size: 15px !important; line-height: 1.25 !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+  html body .search.sbar .s-text .muted.small { font-size: 11.5px !important; line-height: 1.3 }
+  html body .search.sbar .s-item > span:last-child { flex: none; font-size: 13.5px !important }
+  html body .search.sbar .s-item.cat { padding: 10px 14px !important }
+  html body .search.sbar .s-item.cat .eyebrow { font-size: 9px !important; letter-spacing: .2em !important; margin: 0 }
+}
