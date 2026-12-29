@@ -26,9 +26,9 @@ export function Wishlist() {
     return () => { dead = true };
   }, [key]); // eslint-disable-line
   const shown = items?.filter(p => wish.includes(p.slug));
-  // Every best seller under the saved pieces, so a short (or empty) wishlist never looks bare. Featured pieces only stand in when there are no best sellers.
+  // Every best seller (saved ones too) under the saved pieces, so a short (or empty) wishlist never looks bare. Featured pieces only stand in when there are no best sellers.
   // Eight show at first (two rows on desktop); LOAD MORE adds eight more.
-  const [picks, setPicks] = useState([]); const [count, setCount] = useState(8);
+  const [picks, setPicks] = useState([]);
   useEffect(() => {
     let dead = false;
     api('/products?flag=best&limit=48').catch(() => ({}))
@@ -36,7 +36,7 @@ export function Wishlist() {
       .then(d => { if (!dead) setPicks(d.items || []) });
     return () => { dead = true };
   }, []);
-  const all = picks.filter(p => !wish.includes(p.slug)); const more = all.slice(0, count);
+  const all = picks; const more = all; // every best seller, saved ones included, all at once
   return (
     <div className="catalog">
       <header className="cat-hero"><div className="cat-hero-in"><p className="eyebrow">WISHLIST</p><h1 className="serif">Saved for <em>later.</em></h1><p className="ph-title">My Wishlist {shown ? `(${shown.length})` : ''}</p></div></header>
@@ -45,9 +45,8 @@ export function Wishlist() {
       <div className="pgrid cols-3">{shown?.map(p => <ProductCard key={p.id} p={p} />)}</div>
       {shown && more.length > 0 && (
         <section className="related wish-more" aria-labelledby="wish-more-h">
-          <h2 id="wish-more-h" className="serif">{shown.length ? 'You may also love' : 'Our best sellers'}</h2>
+          <h2 id="wish-more-h" className="serif">Our best sellers</h2>
           <div className="pgrid cols-4">{more.map(p => <ProductCard key={p.id} p={p} />)}</div>
-          {all.length > count && <div className="center wish-load"><button type="button" className="btn dark" onClick={() => setCount(c => c + 8)}>LOAD MORE</button></div>}
         </section>)}
     </div>
   );
