@@ -228,3 +228,38 @@ html body div.dpos .ep-item { grid-template-columns: minmax(0, 1.2fr) minmax(0, 
 html body div.dpos .ep-item code { justify-self: start; max-width: 100%; padding: 1px 8px; border-radius: 6px; background: #f3efe8 !important; color: #1c284f; font-weight: 600; letter-spacing: .02em }
 @media (max-width: 760px) { html body div.dpos .ep-item { grid-template-columns: 1fr 1fr !important } }
 html body div.dpos .ep2 .dl-row3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px }
+
+/* Bill Generated (after Complete sale): white header, Payment receipt card, Print / WhatsApp / New sale, Items sold */
+html body .dpos-modal .dpos-sheet.bgx { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 30px 26px 26px; border-radius: 24px; background: #fff; display: grid; gap: 18px }
+html body .dpos-modal .bgx-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid #e8e5e0 }
+html body .dpos-modal .bgx-head h2 { margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 26px; font-weight: 800; color: #121a35; letter-spacing: -.01em }
+html body .dpos-modal .bgx-tag { padding: 4px 10px; border-radius: 6px; background: #eef0f6; color: #1c284f; font-size: 10.5px; font-weight: 700; letter-spacing: .1em }
+html body .dpos-modal .bgx-code { margin: 6px 0 0; color: #1c284f; font-size: 15px; font-weight: 600; letter-spacing: .06em }
+html body .dpos-modal .bgx-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; border: 1px solid #e3e0da; background: #fff; color: #121a35; font-size: 18px; cursor: pointer }
+html body .dpos-modal .bgx-x:hover { background: #f5f3ef }
+html body .dpos-modal .bgx-card { padding: 22px 24px; border: 1px solid #e8e5e0; border-radius: 18px; background: #fff; display: grid; gap: 12px }
+html body .dpos-modal .bgx-ch { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #efece7 }
+html body .dpos-modal .bgx-ch > span { color: #7c8193; font-size: 12px; font-weight: 700; letter-spacing: .1em }
+html body .dpos-modal .bgx-ch em { padding: 4px 10px; border-radius: 6px; background: #eef0f6; color: #1c284f; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; font-style: normal }
+html body .dpos-modal .bgx-r { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; font-size: 14px; color: #3b3f4c }
+html body .dpos-modal .bgx-r b { color: #121a35; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums }
+html body .dpos-modal .bgx-r small { color: #9a9ca6; font-size: 11px; font-weight: 600 }
+html body .dpos-modal .bgx-r.mut { font-size: 12px; color: #8a8d98 } html body .dpos-modal .bgx-r.mut b { color: #6b6f7c }
+html body .dpos-modal .bgx-card hr { margin: 4px 0; border: 0; border-top: 1px dashed #e3e0da }
+html body .dpos-modal .bgx-r.big { align-items: center } html body .dpos-modal .bgx-r.big b { font-size: 24px; font-weight: 800 }
+html body .dpos-modal .bgx-r.pay b { font-size: 16px; font-weight: 700 } html body .dpos-modal .bgx-r b.ok { color: #0a8a5c }
+html body .dpos-modal .bgx-change { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; padding: 20px; border: 1px solid #e3e0da; border-radius: 14px; background: #f5f4f2; color: #1c284f; font-weight: 600 }
+html body .dpos-modal .bgx-change b { font-size: 22px; font-weight: 800; color: #1c284f }
+html body .dpos-modal .bgx-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
+html body .dpos-modal .bgx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 0 14px; border-radius: 14px; border: 1px solid #d8d4cd; background: #fff; color: #121a35; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: transform .15s, filter .15s }
+html body .dpos-modal .bgx-btn:hover { transform: translateY(-1px); filter: brightness(.97) }
+html body .dpos-modal .bgx-btn.wa { background: #16b981; border-color: #16b981; color: #fff }
+html body .dpos-modal .bgx-btn.new { background: #1c284f; border-color: #1c284f; color: #fff }
+html body .dpos-modal .bgx-view { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: #1c284f; font-size: 12px; font-weight: 700; cursor: pointer }
+html body .dpos-modal .bgx-r.item span { color: #121a35 }
+@media (max-width: 560px) { html body .dpos-modal .dpos-sheet.bgx { padding: 22px 16px 18px; gap: 14px } html body .dpos-modal .bgx-head h2 { font-size: 22px } html body .dpos-modal .bgx-card { padding: 16px } html body .dpos-modal .bgx-acts { grid-template-columns: 1fr } html body .dpos-modal .bgx-btn { min-height: 48px } }
+html body .dpos-modal .dpos-sheet.bgx { width: min(780px, calc(100vw - 24px)) !important; max-width: none !important }
+html body .dpos-modal .dpos-sheet.bgx .bgx-head h2 { font-size: 27px !important; line-height: 1.15 !important; font-weight: 800 !important; margin: 0 !important }
+html body .dpos-modal .bgx-btn { white-space: nowrap }
+@media (max-width: 560px) { html body .dpos-modal .dpos-sheet.bgx .bgx-head h2 { font-size: 22px !important } }
+html body div.dpos-modal > div.dpos-sheet.bgx.bgx { width: min(780px, calc(100vw - 24px)) !important; max-width: none !important }

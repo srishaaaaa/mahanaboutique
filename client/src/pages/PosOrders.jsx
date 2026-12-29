@@ -11,6 +11,7 @@ import { Chips, PeriodFilter, chipValue, inPeriod, periodRange, todayStr, usePer
 import { MODE, clock, longDate, money } from '../lib/invoiceFormat';
 import PayPicker, { blankPay, payParts } from '../components/PayPicker';
 import BillSummary from '../components/BillSummary';
+import { billRows } from '../lib/billSummary';
 import DoneSheet, { DoneCard, statsFor } from '../components/DoneSheet';
 import { billMessage, billMessageFor, advanceMessageFor, openWhatsApp, shortMessage, useShop } from '../lib/waMessage';
 import ReturnWindow from '../components/ReturnWindow';
@@ -591,24 +592,49 @@ export function AdvanceOrders({ manager, tick, onBilled, initialCode }) {
 
 // ============================ "Bill generated" window after Complete sale ============================
 export function BillDone({ sale, shop, onClose }) {
-  const nav = useNavigate(); const [pv, setPv] = useState(null);
-  const [ps, setPs] = useState(false);
-  const received = sale.paymentMode === 'cash' ? (sale.cashTendered || sale.total) : sale.total;
+  const [pv, setPv] = useState(null); const [ps, setPs] = useState(false);
+  useEffect(() => { const k = e => e.key === 'Escape' && !pv && !ps && onClose(); document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k) }, [pv, ps, onClose]);
   const link = invoiceUrl(sale.shareToken);
-  const printIco = <Ico size={15}><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" /><rect x="7" y="14" width="10" height="7" rx="1" /></Ico>;
+  const a = sale.advance;
+  const rows = billRows(sale).slice(0, billRows(sale).findIndex(r => r.kind === 'total'));
+  const parts = [['cash', 'Cash', sale.payCash], ['upi', 'QR / PayNow', sale.payUpi], ['card', 'Card', sale.payCard]].filter(([, , v]) => v > 0);
+  const via = a ? 'Advance + balance' : sale.paymentMode === 'split' ? parts.map(([, l, v]) => `${l} ${money(v)}`).join(' + ') : MODE[sale.paymentMode] || sale.paymentMode || 'Cash';
+  const pill = a ? 'ADVANCE' : sale.paymentMode === 'split' ? 'SPLIT' : (MODE[sale.paymentMode] || sale.paymentMode || 'Cash').toUpperCase();
+  const paid = a ? a.deposit + a.balance : sale.paymentMode === 'cash' ? (sale.cashTendered || sale.total) : sale.total;
+  const change = a ? (a.balanceChange || 0) : (sale.change || Math.max(0, paid - sale.total));
+  const printIco = <Ico size={16}><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" /><rect x="7" y="14" width="10" height="7" rx="1" /></Ico>;
   return (
     <>
-      <DoneSheet label="Bill generated" title="Bill Generated" tag={sale.advance ? 'ADVANCE · PAID' : sale.isGst ? 'GST' : 'NON-GST'} code={sale.invoiceNo} onClose={ps || pv ? undefined : onClose}
-        headAction={<button type="button" className="dn-new" onClick={onClose}><Icon n="plus" size={14} />New sale</button>}
-        stats={statsFor(sale)}
-        actions={<>
-          <button type="button" className="dn-btn" onClick={() => setPs(true)}>{printIco}Print receipt</button>
-          <button type="button" className="dn-btn" onClick={() => setPv({ invoiceNo: sale.invoiceNo, shareToken: sale.shareToken })}><EyeIcon />View</button>
-          <a className="dn-btn wa" href={waLink(sale.customerPhone, billMessage(sale, { shop, link }))} target="_blank" rel="noopener noreferrer"><WaIcon />WhatsApp</a>
-        </>}>
-        <DoneCard title="ITEMS SOLD">{sale.items.map((i, n) => <div key={n} className="dn-item"><span><b>{i.name}</b> <small>× {i.quantity}</small></span><b>{money(i.lineTotal)}</b></div>)}</DoneCard>
-        <DoneCard title="BILL SPLIT-UP"><BillSummary bill={sale} /></DoneCard>
-      </DoneSheet>
+      <div className="dpos-modal" role="dialog" aria-modal="true" aria-label="Bill generated" onMouseDown={e => e.target === e.currentTarget && !pv && !ps && onClose()}>
+        <div className="dpos-sheet bgx">
+          <header className="bgx-head">
+            <div><h2>Bill Generated<span className="bgx-tag">{a ? 'ADVANCE · PAID' : sale.isGst ? 'GST' : 'NON-GST'}</span></h2><p className="bgx-code">#{sale.invoiceNo}</p></div>
+            <button type="button" className="bgx-x" aria-label="Close" onClick={onClose}>✕</button>
+          </header>
+          <section className="bgx-card">
+            <div className="bgx-ch"><span>PAYMENT RECEIPT</span><em>{pill}</em></div>
+            {rows.map((r, i) => <div key={i} className={`bgx-r ${r.kind === 'muted' ? 'mut' : ''}`}><span>{r.label}{r.note && <small> {r.note}</small>}</span><b>{r.value < 0 ? `−${money(-r.value)}` : money(r.value)}</b></div>)}
+            {!sale.isGst && <div className="bgx-r"><span>GST</span><b>Non-GST bill</b></div>}
+            <hr />
+            <div className="bgx-r big"><span>Grand Total</span><b>{money(sale.total)}</b></div>
+            {a && <div className="bgx-r"><span>Deposit paid</span><b>{money(a.deposit)}</b></div>}
+            {a && <div className="bgx-r"><span>Balance paid</span><b>{money(a.balance)}</b></div>}
+            <div className="bgx-r pay"><span>Paid Via:</span><b>{via}</b></div>
+            <div className="bgx-r pay"><span>Amount Paid:</span><b>{money(paid)}</b></div>
+            <div className="bgx-r pay"><span>Balance Due:</span><b className="ok">{money(0)}</b></div>
+            <div className="bgx-change"><span>Change Returned</span><b>{money(change)}</b></div>
+          </section>
+          <div className="bgx-acts">
+            <button type="button" className="bgx-btn" onClick={() => setPs(true)}>{printIco}Print receipt</button>
+            <a className="bgx-btn wa" href={waLink(sale.customerPhone, billMessage(sale, { shop, link }))} target="_blank" rel="noopener noreferrer"><WaIcon />WhatsApp invoice</a>
+            <button type="button" className="bgx-btn new" onClick={onClose}><Icon n="plus" size={15} />New sale</button>
+          </div>
+          <section className="bgx-card">
+            <div className="bgx-ch"><span>ITEMS SOLD</span><button type="button" className="bgx-view" onClick={() => setPv({ invoiceNo: sale.invoiceNo, shareToken: sale.shareToken })}><EyeIcon />View invoice</button></div>
+            {sale.items.map((i, n) => <div key={n} className="bgx-r item"><span>{i.name}{i.variant?.size || i.size ? ` (${i.variant?.size || i.size})` : ''} <small>× {i.quantity} {i.quantity === 1 ? 'piece' : 'pieces'}</small></span><b>{money(i.lineTotal)}</b></div>)}
+          </section>
+        </div>
+      </div>
       {pv && <InvoicePreview row={pv} onClose={() => setPv(null)} />}
       {ps && <PrintSettings onClose={() => setPs(false)} onPrint={({ type, paper }) => { setPs(false); window.open(`/invoice/${sale.shareToken}?fmt=${type === 'thermal' ? 'thermal' : 'a4'}&size=${paper}&print=1`, '_blank') }} />}
     </>
