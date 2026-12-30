@@ -49,7 +49,8 @@ export function createApp({ db, cfg, payments = createHitpayProvider(cfg) }) {
   // Kept for 5 minutes at the edge, then a stale copy is served instantly (up to a day) while one fresh read runs in the background,
   // so the database is asked at most about once per 5 minutes per page, however many people visit. This is what keeps the
   // database's monthly compute and transfer allowance from running out (it did once, in Nov 2026, with a 30-second cache).
-  const PUBLIC_CACHE = 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400';
+  // 30 minutes at the CDN: visitors are answered from Vercel's copy, so the database can sleep (free-plan compute hours)
+  const PUBLIC_CACHE = 'public, max-age=0, s-maxage=1800, stale-while-revalidate=86400';
   const PUBLIC_READS = /^\/(store|categories|collections(\/[a-z0-9-]+)?|products(\/[a-z0-9-]+)?|reviews)$/;
   app.use('/api', (req, res, next) => {
     if (req.method === 'GET' && PUBLIC_READS.test(req.path)) res.set('Cache-Control', '_' in req.query ? 'no-store' : PUBLIC_CACHE); // ?_= means "fresh please" (staff, or right after a change)

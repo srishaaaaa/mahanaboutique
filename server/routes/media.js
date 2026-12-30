@@ -8,7 +8,7 @@ import { audit } from '../lib/orders.js';
 // runs out. Photos are shrunk in the browser to about 80 KB; videos are re-encoded there to a small 20-second clip.
 export const IMAGE_MAX = 250 * 1024;
 export const VIDEO_MAX = Math.round(1.5 * 1024 * 1024);
-export const TOTAL_MAX = 100 * 1024 * 1024; // all uploads together
+export const TOTAL_MAX = 50 * 1024 * 1024; // all uploads together (kept far under the free database's 0.5 GB)
 const mb = n => (n / 1048576).toFixed(n < 10 * 1048576 ? 1 : 0);
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 

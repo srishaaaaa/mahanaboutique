@@ -20,7 +20,8 @@ export async function api(path, opts = {}) {
   }) } catch { throw Object.assign(new Error('Cannot reach the server. Check your connection and try again.'), { status: 0 }) }
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(d.issues?.[0]?.message || d.error || (r.status >= 500 ? `The server had a problem (error ${r.status}). Check /api/health on this site.` : r.status === 404 ? 'The server API was not found (404). The site may not be deployed with its API.' : `Request failed (${r.status})`)), { status: r.status, code: d.code, issues: d.issues });
-  if (!reading && typeof window !== 'undefined') window.__freshUntil = Date.now() + 120000;
+  // only staff edit the catalogue; a shopper's bag or review never changes it, so their reads stay on the CDN copy
+  if (!reading && typeof window !== 'undefined' && window.__fresh) window.__freshUntil = Date.now() + 120000;
   return d;
 }
 

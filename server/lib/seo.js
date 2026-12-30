@@ -81,7 +81,7 @@ export function productLd(p) {
   };
 }
 
-const PAGE_CACHE = 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400';
+const PAGE_CACHE = 'public, max-age=0, s-maxage=1800, stale-while-revalidate=86400';
 async function send(req, res, status, tags) {
   const html = inject(await loadTemplate(req), tags);
   res.status(status).set({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': status === 200 ? PAGE_CACHE : 'public, max-age=0, s-maxage=60' });

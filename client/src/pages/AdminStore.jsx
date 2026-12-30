@@ -117,12 +117,12 @@ export function AdminOrders() {
 
 export function AdminReviews() {
   const gate = useGate(); const [rv, setRv] = useState(null); const [f, setF] = useState('pending'); const [e, setE] = useState(); const [per, setPer] = usePeriod('all');
-  // new reviews show up without reloading: every minute, and whenever this tab is opened again
+  // new reviews show up whenever this tab is opened again (no timer, so an open tab never keeps the database awake)
   useEffect(() => {
     if (gate) return;
     const load = first => document.visibilityState === 'visible' || first === true ? api('/admin/reviews').then(setRv).catch(x => { if (first === true) setE(x.message) }) : null;
-    load(true); const t = setInterval(load, 60000); document.addEventListener('visibilitychange', load);
-    return () => { clearInterval(t); document.removeEventListener('visibilitychange', load) };
+    load(true); document.addEventListener('visibilitychange', load);
+    return () => { document.removeEventListener('visibilitychange', load) };
   }, [gate]);
   const shown = useMemo(() => (rv || []).filter(r => inPeriod(r.created_at, per) && (f === 'all' || (f === 'pending' ? r.status === 'pending' : r.status === 'published'))), [rv, f, per]);
   if (gate) return gate;
@@ -156,8 +156,8 @@ export function AdminUsers() {
   const gate = useGate(); const { user, toast } = useApp(); const [list, setList] = useState(null); const [q, setQ] = useState(''); const [e, setE] = useState(); const [per, setPer] = usePeriod('all'); const [role, setRole_] = useState('all');
   const load = () => api('/admin/users').then(setList).catch(x => setE(x.message));
   useEffect(() => { if (!gate) load() }, [gate]); // eslint-disable-line react-hooks/exhaustive-deps
-  // new sign-ins show up without reloading: refresh every 20 s and whenever this tab is opened again
-  useEffect(() => { if (gate) return; const t = setInterval(() => document.visibilityState === "visible" && load(), 120000); const f = () => document.visibilityState === 'visible' && load(); document.addEventListener('visibilitychange', f); return () => { clearInterval(t); document.removeEventListener('visibilitychange', f) } }, [gate]); // eslint-disable-line react-hooks/exhaustive-deps
+  // new sign-ins show up whenever this tab is opened again (no timer, so an open tab never keeps the database awake)
+  useEffect(() => { if (gate) return; const f = () => document.visibilityState === 'visible' && load(); document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f) }, [gate]); // eslint-disable-line react-hooks/exhaustive-deps
   if (gate) return gate;
   if (!['owner', 'admin'].includes(user.role)) return <StaffOnly />;
   const isOwner = ['owner', 'admin'].includes(user.role); // admins and the owner are the same
