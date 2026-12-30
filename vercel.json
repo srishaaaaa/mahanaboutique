@@ -12,6 +12,33 @@
       "includeFiles": "{server/**,client/dist/index.html}"
     }
   },
+  "redirects": [
+    {
+      "source": "/products/:slug",
+      "destination": "/product/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/collections/:col/products/:slug",
+      "destination": "/product/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/collections/all",
+      "destination": "/shop",
+      "permanent": true
+    },
+    {
+      "source": "/pages/contact",
+      "destination": "/#contact",
+      "permanent": true
+    },
+    {
+      "source": "/pages/about-us",
+      "destination": "/about",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/(.*)",

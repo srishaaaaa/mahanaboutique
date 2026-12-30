@@ -9,6 +9,7 @@ import { Emblem } from '../components/Wordmark';
 import { ProductMedia } from '../components/ProductCard3D';
 import ServiceHighlights from '../components/ServiceHighlights';
 import { useSiteText } from '../lib/siteText';
+import { BRAND, useSeo } from '../lib/seo';
 import StoreLocationMap from '../components/StoreLocationMap';
 
 export function About() {
@@ -80,6 +81,7 @@ export function About() {
 }
 
 export function Journal() {
+  useSeo({ title: `Journal | ${BRAND}`, noindex: true }); // empty for now: kept out of search results
   return (
     <div className="about">
       <header className="cat-hero"><div className="cat-hero-in"><p className="eyebrow">JOURNAL</p><h1 className="serif">Stories and styling.</h1></div></header>
@@ -89,7 +91,8 @@ export function Journal() {
 }
 
 export function NotFound() {
-  return <div className="empty page-pad"><p className="eyebrow">404</p><p className="serif big">This corner of the world does not exist.</p><Link className="btn dark" to="/">RETURN HOME</Link></div>;
+  useSeo({ title: `Page not found | ${BRAND}`, noindex: true });
+  return <div className="empty page-pad"><p className="eyebrow">404</p><h1 className="serif big">This corner of the world does not exist.</h1><Link className="btn dark" to="/">RETURN HOME</Link></div>;
 }
 
 // Policy text: the store's own text from the admin, or the standard wording (lib/policyDefaults.js) until it saves one.

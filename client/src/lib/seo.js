@@ -2,10 +2,10 @@ import { useEffect } from 'react';
 
 // Per-page <head> tags for search engines and link previews. The server writes the same tags into product and category pages
 // (server/lib/seo.js), so crawlers that do not run JavaScript still see them. index.html carries the homepage's own tags.
-export const SITE = typeof location !== 'undefined' ? location.origin : ''; // whichever domain the site is opened on
+export const SITE = 'https://mahanaboutique.vercel.app'; // the one canonical domain (server/lib/seo.js uses the same)
 export const BRAND = 'Mahana Boutique & Tailors';
-export const DEFAULT_TITLE = 'Mahana Boutique & Tailors';
-export const DEFAULT_DESC = 'Mahana Boutique & Tailors, Singapore. Traditional Indian wear, accessories, custom design and tailoring. Where fashion finds you.';
+export const DEFAULT_TITLE = 'Mahana Boutique & Tailors | Indian Wear & Tailoring in Singapore';
+export const DEFAULT_DESC = 'Mahana Boutique & Tailors in Singapore: sarees, lehengas, salwar suits, kurtas and blouses, with custom tailoring and alterations. Shop online or visit us at Tessensohn Road.';
 export const SHARE_IMAGE = SITE + '/images/og-share.jpg';
 
 export const abs = u => !u ? SHARE_IMAGE : /^https?:\/\//.test(u) ? u : SITE + (u.startsWith('/') ? u : '/' + u);
@@ -48,6 +48,21 @@ export function useSeo(opts) {
 }
 
 // ---- structured data ----
+// The boutique itself (homepage), from the store settings: name, address, phone, hours and social links.
+export function storeLd(site) {
+  const s = site?.store || {}, h = s.hours, days = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+  const addr = s.address?.length ? s.address : ['1 Tessensohn Rd, #01-03', 'Singapore 217701'];
+  const post = (addr.join(' ').match(/\b(\d{6})\b/) || [])[1] || '217701';
+  const same = [site?.social?.instagram?.url, ...(site?.social?.links || []).map(l => l.url)].filter(Boolean);
+  return {
+    '@context': 'https://schema.org', '@type': 'ClothingStore', name: s.name || BRAND, url: SITE + '/', logo: SITE + '/icon-512.png', image: SHARE_IMAGE,
+    description: DEFAULT_DESC, telephone: s.phone || '+65 6979 1072', priceRange: '$$', currenciesAccepted: 'SGD',
+    address: { '@type': 'PostalAddress', streetAddress: addr[0], addressLocality: 'Singapore', postalCode: post, addressCountry: 'SG' },
+    ...(s.location && { geo: { '@type': 'GeoCoordinates', latitude: s.location.lat, longitude: s.location.lng } }),
+    ...(h?.open && h?.close && { openingHours: `${(h.days || [0, 1, 2, 3, 4, 5, 6]).map(d => days[d]).join(',')} ${h.open}-${h.close}` }),
+    ...(same.length && { sameAs: same }), areaServed: { '@type': 'Country', name: 'Singapore' },
+  };
+}
 export const breadcrumbs = items => ({
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path })),

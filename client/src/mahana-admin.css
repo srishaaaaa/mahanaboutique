@@ -197,11 +197,11 @@ html body div.dpos .ws-foot { display: flex; align-items: center; justify-conten
 html body div.dpos .ws-pill { padding: 5px 12px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; background: #dff3e8; color: #0a6b47 }
 html body div.dpos .ws-pill.off { background: #fde2e2; color: #b91c1c }
 
-/* Online orders on phones: the status pill + Mark button sit on one line and the icons on the next, both right-aligned */
+/* Online orders on phones: status pill, Mark button and the icons all on one line (the table scrolls sideways) */
 @media (max-width: 760px) {
-  html body div.dpos .ol-tools { flex-direction: column !important; align-items: flex-end !important; justify-content: center; gap: 8px !important }
-  html body div.dpos .ol-tools .ol-fc { justify-content: flex-end }
-  html body div.dpos .ol-tools .dpos-rowact { justify-content: flex-end !important; margin: 0 !important }
+  html body div.dpos main.dpos-main .dpos-tw td > div.ol-tools.ol-tools.ol-tools, html body div.dpos .ol-tools { display: inline-flex !important; margin: 0 !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: flex-end; gap: 8px !important; white-space: nowrap }
+  html body div.dpos .ol-tools .ol-fc, html body div.dpos .ol-tools .dpos-rowact { flex: none; flex-wrap: nowrap !important; margin: 0 !important }
+  html body div.dpos .dpos-tw td:has(> .ol-tools) { white-space: nowrap; width: auto !important }
 }
 html body div.dpos .ws-card .ws-foot { grid-column: 1 } html body div.dpos .ws-card > .f { grid-column: 2; grid-row: 1 / span 2 }
 @media (max-width: 760px) { html body div.dpos .ws-card { grid-template-columns: 1fr } html body div.dpos .ws-card > .f { grid-column: 1; grid-row: auto } html body div.dpos .pset-cards { grid-template-columns: 1fr } }

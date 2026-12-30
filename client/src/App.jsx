@@ -21,7 +21,7 @@ import Product from './pages/Product';
 import { Wishlist, CartPage, Checkout, Auth } from './pages/Shopping';
 import { Account } from './pages/Account';
 import { About, Journal, NotFound, Policy } from './pages/Static';
-import { BRAND, setSeo } from './lib/seo';
+import { BRAND, setSeo, storeLd } from './lib/seo';
 
 // Mahana POS is admin-only and code-split: public visitors never download it.
 // Each lazy element is created once at module level (never inside render).
@@ -78,9 +78,11 @@ export default function App() {
       : { '/cart': 'Your Bag', '/checkout': 'Checkout', '/account': 'My Account', '/wishlist': 'Wishlist', '/login': 'Sign In', '/register': 'Create Account' }[p];
     if (name && !p.startsWith('/invoice/')) setSeo({ title: `${name} | ${BRAND}`, noindex: true });
     else if (POLICY[p]) setSeo({ path: p, title: `${POLICY[p]} | ${BRAND}` });
-    else if (p === '/' || p === '/about' || p === '/gallery' || p === '/reels') setSeo({ path: p, title: { '/about': `About Us | ${BRAND}`, '/gallery': `Gallery | ${BRAND}`, '/reels': `Reels | ${BRAND}` }[p] });
+    else if (p === '/') setSeo({ path: '/', jsonLd: storeLd(siteData) });
+    else if (p === '/about' || p === '/gallery' || p === '/reels') setSeo({ path: p, title: { '/about': `About Us | ${BRAND}`, '/gallery': `Gallery | ${BRAND}`, '/reels': `Reels | ${BRAND}` }[p],
+      description: { '/about': `About ${BRAND}: an Indian wear boutique and tailoring studio in Singapore, making and altering garments to measure.`, '/gallery': `Photos of sarees, lehengas and tailored outfits from ${BRAND}, Singapore.`, '/reels': `Short videos of new arrivals and tailoring at ${BRAND}, Singapore.` }[p] });
     else if (p.startsWith('/invoice/')) setSeo({ title: document.title, noindex: true }); // the invoice page names itself
-  }, [location.pathname]);
+  }, [location.pathname, siteData?.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Overlays never outlive a navigation.
   useEffect(() => { setBagOpen(false); setSearchOpen(false); setMenuOpen(false); setQuick(null) }, [location.pathname]); // eslint-disable-line

@@ -31,7 +31,7 @@ test('weight tiers: max is exclusive, no max is open-ended, a gap falls back to 
 });
 
 test('delivery fee: switched off, free over the order value, region choice, inactive regions skipped', () => {
-  const rules = { ...D, freeOver: 10000, regions: [region, { ...region, id: 'q', name: 'Q', tiers: [{ minGrams: 0, maxGrams: null, fee: 2500 }] }, { ...region, id: 'off', name: 'Off', active: false }] };
+  const rules = { ...D, enabled: true, freeOver: 10000, regions: [region, { ...region, id: 'q', name: 'Q', tiers: [{ minGrams: 0, maxGrams: null, fee: 2500 }] }, { ...region, id: 'off', name: 'Off', active: false }] };
   assert.equal(feeFor(rules, 'r', 800, 5000).amount, 600);
   assert.equal(feeFor(rules, 'q', 800, 5000).amount, 2500, 'the chosen region');
   assert.equal(feeFor(rules, 'nope', 800, 5000).regionId, 'r', 'an unknown region falls back to the first active one');
@@ -54,6 +54,8 @@ test('the bag is priced by its weight, per region, and the owner edits regions a
   const list = (await o('GET', '/admin/pos/products?q=wt-prod')).body[0];
   assert.equal(list.weightGrams, 800); assert.equal(list.variants.find(v => v.size === 'S').weight, 300); assert.equal(list.variants.find(v => v.size === 'M').weight, 800);
   const S = list.variants.find(v => v.size === 'S').id, M = list.variants.find(v => v.size === 'M').id;
+  // charges are off by default (free delivery); switch them on to price the bag by weight
+  assert.equal((await o('PUT', '/admin/pos/delivery-rules', { ...D, enabled: true })).status, 200);
   const shop = client();
   assert.equal((await shop('POST', '/cart/items', { variantId: S, quantity: 2 })).status, 200); assert.equal((await shop('POST', '/cart/items', { variantId: M, quantity: 1 })).status, 200);
   const cart = (await shop('GET', '/cart')).body;

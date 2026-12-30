@@ -638,3 +638,6 @@ html body .inv-th.w58 .inv-tr { gap: 6px !important }
   html.ios-pics-on .ios-pics .ios-pg:last-child { break-after: auto; page-break-after: auto }
   html.ios-pics-on .ios-pics .ios-pg img { width: 97%; margin: 0 auto } /* a little room in case the printer's margins are bigger */
 }
+
+/* Invoice number in the same font as the rest of the invoice header (no monospace), digits evenly spaced */
+html body article.bill-doc .bd-no, html body article.bill-doc.bd2 .bd-no { font-family: var(--sans, 'Inter', system-ui, sans-serif) !important; font-variant-numeric: tabular-nums; letter-spacing: .04em }
