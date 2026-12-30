@@ -37,14 +37,14 @@ export async function apiRetry(path, tries = 4) {
 
 // Uploads are stored inside the database, whose plan has little storage (it pauses when full), so everything is kept small.
 const LIMIT = 245 * 1024; // the API refuses photos over 250 KB
-const TARGET = 80 * 1024; // photos are shrunk to about this size before upload
+const TARGET = 24 * 1024; // photos are shrunk to about this size before upload (keeps the free database small)
 const MAX_PICK = 25 * 1024 * 1024; // bigger originals are refused with a clear message
-const MAX_SIDE = 1000; // longest side in pixels
+const MAX_SIDE = 720; // longest side in pixels
 
 // The shape each kind of photo is shown in on the website (width / height). Photos are cropped to it on upload so every card lines up.
 export const RATIO = { product: 3 / 4, cover: 3 / 4 };
 
-// Shrinks photos in the browser before upload to WebP (keeps transparency) of about 80 KB, stepping the quality down and,
+// Shrinks photos in the browser before upload to WebP (keeps transparency) of about 24 KB, stepping the quality down and,
 // if that is not enough, the size too. With a ratio, the photo is cropped to that shape first: centred across, and a little
 // towards the top on tall photos (faces and necklines stay in).
 async function shrink(file, max = MAX_SIDE, ratio = null) {
@@ -66,7 +66,7 @@ async function shrink(file, max = MAX_SIDE, ratio = null) {
   for (let pass = 0; pass < 4; pass++) { // each pass draws a little smaller if the quality steps were not enough
     c.width = Math.max(1, Math.round(sw * scale)); c.height = Math.max(1, Math.round(sh * scale));
     c.getContext('2d').drawImage(bmp, sx, sy, sw, sh, 0, 0, c.width, c.height);
-    for (const q of [0.8, 0.72, 0.64, 0.56, 0.48]) {
+    for (const q of [0.7, 0.62, 0.55, 0.48, 0.42]) {
       blob = await toBlob('image/webp', q);
       if (!blob || blob.type !== 'image/webp') blob = await toBlob('image/jpeg', q); // browsers without WebP encoding
       if (blob.size <= TARGET) break;
@@ -78,16 +78,16 @@ async function shrink(file, max = MAX_SIDE, ratio = null) {
   return blob;
 }
 
-// Videos are re-encoded in the browser to a small clip before upload: at most 20 seconds, 480 px on the long side and a
-// low bit rate, which keeps a reel around 0.5 to 1 MB. Clips already small enough are uploaded as they are.
-const VIDEO_LIMIT = 1.45 * 1024 * 1024, VIDEO_SECONDS = 20, VIDEO_SIDE = 480;
+// Videos are re-encoded in the browser to a small clip before upload: at most 20 seconds, 360 px on the long side and a
+// low bit rate, which keeps a reel around 200 to 350 KB. Clips already small enough are uploaded as they are.
+const VIDEO_LIMIT = 1.45 * 1024 * 1024, VIDEO_SECONDS = 20, VIDEO_SIDE = 360;
 export async function compressVideo(file, onProgress) {
   const url = URL.createObjectURL(file);
   try {
     const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
     await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error('This video cannot be read here. Please choose an MP4 or WebM file.')) });
     const secs = Number.isFinite(v.duration) && v.duration > 0 ? Math.min(VIDEO_SECONDS, v.duration) : VIDEO_SECONDS;
-    if (file.size <= 0.6 * 1024 * 1024 && (v.duration || 0) <= VIDEO_SECONDS + 0.5) return file;
+    if (file.size <= 0.25 * 1024 * 1024 && (v.duration || 0) <= VIDEO_SECONDS + 0.5) return file;
     if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) throw new Error('This browser cannot shrink videos. Use Chrome or Edge, or keep the clip under 1 MB.');
     // MP4 (H.264) first: it plays on every phone, iPhones included; WebM only where the browser cannot record MP4
     const types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
@@ -105,9 +105,9 @@ export async function compressVideo(file, onProgress) {
     const stream = c.captureStream(20);
     // keep the sound (quietly encoded) when the browser can hand it over
     try { const src = v.captureStream ? v.captureStream() : v.mozCaptureStream?.(); src?.getAudioTracks().forEach(t => stream.addTrack(t)) } catch { /* silent clip */ }
-    const bits = Math.max(180000, Math.min(400000, Math.floor((VIDEO_LIMIT * 8 * 0.8) / secs) - 32000));
+    const bits = Math.max(80000, Math.min(110000, Math.floor((VIDEO_LIMIT * 8 * 0.8) / secs) - 24000));
     // a full picture every 2 s, so a low bit rate never smears one bad frame across the clip
-    const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: bits, audioBitsPerSecond: 32000, videoKeyFrameIntervalDuration: 2000 });
+    const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: bits, audioBitsPerSecond: 24000, videoKeyFrameIntervalDuration: 2000 });
     const parts = []; rec.ondataavailable = e => e.data.size && parts.push(e.data);
     const done = new Promise(ok => { rec.onstop = ok });
     rec.start(1000); g.drawImage(v, 0, 0, c.width, c.height); // a frame at time 0, so the picture starts with the sound
