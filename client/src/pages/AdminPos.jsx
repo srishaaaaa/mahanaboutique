@@ -702,7 +702,7 @@ function Customers({ manager }) {
   const del = async c => { if (!confirm(`Delete ${c.name || c.phone}? Their past bills are kept.`)) return; try { await api('/admin/pos/customers/' + c.id, { method: 'DELETE' }); toast('Customer deleted.'); load() } catch (e) { setErr(e.message) } };
   return (
     <>
-      <TitleActions><div className="advh"><ExportCsv name="customers" header={['Name', 'Mobile', 'Bills', 'Spent ($)']} rows={shown.map(c => [c.name || '', c.phone, c.bills, (c.spent / 100).toFixed(2)])} /><button className="dpos-btn" onClick={() => setModal({})}><Icon n="plus" size={16} />Add customer</button></div></TitleActions>
+      <TitleActions><div className="advh"><ExportCsv name="customers" header={['Name', 'Mobile', 'Bills', 'Spent ($)']} rows={shown.map(c => [c.name || '', c.phone, c.bills, (c.spent / 100).toFixed(2)])} /></div></TitleActions>
       <div className="dpos-bar-tools"><input type="search" style={{ maxWidth: 320 }} value={q} onChange={e => setQ(e.target.value)} placeholder="Search name or mobile…" aria-label="Search customers" />
         {manager && <PeriodFilter value={per} onChange={setPer} />}</div>
       <Err>{err}</Err>

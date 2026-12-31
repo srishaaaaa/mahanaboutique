@@ -78,7 +78,6 @@ function VariantRow({ productId, v, basePrice, productCost, canCost, onChanged, 
     <tr className={v.active ? '' : 'muted'}>
       <td><input aria-label="Size" value={r.size} maxLength={40} onChange={e => setR({ ...r, size: e.target.value })} /></td>
       <td><input aria-label="SKU" value={r.sku} maxLength={80} onChange={e => setR({ ...r, sku: e.target.value.toUpperCase() })} /></td>
-      <td><input aria-label="Colour" value={r.color} maxLength={40} onChange={e => setR({ ...r, color: e.target.value })} /></td>
       <td><input aria-label="Barcode" className="bc-in" value={r.bc} maxLength={32} placeholder="No barcode" onChange={e => setR({ ...r, bc: e.target.value.toUpperCase() })} /></td>
       {canCost && <td><input aria-label="Cost price in dollars" inputMode="decimal" value={r.cost} placeholder="Cost" onChange={e => setR({ ...r, cost: e.target.value })} /></td>}
       <td><input aria-label="Selling price in dollars" inputMode="decimal" value={r.price} placeholder={dollars(basePrice)} onChange={e => setR({ ...r, price: e.target.value })} /></td>
@@ -332,12 +331,11 @@ function ProductEditor({ product: start, categories, onClose, onDone, onPhotos }
           {editing ? (
             <>
               <div className="acc-scroll"><table className="dpos-table pe-vars">
-                <thead><tr><th>Size</th><th>SKU</th><th>Colour</th><th>Barcode</th>{start.costPrice !== undefined && <th>Cost $</th>}<th>Selling $</th><th>Weight g</th><th className="r">Stock</th><th /></tr></thead>
+                <thead><tr><th>Size &amp; colour</th><th>SKU</th><th>Barcode</th>{start.costPrice !== undefined && <th>Cost $</th>}<th>Selling $</th><th>Weight g</th><th className="r">Stock</th><th /></tr></thead>
                 <tbody>{(product.variants || []).map(v => <VariantRow key={`${v.id}-${v.size}-${v.color}-${v.sku}-${v.barcode}-${v.priceOverride}-${v.costOverride}-${v.active}`} productId={product.id} v={v} basePrice={product.price} productCost={product.costPrice} canCost={start.costPrice !== undefined} onChanged={reload} setErr={setErr} onlyOne={product.variants.length <= 1} />)}</tbody>
                 <tfoot><tr className="pe-addrow">
-                  <td><input aria-label="New size" placeholder="Size" value={nv.size} onChange={e => setNv({ ...nv, size: e.target.value })} /></td>
+                  <td><input aria-label="New size and colour" placeholder="e.g. M / Red" value={nv.size} onChange={e => setNv({ ...nv, size: e.target.value })} /></td>
                   <td><input aria-label="New SKU" placeholder="SKU (auto)" value={nv.sku} onChange={e => setNv({ ...nv, sku: e.target.value })} /></td>
-                  <td><input aria-label="New colour" placeholder="Colour" value={nv.color} onChange={e => setNv({ ...nv, color: e.target.value })} /></td>
                   <td><input aria-label="New barcode" className="bc-in" maxLength={32} placeholder="Optional" value={nv.barcode || ''} onChange={e => setNv({ ...nv, barcode: e.target.value.toUpperCase() })} /></td>
                   {start.costPrice !== undefined && <td><input aria-label="New cost price" inputMode="decimal" placeholder={product.costPrice ? dollars(product.costPrice) : 'Cost'} value={nv.cost} onChange={e => setNv({ ...nv, cost: e.target.value.replace(/[^\d.]/g, '') })} /></td>}
                   <td><input aria-label="New selling price" inputMode="decimal" placeholder={dollars(product.price)} value={nv.price} onChange={e => setNv({ ...nv, price: e.target.value.replace(/[^\d.]/g, '') })} /></td>
@@ -349,10 +347,10 @@ function ProductEditor({ product: start, categories, onClose, onDone, onPhotos }
             </>
           ) : (
             <div className="pe2-rows">
-              <div className="pe2-rh"><span>SIZE</span><span>COST ($)</span><span>SELLING ($)</span><span>WEIGHT (G)</span><span>STOCK</span><span /></div>
+              <div className="pe2-rh"><span>SIZE &amp; COLOUR</span><span>COST ($)</span><span>SELLING ($)</span><span>WEIGHT (G)</span><span>STOCK</span><span /></div>
               {vars.map((v, i) => (
                 <div className="pe2-row" key={i}>
-                  <input aria-label="Size" placeholder="e.g. M" value={v.size} onChange={e => setV(i, { size: e.target.value })} />
+                  <input aria-label="Size and colour" placeholder="e.g. M / Red" value={v.size} onChange={e => setV(i, { size: e.target.value })} />
                   <input aria-label="Cost price" inputMode="decimal" placeholder="Cost" value={v.cost} onChange={e => setV(i, { cost: e.target.value })} />
                   <input aria-label="Selling price" inputMode="decimal" placeholder="Price" required={sized && !!v.size.trim()} value={v.price} onChange={e => setV(i, { price: e.target.value })} />
                   <input aria-label="Weight in grams" inputMode="numeric" placeholder="Base" value={v.weight} onChange={e => setV(i, { weight: e.target.value.replace(/\D/g, '') })} />

@@ -92,8 +92,8 @@ html body div.dpos .dpos-titlebar button.bd-add { background: #1c284f !important
   .pe2 .pe2-rh, .pe2 .pe2-row { grid-template-columns: 1.3fr 1fr 1fr .9fr .8fr 34px; gap: 10px }
   .pe2 .pe2-rh { font-size: 10px; letter-spacing: .08em } .pe2 .pe2-row input { padding: 0 10px !important }
   .pe2 .pe-vars thead th { font-size: 10px !important; letter-spacing: .06em !important }
-  .pe2 .pe-vars th:nth-child(1) { width: 12% } .pe2 .pe-vars th:nth-child(3) { width: 13% } .pe2 .pe-vars th:nth-child(4) { width: 17% } .pe2 .pe-vars th:nth-child(5) { width: 11% }
-  .pe2 .pe-vars th:nth-child(6) { width: 11% } .pe2 .pe-vars th:nth-child(7) { width: 9% } .pe2 .pe-vars th:nth-child(8) { width: 8% }
+  .pe2 .pe-vars th:nth-child(1) { width: 18% } .pe2 .pe-vars th:nth-child(3) { width: 18% } .pe2 .pe-vars th:nth-child(4) { width: 12% } .pe2 .pe-vars th:nth-child(5) { width: 12% }
+  .pe2 .pe-vars th:nth-child(6) { width: 10% } .pe2 .pe-vars th:nth-child(7) { width: 9% } .pe2 .pe-vars th:nth-child(8) { width: auto }
   .pe2 .pe-vars input { padding: 0 8px !important; font-size: 12.5px } .pe2 .pe-vars tfoot .r input { width: 100% !important }
   .pe2 .pe-vars tbody td:last-child .dpos-btn { padding: 0 9px }
 }

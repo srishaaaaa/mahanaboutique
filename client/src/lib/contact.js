@@ -13,5 +13,6 @@ const anyField = f => ['name', 'phone', 'email', 'interest', 'message'].some(k =
 export const enquiryWa = (phone, f, last) => waLink(phone, enquiryText(anyField(f) || !last ? f : last));
 export const waLink = (phone, text = '') => {
   const d = digits(phone); if (!d) return null;
-  return `https://wa.me/${d.length === 8 ? '65' + d : d}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+  // api.whatsapp.com keeps emojis intact; the wa.me redirect turns them into "�"
+  return `https://api.whatsapp.com/send?phone=${d.length === 8 ? '65' + d : d}${text ? `&text=${encodeURIComponent(text)}` : ''}`;
 };
