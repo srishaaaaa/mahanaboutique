@@ -982,3 +982,17 @@ html body main.page:has(> .cart-page, > .page-pad, > .policy, > .catalog) { min-
 html body main.page > .empty.page-pad { display: grid; align-content: center; justify-items: center; gap: 18px; min-height: 70vh; padding: 130px var(--pad) 90px; background: transparent }
 html body main.page > .empty.page-pad > * { margin: 0 }
 html body main.page > .empty.page-pad .btn { width: auto; height: auto; min-height: 46px; align-self: center; display: inline-flex; align-items: center; padding: 0 30px }
+
+/* Desktop shop: heading on the left, a compact search + category + sort + grid toggle on the right of the same line */
+@media (min-width: 1100px) {
+  html body .catalog:has(> .cat-bar) { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); column-gap: 24px; align-items: end }
+  html body .catalog:has(> .cat-bar) > * { grid-column: 1 / -1 }
+  html body .catalog:has(> .cat-bar) > .cat-hero { grid-column: 1; min-width: 0 }
+  html body .catalog:has(> .cat-bar) > .cat-bar { grid-column: 2; justify-self: end; align-self: end; margin: 0 0 18px; gap: 12px }
+  html body .catalog .cat-bar .cat-search { flex: none; width: 260px }
+  html body .catalog .cat-bar .cat-search input { height: 46px; font-size: 15px; padding-left: 46px !important }
+  html body .catalog .cat-bar .cat-search svg { left: 18px }
+  html body .catalog .cat-bar .toolbar-r { gap: 12px }
+  html body .catalog .cat-bar .pdrop-btn { width: 190px; height: 46px; font-size: 15px; padding: 0 18px }
+  html body .catalog .cat-bar .sel select { width: 190px; height: 46px; font-size: 15px }
+}

@@ -88,7 +88,7 @@ export default function Catalog({ base: given = {}, title, eyebrow, intro, empty
       {!given.q && (
         <form className="cat-search" role="search" onSubmit={e => { e.preventDefault(); setFind(term.trim()) }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
-          <input type="search" value={term} onChange={e => setTerm(e.target.value)} placeholder="Search sarees, kurtas, lehengas…" aria-label="Search the collection" enterKeyHint="search" />
+          <input type="search" value={term} onChange={e => setTerm(e.target.value)} placeholder="Search sarees, kurtas…" aria-label="Search the collection" enterKeyHint="search" />
           {term && <button type="button" className="cs-x" onClick={() => { setTerm(''); setFind('') }} aria-label="Clear search">✕</button>}
         </form>)}
       {!given.q && fx.categories.length > 0 && (

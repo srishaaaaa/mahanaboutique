@@ -92,8 +92,8 @@ html body div.dpos .dpos-titlebar button.bd-add { background: #1c284f !important
   .pe2 .pe2-rh, .pe2 .pe2-row { grid-template-columns: 1.3fr 1fr 1fr .9fr .8fr 34px; gap: 10px }
   .pe2 .pe2-rh { font-size: 10px; letter-spacing: .08em } .pe2 .pe2-row input { padding: 0 10px !important }
   .pe2 .pe-vars thead th { font-size: 10px !important; letter-spacing: .06em !important }
-  .pe2 .pe-vars th:nth-child(1) { width: 18% } .pe2 .pe-vars th:nth-child(3) { width: 18% } .pe2 .pe-vars th:nth-child(4) { width: 12% } .pe2 .pe-vars th:nth-child(5) { width: 12% }
-  .pe2 .pe-vars th:nth-child(6) { width: 10% } .pe2 .pe-vars th:nth-child(7) { width: 9% } .pe2 .pe-vars th:nth-child(8) { width: auto }
+  .pe2 .pe-vars th:nth-child(1) { width: 17% } .pe2 .pe-vars th:nth-child(3) { width: 16% } .pe2 .pe-vars th:nth-child(4) { width: 10% } .pe2 .pe-vars th:nth-child(5) { width: 10% }
+  .pe2 .pe-vars th:nth-child(6) { width: 9% } .pe2 .pe-vars th:nth-child(7) { width: 8% } .pe2 .pe-vars th:nth-child(8) { width: 9% } .pe2 .pe-vars th:nth-child(9) { width: auto }
   .pe2 .pe-vars input { padding: 0 8px !important; font-size: 12.5px } .pe2 .pe-vars tfoot .r input { width: 100% !important }
   .pe2 .pe-vars tbody td:last-child .dpos-btn { padding: 0 9px }
 }
@@ -263,3 +263,14 @@ html body .dpos-modal .dpos-sheet.bgx .bgx-head h2 { font-size: 27px !important;
 html body .dpos-modal .bgx-btn { white-space: nowrap }
 @media (max-width: 560px) { html body .dpos-modal .dpos-sheet.bgx .bgx-head h2 { font-size: 22px !important } }
 html body div.dpos-modal > div.dpos-sheet.bgx.bgx { width: min(780px, calc(100vw - 24px)) !important; max-width: none !important }
+
+/* Adjust Inventory Stock: a little wider (the size list is not cut short) and compact enough that Save stays on screen */
+html body div.dpos-modal > div.dpos-sheet.adjm.adjm { width: min(640px, 96vw) !important; max-width: 96vw !important; max-height: calc(100dvh - 24px) !important }
+html body div.dpos-modal > div.dpos-sheet.adjm > .mfoot { position: sticky; bottom: 0; z-index: 3; background: #fff; margin: 12px 0 0 !important; padding: 12px 20px !important; border-top: 1px solid #eceef3 }
+html body .dpos-sheet:has(.dpos-types) .dpos-box { padding: 12px 16px !important }
+html body .dpos-sheet:has(.dpos-types) .dpos-types button { min-height: 72px !important; padding: 8px 6px !important }
+html body .dpos-sheet:has(.dpos-types) .dpos-stepper input, html body .dpos-sheet:has(.dpos-types) .dpos-stepper button { height: 40px !important }
+html body .dpos-sheet:has(.dpos-types) .dpos-quick { margin-top: 8px !important }
+html body .dpos-sheet:has(.dpos-types) .dpos-mbody > div[style*="grid"] { gap: 10px !important }
+/* the adjust-stock button on each product card */
+html body div.dpos .inv-card .inv-ph-act button.adj { color: #1c284f }

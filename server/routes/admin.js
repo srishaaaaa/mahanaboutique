@@ -85,7 +85,7 @@ export default function admin({ db, auth }) {
     category: z.string().optional(), price: z.number().int().min(0), gst_rate: z.number().int().min(0).max(28).default(0),
     status: z.enum(['draft', 'active', 'archived']).default('draft'), featured: z.boolean().default(false), weight_grams: z.number().int().min(0).max(100_000).default(500), cost_price: z.number().int().min(0).optional(),
     material: z.string().max(80).optional(), new_arrival: z.boolean().default(false), best_seller: z.boolean().default(false), low_stock_alert: z.number().int().min(0).max(100000).default(3),
-    variants: z.array(z.object({ sku: z.string().min(1), size: z.string().min(1), color: z.string().default('Default'), stock: z.number().int().min(0).default(0), price: z.number().int().min(0).nullable().optional(), cost: z.number().int().min(0).nullable().optional(), barcode: z.string().trim().max(64).optional(), weight: z.number().int().min(0).max(100_000).nullable().optional() })).default([]),
+    variants: z.array(z.object({ sku: z.string().min(1), size: z.string().min(1), color: z.string().default('Default'), stock: z.number().int().min(0).default(0), price: z.number().int().min(0).nullable().optional(), cost: z.number().int().min(0).nullable().optional(), barcode: z.string().trim().max(64).optional(), weight: z.number().int().min(0).max(100_000).nullable().optional(), low_alert: z.number().int().min(0).max(100_000).nullable().optional() })).default([]),
   });
   r.post('/products', staff, wrap(async (req, res) => {
     const d = productBody.parse(req.body);
@@ -98,6 +98,7 @@ export default function admin({ db, auth }) {
         if (v.barcode) await setVariantBarcode(t, req.user, row.id, v.barcode);
         if (v.weight != null && await hasWeightColumns(t)) await t.query('UPDATE product_variants SET weight_grams = $2 WHERE id = $1', [row.id, v.weight]);
         if (v.cost != null && await hasVariantCost(t)) await t.query('UPDATE product_variants SET cost_override = $2 WHERE id = $1', [row.id, v.cost]);
+        if (v.low_alert != null) await t.query('UPDATE product_variants SET low_stock_alert = $2 WHERE id = $1', [row.id, v.low_alert]);
         if (v.stock) await t.query('INSERT INTO inventory_movements (variant_id, quantity_change, reason) VALUES ($1,$2,$3)', [row.id, v.stock, 'initial_stock']);
       }
       await t.query('UPDATE products SET material = NULLIF($2, \'\'), new_arrival = $3, best_seller = $4, low_stock_alert = $5 WHERE id = $1', [p.id, d.material ?? '', d.new_arrival, d.best_seller, d.low_stock_alert]);

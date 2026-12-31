@@ -8,7 +8,10 @@ const LABEL = { initial_stock: ['OPENING STOCK', 'in'], barcode_initial_stock: [
 const label = r => LABEL[r] || [String(r || 'adjustment').replace(/_/g, ' ').toUpperCase(), 'neutral'];
 const sign = n => (n > 0 ? '+' : '') + n;
 
-const csvCell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s };
+// Excel would turn long digit strings (barcodes) into 8.9E+12, drop leading zeros, and read text starting with + = @ or -
+// (phone numbers like +65 …) as a formula. Those cells are written as ="…" so Excel shows them exactly as text.
+const asText = s => /^\d{11,}$/.test(s) || /^0\d+$/.test(s) || /^[=+@\t\r]/.test(s) || (/^-/.test(s) && !/^-\d+(\.\d+)?$/.test(s));
+const csvCell = v => { let s = String(v ?? ''); if (asText(s)) s = `="${s.replace(/"/g, '""')}"`; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s };
 export const downloadCsv = (name, header, lines) => {
   const body = [header, ...lines].map(r => r.map(csvCell).join(',')).join('\n');
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob(['﻿' + body], { type: 'text/csv' })), download: name });
@@ -36,7 +39,7 @@ export default function StockMovements() {
       const list = await api('/admin/pos/products?q=');
       const r2 = p => (p / 100).toFixed(2); let units = 0, sellV = 0, costV = 0;
       const lines = list.flatMap(p => (p.variants.length ? p.variants : [{ size: '', sku: '', stock: 0, price: p.price, cost: p.costPrice, active: true }]).map(v => {
-        const low = p.lowAlert ?? 3, cost = v.cost ?? p.costPrice ?? 0, sell = v.price ?? p.price;
+        const low = v.lowAlert ?? p.lowAlert ?? 3, cost = v.cost ?? p.costPrice ?? 0, sell = v.price ?? p.price;
         units += v.stock; sellV += sell * v.stock; costV += cost * v.stock;
         return [p.name, p.category || '', p.status, v.size, v.sku, v.barcode || '', v.active === false ? 'No' : 'Yes', v.stock, low, v.stock < 1 ? 'Out of stock' : v.stock <= low ? 'Low stock' : 'In stock',
           r2(sell), cost ? r2(cost) : '', p.taxRate, v.weightGrams ?? p.weightGrams ?? '', r2(sell * v.stock), cost ? r2(cost * v.stock) : '', p.featured ? 'Yes' : 'No', p.bestSeller ? 'Yes' : 'No'];

@@ -491,15 +491,15 @@ function exportFor(tab, rep, from, to, f, netOf) {
   const rows = [...head,
     ['Total revenue (after refunds)', R2(rep.revenue)], ['Gross sales before refunds', R2(rep.grossRevenue)], ['GST invoices sales', R2(rep.gstSales)], ['Non-GST sales', R2(rep.nonGstSales)],
     ['GST collected', R2(rep.tax)], ['Discounts given', R2(rep.discounts)],
-    ['', ''], ['PAYMENT METHOD', 'Bills paid (incl. split parts) | Received ($) | Refunded ($) | Net ($)'],
-    ...[['cash', 'Cash'], ['upi', 'QR / PayNow'], ['card', 'Card']].map(([k, l]) => { const m = rep.byMethod?.[k] || {}; return [l, `${m.bills || 0} | ${R2(m.amount)} | ${R2(m.refunded)} | ${R2((m.amount || 0) - (m.refunded || 0))}`] }), ['', ''],
+    ['', ''], ['PAYMENT METHOD', 'Bills paid (incl. split parts)', 'Received ($)', 'Refunded ($)', 'Net ($)'],
+    ...[['cash', 'Cash'], ['upi', 'QR / PayNow'], ['card', 'Card']].map(([k, l]) => { const m = rep.byMethod?.[k] || {}; return [l, m.bills || 0, R2(m.amount), R2(m.refunded), R2((m.amount || 0) - (m.refunded || 0))] }), ['', ''],
     ['Refunded amount', R2(rep.returned?.total)], ['Refunded bills', rep.returned?.count || 0], ['  Refunded in cash', R2(rb.cash)], ['  Refunded by QR / PayNow', R2(rb.upi)], ['  Refunded by card', R2(rb.card)],
     ['Offline sales', R2(rep.offlineSales)], ['Offline bills', rep.offlineBills], ['Online sales', R2(rep.onlineSales)], ['Online bills', rep.onlineBills],
     ['Completed bills', rep.bills], ['Voided bills', rep.voided], ['Customers', rep.customers], ['Items sold', rep.units],
     ['Cost of goods sold', R2(rep.cogs)], ['Gross profit', R2(rep.gross)], ['Expenses', R2(rep.expenses)], ['Net profit', R2(netOf(rep))]];
   for (const e of rep.expenseByCategory || []) rows.push([`  Expense: ${e.category}`, R2(e.amount)]);
-  rows.push(['', ''], ['Day', 'Bills / Revenue ($)']);
-  for (const d of rep.daily || []) rows.push([d.day, `${d.bills} bills / ${R2(d.revenue)}`]);
+  rows.push(['', ''], ['Day', 'Bills', 'Revenue ($)']);
+  for (const d of rep.daily || []) rows.push([d.day, d.bills, R2(d.revenue)]);
   return { name: 'analytics-summary', header: ['Measure', 'Value ($ / count)'], rows };
 }
 

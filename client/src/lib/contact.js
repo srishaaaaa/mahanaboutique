@@ -5,8 +5,8 @@ export const telLink = p => (p ? `tel:${p.replace(/[^+\d]/g, '')}` : null);
 // The enquiry form as a WhatsApp message: every filled-in field on its own line.
 export const enquiryText = f => {
   const t = v => (v || '').trim();
-  const lines = [['Name', t(f?.name)], ['Phone', t(f?.phone)], ['Email', t(f?.email)], ['Looking for', t(f?.interest)], ['Message', t(f?.message)]].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
-  return ['Hello Mahana Boutique & Tailors, I would like to enquire.', ...(lines.length ? ['', ...lines] : [])].join('\n');
+  const lines = [['👤', 'Name', t(f?.name)], ['📞', 'Phone', t(f?.phone)], ['✉️', 'Email', t(f?.email)], ['🛍️', 'Looking for', t(f?.interest)], ['💬', 'Message', t(f?.message)]].filter(([, , v]) => v).map(([e, k, v]) => `${e} *${k}:* ${v}`);
+  return ['✨ Hello *Mahana Boutique & Tailors* 👋', 'I would like to enquire. 🙏', ...(lines.length ? ['', ...lines] : [])].join('\n');
 };
 const anyField = f => ['name', 'phone', 'email', 'interest', 'message'].some(k => (f?.[k] || '').trim());
 // After the form is sent it is cleared, so WhatsApp then uses the enquiry that was just sent.

@@ -7,7 +7,7 @@ import { RATIO, api, uploadImage } from '../lib/api';
 import { useApp } from '../context/App';
 import AdminShell, { TitleActions } from '../components/AdminShell';
 import { FocusImage } from '../components/ProductPhotos';
-import { Chips, PeriodFilter, inPeriod, usePeriod } from '../components/PeriodFilter';
+import { Chips, PeriodFilter, inPeriod, istDay, usePeriod } from '../components/PeriodFilter';
 import StaffOnly from '../components/StaffOnly';
 import { shortMessage, useShop } from '../lib/waMessage';
 
@@ -89,7 +89,7 @@ export function AdminSubscribers() {
       <AdminShell title="Subscribers" sub="Emails left in the website footer. Export them to send your newsletter, and remove anyone who asks to stop.">
       <div className="adm">
         {err && <p role="alert" className="err">{err}</p>}
-        <TitleActions><ExportCsv name="subscribers" header={['Email', 'Subscribed on']} rows={shown.map(s => [s.email, String(s.consented_at).slice(0, 10)])} /></TitleActions>
+        <TitleActions><ExportCsv name="subscribers" header={['Email', 'Subscribed on']} rows={shown.map(s => [s.email, s.consented_at ? istDay(s.consented_at) : ''])} /></TitleActions>
         <section className="dpos-card sub-card">
           <div className="sub-top"><b>{rows ? `${rows.length} ${rows.length === 1 ? 'subscriber' : 'subscribers'}` : 'Loading…'}</b><input className="sub-q" value={q} onChange={e => setQ(e.target.value)} placeholder="Search email…" aria-label="Search email" /></div>
           {rows && !shown.length ? <p className="muted sub-none">{rows.length ? 'No email matches.' : 'Nobody has subscribed yet.'}</p> : shown.length > 0 && (
@@ -116,7 +116,7 @@ export function AdminEnquiries() {
       <div className="adm">
         {err && <p role="alert" className="err">{err}</p>}
         {!rows && !err && <p className="muted">Loading…</p>}
-        <TitleActions><ExportCsv name="enquiries" header={['Name', 'Type', 'Phone', 'Email', 'Business', 'Interested in', 'Quantity', 'Message', 'Status', 'Date']} rows={(rows || []).filter(e => inPeriod(e.created_at, per) && (st === 'all' || e.status === st)).map(e => [e.name, e.kind, e.phone || '', e.email || '', e.business || '', e.interest || '', e.quantity || '', e.message || '', e.status, e.created_at ? String(e.created_at).slice(0, 10) : ''])} /></TitleActions>
+        <TitleActions><ExportCsv name="enquiries" header={['Name', 'Type', 'Phone', 'Email', 'Business', 'Interested in', 'Quantity', 'Message', 'Status', 'Date']} rows={(rows || []).filter(e => inPeriod(e.created_at, per) && (st === 'all' || e.status === st)).map(e => [e.name, e.kind, e.phone || '', e.email || '', e.business || '', e.interest || '', e.quantity || '', e.message || '', e.status, e.created_at ? istDay(e.created_at) : ''])} /></TitleActions>
         <div className="dpos-bar-tools"><Chips label="Status" value={st} onChange={setSt} options={[['all', 'All'], ['new', 'New'], ['contacted', 'Contacted'], ['closed', 'Closed']]} /><PeriodFilter value={per} onChange={setPer} /></div>
         {rows && !rows.some(e => inPeriod(e.created_at, per) && (st === 'all' || e.status === st)) && <p className="muted">No enquiries here.</p>}
         {rows?.some(e => inPeriod(e.created_at, per) && (st === 'all' || e.status === st)) && <section className="dpos-card eq-card"><div className="dpos-tw"><table className="eq-tbl">

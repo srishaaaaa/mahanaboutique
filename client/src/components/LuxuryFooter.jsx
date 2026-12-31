@@ -57,7 +57,7 @@ function PhoneFooter() {
             <PhoneNewsletter />
           </div>
         </div>
-        <div className="d-foot-mark" aria-hidden="true"><span>MAHANA</span><small>BOUTIQUE &amp; TAILORS</small></div>
+        <div className="d-foot-mark has-logo" aria-hidden="true"><img src="/logo.png" alt="" loading="lazy" decoding="async" width="600" height="263" /></div>
         <div className="d-foot-base">
           <span>© {new Date().getFullYear()} MAHANA BOUTIQUE & TAILORS. All Rights Reserved</span>
           <nav className="d-foot-legal" aria-label="Policies"><Link to="/shipping-returns">Shipping &amp; Returns</Link><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms &amp; Conditions</Link></nav>

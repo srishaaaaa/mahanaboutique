@@ -7,7 +7,7 @@ import { inr } from '../lib/format';
 import Modal from '../components/Modal';
 import { Icon, TitleActions } from '../components/AdminShell';
 import PrintSettings from '../components/PrintSettings';
-import { Chips, PeriodFilter, chipValue, inPeriod, periodRange, todayStr, usePeriod } from '../components/PeriodFilter';
+import { Chips, PeriodFilter, chipValue, inPeriod, istDay, periodRange, todayStr, usePeriod } from '../components/PeriodFilter';
 import { MODE, clock, longDate, money } from '../lib/invoiceFormat';
 import PayPicker, { blankPay, payParts } from '../components/PayPicker';
 import BillSummary from '../components/BillSummary';
@@ -538,19 +538,19 @@ export function AdvanceOrders({ manager, tick, onBilled, initialCode }) {
   const shown = useMemo(() => (rows || []).filter(r => inPeriod(r.createdAt, per) && (st === 'all' || r.status === st) && has(r.code, f.id) && has(r.customerName, f.name) && (!f.phone.trim() || String(r.customerPhone || '').replace(/\D/g, '').includes(f.phone.replace(/\D/g, '')))), [rows, per, st, f]); // eslint-disable-line react-hooks/exhaustive-deps
   // The three money boxes follow the period filter (by booking date) but not the other filters.
   const inP = (rows || []).filter(r => inPeriod(r.createdAt, per));
-  const openP = inP.filter(r => ['pending', 'ready'].includes(r.status)), doneP = inP.filter(r => r.status === 'completed');
   const sum = (list, k) => list.reduce((s, r) => s + (r[k] || 0), 0);
+  const liveP = inP.filter(r => r.status !== 'cancelled'); // cancelled orders are left out of the money totals
   const when = t => t ? new Date(t) : null;
   return (
     <>
       <div className="dpos-bar-tools">
         <PeriodFilter value={per} onChange={setPer} />
-        <TitleActions><ExportCsv name="advance-orders" header={['Deposit ID', 'Date', 'Customer', 'Mobile', 'Due date', 'Items', 'Total ($)', 'Paid ($)', 'Balance ($)', 'Status']} rows={shown.map(r => [r.code, String(r.createdAt || '').slice(0, 10), r.customerName || '', r.customerPhone || '', r.deliveryDate || '', r.itemsText || r.itemCount, (r.total / 100).toFixed(2), (r.deposit / 100).toFixed(2), (r.balance / 100).toFixed(2), ADV_STATUS[r.status]?.[0] || r.status])} /></TitleActions>
+        <TitleActions><ExportCsv name="advance-orders" header={['Deposit ID', 'Date', 'Customer', 'Mobile', 'Due date', 'Items', 'Total ($)', 'Paid ($)', 'Balance ($)', 'Status']} rows={shown.map(r => [r.code, r.createdAt ? istDay(r.createdAt) : '', r.customerName || '', r.customerPhone || '', r.deliveryDate || '', r.itemsText || r.itemCount, (r.total / 100).toFixed(2), (r.deposit / 100).toFixed(2), (r.balance / 100).toFixed(2), ADV_STATUS[r.status]?.[0] || r.status])} /></TitleActions>
       </div>
       <div className="advk">
-        <div className="advk-c"><div><span>OUTSTANDING BALANCE</span><b>{rows ? money(sum(openP, 'balance')) : '…'}</b></div><i className="rose"><Ico size={20}><path d="M17 7.5C16 6 14.2 5.2 12 5.2c-2.8 0-5 1.3-5 3.4 0 4.6 10 2 10 6.8 0 2.1-2.2 3.4-5 3.4-2.3 0-4.2-.9-5.2-2.6M12 3v18" /></Ico></i></div>
-        <div className="advk-c"><div><span>READY FOR COLLECTION</span><b>{rows ? inP.filter(r => r.status === 'ready').length : '…'}</b></div><i className="blue"><Ico size={20}><path d="M21 8 12 3 3 8v8l9 5 9-5Z" /><path d="M3 8l9 5 9-5M12 13v8" /></Ico></i></div>
-        <div className="advk-c"><div><span>COMPLETED DEPOSITS</span><b>{rows ? doneP.length : '…'}</b></div><i className="green"><Ico size={20}><circle cx="12" cy="12" r="8.5" /><path d="m8.5 12.3 2.4 2.4 4.6-5" /></Ico></i></div>
+        <div className="advk-c"><div><span>TOTAL ORDER VALUE</span><b>{rows ? money(sum(liveP, 'total')) : '…'}</b></div><i className="blue"><Ico size={20}><path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z" /><path d="M9 8h6M9 12h6" /></Ico></i></div>
+        <div className="advk-c"><div><span>TOTAL RECEIVED</span><b>{rows ? money(sum(liveP, 'deposit')) : '…'}</b></div><i className="green"><Ico size={20}><circle cx="12" cy="12" r="8.5" /><path d="m8.5 12.3 2.4 2.4 4.6-5" /></Ico></i></div>
+        <div className="advk-c"><div><span>TOTAL TO RECEIVE</span><b>{rows ? money(sum(liveP, 'balance')) : '…'}</b></div><i className="rose"><Ico size={20}><path d="M17 7.5C16 6 14.2 5.2 12 5.2c-2.8 0-5 1.3-5 3.4 0 4.6 10 2 10 6.8 0 2.1-2.2 3.4-5 3.4-2.3 0-4.2-.9-5.2-2.6M12 3v18" /></Ico></i></div>
       </div>
       <div className="advs">
         <label>SEARCH DEPOSIT ID<span className="advs-in"><Ico size={16}><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></Ico><input value={f.id} onChange={e => setF({ ...f, id: e.target.value })} placeholder="e.g. DEP-..." /></span></label>

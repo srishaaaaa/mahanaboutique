@@ -164,7 +164,7 @@ export default function PosMeasurements() {
   };
   const rows = visible.flatMap(b => b.items.map(i => {
     const m = i.measure || {};
-    return [b.invoiceNo, b.kind === 'advance' ? 'Advance' : 'Invoice', fmtDate(b.billDate), b.customerName, b.customerPhone, STATUS[b.status]?.[0] || b.status, i.name, i.quantity, (i.unitPrice || 0) / 100,
+    return [b.invoiceNo, b.kind === 'advance' ? 'Advance' : 'Invoice', fmtDate(b.billDate), b.customerName, b.customerPhone, STATUS[b.status]?.[0] || b.status, i.name, i.quantity, ((i.unitPrice || 0) / 100).toFixed(2),
       m.dueDate ? fmtDate(m.dueDate) : '', m.frontNeck || '', m.backNeck || '', m.sleeveType || '', m.sleeveLength || '', ...CM_FIELDS.map(([k]) => m.cm?.[k] ?? ''), (m.remarks || []).map((r, x) => `${x + 1}. ${r}`).join(' | ')];
   }));
   const header = ['Order ID', 'Bill Type', 'Date', 'Customer', 'Phone', 'Status', 'Item', 'Qty', 'Price ($)', 'Due Date', 'Front Neck', 'Back Neck', 'Sleeve Type', 'Sleeve Length', ...CM_FIELDS.map(([, l]) => `${l} (cm)`), 'Remarks'];

@@ -9,7 +9,7 @@ import { inr } from '../lib/format';
 import AdminShell, { Icon, TitleActions } from '../components/AdminShell';
 import Modal from '../components/Modal';
 import LogoCard from '../components/LogoCard';
-import { Chips, PeriodFilter, inPeriod, usePeriod } from '../components/PeriodFilter';
+import { Chips, PeriodFilter, inPeriod, istDay, usePeriod } from '../components/PeriodFilter';
 import { Stars } from '../components/CustomerReviews';
 import StaffOnly from '../components/StaffOnly';
 import RowActions from '../components/RowActions';
@@ -75,7 +75,7 @@ export function AdminOrders() {
   return (
     <AdminShell title="Online orders" sub="Orders placed on the website. In-store bills are under Retail billing.">
       {e && <p role="alert" className="dpos-err">{e}</p>}
-      <div className="dpos-bar-tools"><PeriodFilter value={per} onChange={setPer} /><TitleActions><ExportCsv name="online-orders" header={['Order', 'Email', 'Total ($)', 'Payment', 'Status', 'Date']} rows={shownO.map(x => [x.order_number, x.email, (x.total / 100).toFixed(2), x.payment_status, x.status, x.created_at ? String(x.created_at).slice(0, 10) : ''])} /></TitleActions></div>
+      <div className="dpos-bar-tools"><PeriodFilter value={per} onChange={setPer} /><TitleActions><ExportCsv name="online-orders" header={['Order', 'Email', 'Total ($)', 'Payment', 'Status', 'Date']} rows={shownO.map(x => [x.order_number, x.email, (x.total / 100).toFixed(2), x.payment_status, x.status, x.created_at ? istDay(x.created_at) : ''])} /></TitleActions></div>
       <div className="dpos-kpis">
         {(() => {
           // the boxes follow the Period filter: what was ordered, what it earned, what still has to go out, what arrived
@@ -167,7 +167,7 @@ export function AdminUsers() {
   return (
     <AdminShell title="Users & Roles" sub="Staff with access to this admin. Everyone who signs in appears here automatically: set them to Staff or Admin to give access.">
       {e && <p role="alert" className="dpos-err">{e}</p>}
-      <TitleActions><ExportCsv name="users" header={['Name', 'Email', 'Role', 'Joined', 'Last sign-in']} rows={shown.map(u => [u.name || '', u.email, ROLE_L[u.role] || u.role, u.created_at ? String(u.created_at).slice(0, 10) : '', u.lastLogin ? new Date(u.lastLogin).toLocaleString('en-SG', { timeZone: 'Asia/Singapore' }) : ''])} /></TitleActions>
+      <TitleActions><ExportCsv name="users" header={['Name', 'Email', 'Role', 'Joined', 'Last sign-in']} rows={shown.map(u => [u.name || '', u.email, ROLE_L[u.role] || u.role, u.created_at ? istDay(u.created_at) : '', u.lastLogin ? new Date(u.lastLogin).toLocaleString('en-SG', { timeZone: 'Asia/Singapore' }) : ''])} /></TitleActions>
       <div className="dpos-bar-tools usr-bar"><div className="usr-left"><input type="search" style={{ width: 260 }} value={q} onChange={ev => setQ(ev.target.value)} placeholder="Search users…" aria-label="Search users" /><Chips label="Show" value={role} onChange={setRole_} options={[['all', 'Everyone'], ['admins', 'Admins'], ['staff', 'Staff'], ['customer', 'Customers']]} /></div></div>
       <Card>
         {!list ? <p className="dpos-empty">Loading…</p> : !shown.length ? <p className="dpos-empty">No users found.</p> : (

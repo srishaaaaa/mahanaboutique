@@ -919,3 +919,7 @@ html body .site-header .cart-pill::after, html body .site-header .cart-pill::bef
 
 /* Phone search panel: sized to the visible screen (dvh), so the last results and "See all results" never sit under the browser's bottom bar */
 @media (max-width: 760px) { html body .search.glass.sbar { max-height: calc(100dvh - 90px) !important; overscroll-behavior: contain } }
+
+/* Footer: the brand mark is the logo itself (rose-gold script "Mahana" over BOUTIQUE & TAILORS), exactly as in the header */
+html body .d-site-footer .d-foot-mark.has-logo { display: flex; justify-content: center; margin: clamp(28px, 4vw, 56px) 0 clamp(18px, 2.4vw, 34px) }
+html body .d-site-footer .d-foot-mark.has-logo img { display: block; width: clamp(240px, 34vw, 560px); height: auto }
