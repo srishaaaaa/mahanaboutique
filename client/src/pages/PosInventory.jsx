@@ -255,6 +255,8 @@ function ProductEditor({ product: start, categories, onClose, onDone, onPhotos }
   const lowest = k => { const xs = filled.map(v => toPaise(v[k])).filter(x => x > 0); return xs.length ? Math.min(...xs) : 0 };
   // Once a new product has sizes, price, cost, weight and stock belong to each size: the single-product boxes are locked and ignored.
   const sized = !editing && vars.some(v => v.size.trim());
+  // once any size has its own low-stock alert, the product-level one is greyed out (like price and stock with sizes)
+  const perSizeLow = editing ? (product.variants || []).some(v => v.lowAlert != null) : vars.some(v => v.low !== '' && v.low != null);
   const one = sized ? { price: '', cost: '', defStock: '0' } : f;
   const priceP = toPaise(one.price) || lowest('price'), costP = toPaise(one.cost) || lowest('cost');
   const rowStock = v => Math.max(0, parseInt(v.stock === '' ? one.defStock : v.stock, 10) || 0);
@@ -322,7 +324,7 @@ function ProductEditor({ product: start, categories, onClose, onDone, onPhotos }
               <label className="pe2-f">GST %<select value={f.tax} onChange={e => setF({ ...f, tax: e.target.value })}>{[0, 9].map(r => <option key={r} value={r}>{r}%</option>)}</select></label>
               <label className="pe2-f">FABRIC / MATERIAL<input value={f.material} maxLength={80} onChange={e => setF({ ...f, material: e.target.value })} placeholder="e.g. Cotton" /></label>
               <label className="pe2-f">WEIGHT (GRAMS)<input inputMode="numeric" value={f.weight} disabled={sized} onChange={e => setF({ ...f, weight: e.target.value.replace(/\D/g, '') })} placeholder="e.g. 650" /></label>
-              <label className="pe2-f">LOW-STOCK ALERT (DEFAULT)<input type="number" min="0" value={f.low} onChange={e => setF({ ...f, low: e.target.value })} /></label>
+              <label className="pe2-f">LOW-STOCK ALERT (DEFAULT)<input type="number" min="0" value={perSizeLow ? '' : f.low} disabled={perSizeLow} placeholder={perSizeLow ? 'Set per size below' : '3'} onChange={e => setF({ ...f, low: e.target.value })} /></label>
             </div>
             <p className="pe2-hint">{sized ? 'This product has sizes, so enter price and stock for each size below. ' : !editing && 'For a single product fill these in. Type a size below to price each size separately. '}Each size can have its own low-stock alert below; a blank one uses this default.</p>
           </div>
