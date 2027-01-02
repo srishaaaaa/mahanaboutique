@@ -32,7 +32,7 @@ export function StitchingDesigns() {
       <div className="sdz-add">
         <label className="sdz-f"><span>DESIGN NAME</span><input value={nw[kind].name} maxLength={40} onChange={e => setNw(x => ({ ...x, [kind]: { ...x[kind], name: e.target.value } }))} placeholder="e.g. Princess cut" aria-label="Design name" /></label>
         <label className="sdz-f"><span>PICTURE (OPTIONAL)</span><span className="sdz-file">{nw[kind].image ? 'Picture added ✓' : 'No picture yet'}<span className="dpos-btn outline sm">Choose file</span><input type="file" accept="image/*" hidden onChange={e => pick(kind, e.target.files?.[0])} /></span></label>
-        <button type="button" className="dpos-btn" disabled={busy} onClick={() => add(kind)}>+ Add design</button></div>
+        <button type="button" className="dpos-btn" disabled={busy} onClick={() => add(kind)}><Icon n="plus" size={16} />Add design</button></div>
     </section>);
   return (<div className="sdz-wrap">{err && <p className="dpos-err" role="alert">{err}</p>}{ok && <p className="dpos-ok" role="status">{ok}</p>}
     {block('front', 'Front neck designs', FRONT)}{block('back', 'Back neck designs', BACK)}
@@ -43,6 +43,6 @@ export function StitchingDesigns() {
         {d[kind].length > 0 && <ul className="sdz-chips">{d[kind].map(v => <li key={v}>{v}<button type="button" aria-label={`Remove ${v}`} onClick={() => removeOpt(kind, v)}>×</button></li>)}</ul>}
         <form className="sdz-add" onSubmit={e => { e.preventDefault(); addOpt(kind, builtin) }}>
           <label className="sdz-f"><span>ADD AN OPTION</span><input value={opt[kind]} maxLength={30} onChange={e => setOpt(x => ({ ...x, [kind]: e.target.value }))} placeholder="e.g. Cap sleeve" /></label>
-          <button className="dpos-btn" disabled={busy || !opt[kind].trim()}>+ Add</button></form>
+          <button className="dpos-btn" disabled={busy || !opt[kind].trim()}><Icon n="plus" size={16} />Add</button></form>
       </section>))}</div>);
 }

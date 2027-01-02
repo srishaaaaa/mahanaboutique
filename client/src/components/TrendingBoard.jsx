@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../lib/api';
 import { useApp } from '../context/App';
+import { Icon } from './AdminShell';
 
 // Admin → Trending: two boards side by side.
 //   Trending collections: up to 4 pieces, in order, shown on the homepage (saved with "Save trending").
@@ -22,7 +23,7 @@ function Picker({ title, hint, products, cats, taken, full, onAdd }) {
       <ul className="tb-list">
         {shown.map(p => (
           <li key={p.id} className="tb-row"><Thumb p={p} /><span><b>{p.name}</b><small>{p.category || 'Uncategorised'}</small></span>
-            <button type="button" className="tb-btn" disabled={full} onClick={() => onAdd(p)}>+ Add</button></li>))}
+            <button type="button" className="tb-btn" disabled={full} onClick={() => onAdd(p)}><Icon n="plus" size={14} />Add</button></li>))}
         {!shown.length && <li className="tb-none">No products to add.</li>}
       </ul>
     </div>
@@ -60,7 +61,7 @@ export default function TrendingBoard() {
         <ul className="tb-list sel">
           {trend.map((slug, i) => { const p = rowOf(slug); return (
             <li key={slug} className="tb-row"><Thumb p={p} /><b>{p.name}</b>
-              <span className="tb-act"><button type="button" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}>↑</button><button type="button" aria-label="Move down" disabled={i === trend.length - 1} onClick={() => move(i, 1)}>↓</button>
+              <span className="tb-act"><button type="button" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}><Icon n="up" size={14} /></button><button type="button" aria-label="Move down" disabled={i === trend.length - 1} onClick={() => move(i, 1)}><Icon n="down" size={14} /></button>
                 <button type="button" className="tb-btn" onClick={() => setTrend(trend.filter(s => s !== slug))}>Remove</button></span></li>) })}
           {!trend.length && <li className="tb-none">Nothing picked yet, so the homepage shows your featured pieces.</li>}
         </ul>

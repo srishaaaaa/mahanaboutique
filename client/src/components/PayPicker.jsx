@@ -1,4 +1,5 @@
 import { inr } from '../lib/format';
+import { Icon } from './AdminShell';
 
 // How one payment was received: Cash, QR / PayNow, Card, or Split across them (amounts must add up exactly).
 const MODES = [['cash', 'CASH'], ['upi', 'QR / PAYNOW'], ['card', 'CARD'], ['split', 'SPLIT']];
@@ -42,7 +43,7 @@ export default function PayPicker({ value, onChange, amount, label }) {
       {value.mode === 'split' && (
         <div className="payp-split">
           <p className="payp-t">SPLIT BETWEEN (PICK 2 OR 3)</p>
-          <div className="payp-pick">{KEYS.map(k => <button key={k} type="button" aria-pressed={!!on[k]} className={on[k] ? 'on' : ''} onClick={() => toggle(k)}>{on[k] ? '✓ ' : ''}{k === 'upi' ? 'QR / PAYNOW' : LAB[k].toUpperCase()}</button>)}</div>
+          <div className="payp-pick">{KEYS.map(k => <button key={k} type="button" aria-pressed={!!on[k]} className={on[k] ? 'on' : ''} onClick={() => toggle(k)}>{on[k] && <Icon n="tick" size={14} />}{k === 'upi' ? 'QR / PAYNOW' : LAB[k].toUpperCase()}</button>)}</div>
           <div className="payp-amts" style={{ gridTemplateColumns: `repeat(${picked.length}, minmax(0, 1fr))` }}>
             {picked.map(k => <label key={k}>{LAB[k]} $<input inputMode="decimal" placeholder="0.00" value={value[k]} onChange={e => type(k, e.target.value)} /></label>)}
           </div>

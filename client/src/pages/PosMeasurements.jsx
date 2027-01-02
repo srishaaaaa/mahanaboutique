@@ -1,4 +1,5 @@
-import { TitleActions } from '../components/AdminShell';
+import { Icon, TitleActions } from '../components/AdminShell';
+import CloseX from '../components/CloseX';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import { inr } from '../lib/format';
@@ -75,7 +76,7 @@ function SheetPreview({ list, onClose }) {
           <div className="mss-papers" role="radiogroup" aria-label="Paper">{PAPERS.map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={paper === v} className={paper === v ? 'on' : ''} onClick={() => pick(v)}>{l}</button>)}</div>
           <button type="button" className="mss-print" disabled={!html} onClick={() => { if (IOS) return full(true); const w = frame.current?.contentWindow; w?.focus(); w?.print() }}><PrintI /> Print</button>
           <button type="button" className="mss-full" disabled={!html} onClick={() => full()}>Full Page ↗</button>
-          <button type="button" className="mss-x" aria-label="Close preview" onClick={onClose}>✕</button>
+          <button type="button" className="mss-x" aria-label="Close preview" onClick={onClose}><CloseX /></button>
         </div>
         {html ? <iframe ref={frame} title="Measurement preview" srcDoc={html} /> : <p className="muted" style={{ padding: 20 }}>Loading…</p>}
       </div>
@@ -112,18 +113,18 @@ function OptionsManager({ onClose }) {
   };
   return (
     <section className="mso" aria-label="Manage options">
-      <div className="mso-head"><div><h3>Manage Options</h3><p>Add, rename or remove any option. Changes appear in the measurement form in the Billing Panel.</p></div><button type="button" className="mso-x" aria-label="Close" onClick={onClose}>✕</button></div>
+      <div className="mso-head"><div><h3>Manage Options</h3><p>Add, rename or remove any option. Changes appear in the measurement form in the Billing Panel.</p></div><button type="button" className="mso-x" aria-label="Close" onClick={onClose}><CloseX /></button></div>
       {err && <p className="dpos-err" role="alert">{err}</p>}
       <div className="mso-tabs" role="tablist">{KINDS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={kind === k} className={kind === k ? 'on' : ''} onClick={() => { setKind(k); setQ(''); setAdding(false); setEdit(null) }}>{l}<i>{lists[k].length}</i></button>)}</div>
       <div className="mso-bar"><span className="mse-in"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg><input value={q} onChange={e => setQ(e.target.value)} placeholder={`Search ${title.toLowerCase()}...`} /></span>
-        <button type="button" className="mso-add" onClick={() => setAdding(true)}>+ Add {one}</button></div>
+        <button type="button" className="mso-add" onClick={() => setAdding(true)}><Icon n="plus" size={16} />Add {one}</button></div>
       <ul className="mso-list">
-        {adding && <li className="adding"><form onSubmit={add}><input autoFocus value={draft} maxLength={60} onChange={e => setDraft(e.target.value)} onKeyDown={e => e.key === 'Escape' && (setAdding(false), setDraft(''))} placeholder={`New ${one} name`} /><button className="ok" disabled={busy || !draft.trim()} aria-label="Save">✓</button><button type="button" aria-label="Cancel" onClick={() => { setAdding(false); setDraft('') }}>✕</button></form></li>}
+        {adding && <li className="adding"><form onSubmit={add}><input autoFocus value={draft} maxLength={60} onChange={e => setDraft(e.target.value)} onKeyDown={e => e.key === 'Escape' && (setAdding(false), setDraft(''))} placeholder={`New ${one} name`} /><button className="ok" disabled={busy || !draft.trim()} aria-label="Save"><Icon n="tick" size={16} /></button><button type="button" aria-label="Cancel" onClick={() => { setAdding(false); setDraft('') }}><CloseX /></button></form></li>}
         {!shown.length && !adding && <li className="none">{list.length ? 'No matches.' : `No ${title.toLowerCase()} yet. Use "Add ${one}".`}</li>}
         {shown.map(n => (
           <li key={n}>
             {kind === 'neck' && <span className="mso-ic">{neckDrawing(n)}</span>}
-            {edit?.name === n ? <form className="mso-edit" onSubmit={e => rename(n, e)}><input autoFocus value={edit.value} maxLength={60} onChange={e => setEdit({ name: n, value: e.target.value })} onKeyDown={e => e.key === 'Escape' && setEdit(null)} /><button className="ok" disabled={busy} aria-label="Save">✓</button><button type="button" aria-label="Cancel" onClick={() => setEdit(null)}>✕</button></form>
+            {edit?.name === n ? <form className="mso-edit" onSubmit={e => rename(n, e)}><input autoFocus value={edit.value} maxLength={60} onChange={e => setEdit({ name: n, value: e.target.value })} onKeyDown={e => e.key === 'Escape' && setEdit(null)} /><button className="ok" disabled={busy} aria-label="Save"><Icon n="tick" size={16} /></button><button type="button" aria-label="Cancel" onClick={() => setEdit(null)}><CloseX /></button></form>
               : <><button type="button" className="mso-name" onClick={() => setEdit({ name: n, value: n })}>{n}</button>
                 <button type="button" className="mso-ib" aria-label={`Rename ${n}`} onClick={() => setEdit({ name: n, value: n })}><I s={15} d={<path d="M4 20h4L19 9l-4-4L4 16z" />} /></button>
                 <button type="button" className="mso-ib del" aria-label={`Remove ${n}`} disabled={busy} onClick={() => remove(n)}><TrashI /></button></>}
@@ -208,7 +209,7 @@ export default function PosMeasurements() {
               <div className="mse-rh">
                 <button type="button" className="mse-who" onClick={() => setOpen(isOpen ? null : b.invoiceNo)}>
                   <span className="mse-l1"><b>{b.customerName || 'Guest'}</b><span className="mse-no"><em className="mse-chip">{b.invoiceNo}</em>{b.kind === 'advance' && <em className="mse-adv">ADVANCE</em>}</span></span>
-                  <span className="mse-l2">{b.customerPhone && <span className="mse-ph">☏ {b.customerPhone}</span>}<span className="mse-dt">▦ {fmtDate(b.billDate)}</span><span className="mse-ct">{b.items.length} item{b.items.length === 1 ? '' : 's'}</span></span>
+                  <span className="mse-l2">{b.customerPhone && <span className="mse-ph">{b.customerPhone}</span>}<span className="mse-dt">▦ {fmtDate(b.billDate)}</span><span className="mse-ct">{b.items.length} item{b.items.length === 1 ? '' : 's'}</span></span>
                 </button>
                 {b.status === 'cancelled' && !b.manualCancel ? <span className={`mse-st ${sc}`} title={b.kind === 'advance' ? 'The advance order was cancelled' : 'The bill was voided'}>{sl}</span>
                   : <select className={`mse-st ${sc}`} value={b.status} aria-label={`Status of ${b.invoiceNo}`} onChange={e => changeStatus(b, e.target.value)}><option value="pending">Pending</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>}

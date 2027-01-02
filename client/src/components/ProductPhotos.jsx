@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import CloseX, { Arrow } from './CloseX';
 import { RATIO, api, uploadImage } from '../lib/api';
 import { useApp } from '../context/App';
 
@@ -70,8 +71,8 @@ export default function ProductPhotos({ product, onChanged, compact }) {
               {colors.length > 0 && <label className="adm-col"><span className="muted small">Shows for</span>
                 <select aria-label={`Colour for photo ${i + 1}`} value={im.color || ''} onChange={e => patch(im, { color: e.target.value || null }, e.target.value ? `That photo now shows for ${e.target.value}.` : 'That photo now shows for every colour.')}><option value="">All colours</option>{colors.map(c => <option key={c} value={c}>{c}</option>)}</select></label>}
               <div className="adm-act">
-                <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move earlier">←</button>
-                <button type="button" onClick={() => move(i, 1)} disabled={i === imgs.length - 1} aria-label="Move later">→</button>
+                <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move earlier"><Arrow dir="left" /></button>
+                <button type="button" onClick={() => move(i, 1)} disabled={i === imgs.length - 1} aria-label="Move later"><Arrow /></button>
                 <button type="button" onClick={() => del(im)} className="danger">Remove</button>
               </div>
             </li>))}
@@ -80,7 +81,7 @@ export default function ProductPhotos({ product, onChanged, compact }) {
   );
   const strip = compact && (
     <div className="pe2-ph">
-      {(imgs || []).map((im, i) => <span key={im.id} className="pe2-th"><img src={im.url} alt={im.alt || `Photo ${i + 1}`} /><button type="button" aria-label="Remove photo" onClick={() => del(im)}>✕</button>
+      {(imgs || []).map((im, i) => <span key={im.id} className="pe2-th"><img src={im.url} alt={im.alt || `Photo ${i + 1}`} /><button type="button" aria-label="Remove photo" onClick={() => del(im)}><CloseX /></button>
         {i === 0 ? <b className="pe2-cover">1 · Main</b> : <button type="button" className="pe2-first" title="Show this photo first" onClick={() => first(i)}>{i + 1} · Make main</button>}</span>)}
       <button type="button" className="pe2-plus" aria-label="Add photos" disabled={busy} onClick={() => pick.current.click()}>{busy ? '…' : '+'}</button>
       <input ref={pick} type="file" hidden multiple accept="image/*" onChange={e => { add([...e.target.files]); e.target.value = '' }} />

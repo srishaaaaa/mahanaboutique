@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import CloseX from '../components/CloseX';
 import ExportCsv from '../components/ExportCsv';
 import { useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
@@ -95,7 +96,7 @@ export function OrderHistory({ tick, manager, openInvoice, onChanged }) {
   const stageOf = r => ({ confirmed: 'pending', pending: 'pending', packed: 'packed', shipped: 'shipped', delivered: 'shipped', cancelled: 'cancelled' })[r.fulfilment || 'pending'] || 'pending';
   const NEXT = { pending: 'packed', packed: 'shipped' };
   const FulfilControl = ({ r }) => { const st = stageOf(r); const next = NEXT[st]; return (
-    <span className="ol-fc"><span className={`ol-fs fs-${st}`}>{st === 'shipped' ? '✓' : '▣'} {st}</span>
+    <span className="ol-fc"><span className={`ol-fs fs-${st}`}><Icon n={st === 'shipped' ? 'tick' : st === 'cancelled' ? 'x' : 'dot'} size={13} />{st}</span>
       {next && manager && <button type="button" className="ol-mark" onClick={() => setFulfilment(r, next)}>Mark {next}</button>}</span>); };
   const setFulfilment = async (r, status) => {
     try { await api('/admin/orders/' + encodeURIComponent(r.orderNumber), { method: 'PATCH', body: { status } }); setRows(l => l.map(x => x.invoiceNo === r.invoiceNo ? { ...x, fulfilment: status } : x)); onChanged?.() } catch (e) { setErr(e.message) }
@@ -266,13 +267,13 @@ export function EditInvoice({ sale, onClose, onSaved }) {
               {isGst && <input type="number" min="0" max="30" value={flatN != null ? flatN : r.rate} disabled={flatN != null} onChange={e => setRows(x => x.map((y, k) => k === n ? { ...y, rate: e.target.value } : y))} aria-label={`GST % of ${r.name}`} />}
               <input type="number" min="0" inputMode="numeric" value={r.qty} onChange={e => setRows(x => x.map((y, k) => k === n ? { ...y, qty: e.target.value } : y))} aria-label={`Quantity of ${r.name}`} />
               <input inputMode="decimal" value={r.price} onChange={e => setRows(x => x.map((y, k) => k === n ? { ...y, price: e.target.value } : y))} aria-label={`Price of ${r.name}`} />
-              <span className="ei-t">{inr(toQ(r.qty) * toP(r.price))}<button type="button" className="ei-del" title="Remove this line" aria-label={`Remove ${r.name}`} onClick={() => setRows(x => x.map((y, k) => k === n ? { ...y, qty: '0' } : y))}>✕</button></span></div>)}
+              <span className="ei-t">{inr(toQ(r.qty) * toP(r.price))}<button type="button" className="ei-del" title="Remove this line" aria-label={`Remove ${r.name}`} onClick={() => setRows(x => x.map((y, k) => k === n ? { ...y, qty: '0' } : y))}><CloseX /></button></span></div>)}
             {adds.map((a, n) => <div className={'ei-row ei-new' + g} key={a.variantId}>
               <span className="ei-n">{a.name}<small> · {a.size}{a.color && a.color !== 'Default' ? ', ' + a.color : ''} · <em>new</em></small></span>
               {isGst && <input type="number" min="0" max="30" value={flatN != null ? flatN : a.rate} disabled={flatN != null} onChange={e => setAdds(x => x.map((y, k) => k === n ? { ...y, rate: e.target.value } : y))} aria-label={`GST % of ${a.name}`} />}
               <input type="number" min="0" max={a.stock} inputMode="numeric" value={a.qty} onChange={e => setAdds(x => x.map((y, k) => k === n ? { ...y, qty: e.target.value } : y))} aria-label={`Quantity of ${a.name}`} />
               <span className="ei-price">{inr(a.price)}</span>
-              <span className="ei-t">{inr(toQ(a.qty) * a.price)}<button type="button" className="ei-del" aria-label={`Remove ${a.name}`} onClick={() => setAdds(x => x.filter((_, k) => k !== n))}>✕</button></span></div>)}
+              <span className="ei-t">{inr(toQ(a.qty) * a.price)}<button type="button" className="ei-del" aria-label={`Remove ${a.name}`} onClick={() => setAdds(x => x.filter((_, k) => k !== n))}><CloseX /></button></span></div>)}
             <p className="ei-note">Quantity 0 removes a line.</p>
           </div>)}
         </div>
@@ -288,7 +289,7 @@ export function EditInvoice({ sale, onClose, onSaved }) {
           </div>)}
           {canItems && changed && sec('Payment', <>
             <div className="ei-pay">{[['cash', 'Cash'], ['upi', 'PayNow'], ['card', 'Card'], ['split', 'Split']].map(([k, l]) => <button type="button" key={k} className={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>)}</div>
-            {mode === 'split' && <div className="ei-split"><span>Split between</span>{Object.keys(split).map(k => <button type="button" key={k} className={sOn.includes(k) ? 'on' : ''} onClick={() => setSOn(o => o.includes(k) ? (o.length > 2 ? o.filter(x => x !== k) : o) : [...o.slice(-1), k])}>{sOn.includes(k) ? '✓ ' : ''}{split[k]}</button>)}<label>{split[sOn[0]]} $<input inputMode="decimal" value={sAmt} onChange={e => setSAmt(e.target.value)} placeholder="0.00" /></label><small>{split[sOn[1]]} takes the rest.</small></div>}
+            {mode === 'split' && <div className="ei-split"><span>Split between</span>{Object.keys(split).map(k => <button type="button" key={k} className={sOn.includes(k) ? 'on' : ''} onClick={() => setSOn(o => o.includes(k) ? (o.length > 2 ? o.filter(x => x !== k) : o) : [...o.slice(-1), k])}>{sOn.includes(k) && <Icon n="tick" size={14} />}{split[k]}</button>)}<label>{split[sOn[0]]} $<input inputMode="decimal" value={sAmt} onChange={e => setSAmt(e.target.value)} placeholder="0.00" /></label><small>{split[sOn[1]]} takes the rest.</small></div>}
           </>)}
           {sec('Notes', <textarea rows={2} maxLength={300} value={f.notes} onChange={e => setF({ ...f, notes: e.target.value })} placeholder="Shown on the bill" />)}
           {canItems && sec('Bill total', <div className="ei-sum">
@@ -320,7 +321,7 @@ export function OnlineRowTools({ x, manager, onStatus, noStatus, canVoid, onChan
   const voidIt = async () => { const reason = window.prompt('Reason for deleting (voiding) this invoice? Stock will be returned.'); if (!reason) return; try { await api(`/admin/pos/sales/${encodeURIComponent(x.invoiceNo)}/void`, { method: 'POST', body: { reason } }); onChanged?.() } catch (e) { setErr(e.message) } };
   return (
     <div className="ol-tools" onClick={e => e.stopPropagation()}>
-      {!noStatus && <span className="ol-fc"><span className={`ol-fs fs-${st}`}>{st === 'shipped' ? '✓' : '▣'} {st}</span>{next && manager && <button type="button" className="ol-mark" onClick={() => mark(next)}>Mark {next}</button>}</span>}
+      {!noStatus && <span className="ol-fc"><span className={`ol-fs fs-${st}`}><Icon n={st === 'shipped' ? 'tick' : st === 'cancelled' ? 'x' : 'dot'} size={13} />{st}</span>{next && manager && <button type="button" className="ol-mark" onClick={() => mark(next)}>Mark {next}</button>}</span>}
       <div className="dpos-rowact">
         {x.phone && (x.invoiceNo
           ? <button type="button" className="ra wa" title="Send on WhatsApp" aria-label="Send on WhatsApp" onClick={() => openWhatsApp(x.phone, () => billMessageFor(x.invoiceNo, { note: x.orderNumber && !noStatus ? `📦 Your order ${x.orderNumber} is *${st}*.` : '' })).catch(e => alert(e.message))}><WaIcon /></button>
@@ -376,7 +377,7 @@ export function InvoicePreview({ row, onClose }) {
   return (
     <div className="dpos-modal" role="dialog" aria-modal="true" aria-label="Invoice preview" onMouseDown={e => e.target === e.currentTarget && onClose()}>
       <div className="dpos-sheet invprev">
-        <div className="invprev-bar"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginRight: 10, verticalAlign: '-2px' }}><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z" /></svg>INVOICE PREVIEW • #{row.invoiceNo}</b><span><button type="button" onClick={print}>Print</button><button type="button" onClick={() => nav('/invoice/' + cur.token)}>Open Full Page ↗</button><button type="button" aria-label="Close" onClick={onClose}>✕</button></span></div>
+        <div className="invprev-bar"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginRight: 10, verticalAlign: '-2px' }}><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z" /></svg>INVOICE PREVIEW • #{row.invoiceNo}</b><span><button type="button" onClick={print}>Print</button><button type="button" onClick={() => nav('/invoice/' + cur.token)}>Open Full Page ↗</button><button type="button" aria-label="Close" onClick={onClose}><CloseX /></button></span></div>
         {rets?.length > 0 && <div className="invprev-tabs" role="tablist"><button type="button" role="tab" aria-selected={tab === 'orig'} className={tab === 'orig' ? 'on' : ''} onClick={() => pick('orig')}>Original bill</button>
           {rets.map(r => <button key={r.returnNo} type="button" role="tab" aria-selected={tab === r.returnNo} className={tab === r.returnNo ? 'on' : ''} onClick={() => pick(r.returnNo)}>{r.returnNo}</button>)}</div>}
         {cur.token && <iframe ref={frame} onLoad={fit} key={cur.token + pq + again} title={`Invoice ${cur.no}`} src={`/invoice/${cur.token}${pq}`} />}
@@ -609,7 +610,7 @@ export function BillDone({ sale, shop, onClose }) {
         <div className="dpos-sheet bgx">
           <header className="bgx-head">
             <div><h2>Bill Generated<span className="bgx-tag">{a ? 'ADVANCE · PAID' : sale.isGst ? 'GST' : 'NON-GST'}</span></h2><p className="bgx-code">#{sale.invoiceNo}</p></div>
-            <button type="button" className="bgx-x" aria-label="Close" onClick={onClose}>✕</button>
+            <button type="button" className="bgx-x" aria-label="Close" onClick={onClose}><CloseX /></button>
           </header>
           <section className="bgx-card">
             <div className="bgx-ch"><span>PAYMENT RECEIPT</span><em>{pill}</em></div>

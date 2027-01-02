@@ -275,3 +275,31 @@ html body .dpos-sheet:has(.dpos-types) .dpos-quick { margin-top: 8px !important 
 html body .dpos-sheet:has(.dpos-types) .dpos-mbody > div[style*="grid"] { gap: 10px !important }
 /* the adjust-stock button on each product card */
 html body div.dpos .inv-card .inv-ph-act button.adj { color: #1c284f }
+
+/* ===== One icon system for the whole admin panel =====
+   Every icon is a drawn 24-grid line icon (no ✕ ✓ ← ▣ text characters, which sat at a different weight and height in
+   Poppins). One stroke weight, fixed sizes per role, never squeezed by flex, and centred on the text beside it. */
+html body :is(div.dpos, .dpos-modal, .dpos-sheet, .dpos-ov, .od-modal) svg[viewBox="0 0 24 24"][stroke="currentColor"] { stroke-width: 1.8 !important; flex-shrink: 0 !important; overflow: visible }
+html body :is(div.dpos, .dpos-modal, .dpos-sheet) :is(span, small, b, a, p, i, label) > svg[viewBox="0 0 24 24"] { vertical-align: -0.18em }
+/* 16: row actions, buttons with a label, exports and the billing header buttons */
+html body :is(.ra, .dpos-btn, .dpos-export, .bp-hb, .tb-btn, .dpos-view, .mso-add, .ln-cat, .mse-opt) > svg[viewBox="0 0 24 24"]:not(#_i) { width: 16px !important; height: 16px !important }
+html body :is(.inv-search, .xp-search, .cp2-search, .mse-in, .advs-in, .an-search, .dpos-search, .cp2-note, .bp-ruler) > svg[viewBox="0 0 24 24"]:not(#_i) { width: 16px !important; height: 16px !important }
+html body .bp-dl > svg[viewBox="0 0 24 24"]:not(#_i) { width: 14px !important; height: 14px !important }
+/* 14: small buttons, the round buttons on product cards, status chips */
+html body :is(.dpos-btn.sm, .inv-ph-act > button, .ol-fs, .cp-rec-ok) > svg[viewBox="0 0 24 24"]:not(#_i) { width: 14px !important; height: 14px !important }
+html body .ol-fs > svg[viewBox="0 0 24 24"]:not(#_i) { width: 12px !important; height: 12px !important }
+/* 18: section headings, delete buttons, the big billing buttons and the coloured stat badges */
+html body div.dpos :is(h2, h3) > svg[viewBox="0 0 24 24"]:not(#_i),
+html body :is(.dpos-trash, .bp-trash, .dpos-cta, .ep-ico, .pset-ico, i.blue, i.gold, i.green, i.rose) > svg[viewBox="0 0 24 24"]:not(#_i) { width: 18px !important; height: 18px !important }
+/* Text + icon controls: icon and words on one line, evenly spaced */
+html body :is(.dpos-view, .ol-fs, .dpos-added, .cp-rec-ok, .mso-add, .dpos-splitpick > button, .payp-pick button, .inv-list .nm small) { display: inline-flex !important; align-items: center !important; gap: 6px !important }
+html body .ol-fs { gap: 4px !important }
+html body :is(.dpos-qty > button, .mso-edit button, .mso li button, .tb-arrows button, .dpos-pieces button) { display: inline-grid !important; place-items: center !important }
+/* Card headings with an icon: same gap and centre line everywhere (Customer details / Order items / Current order …) */
+html body div.dpos :is(h2, h3):has(> svg[viewBox="0 0 24 24"]) { display: flex !important; align-items: center !important; gap: 8px !important }
+/* Reel / photo cards: Replace, Preview and Delete on one line, all the same height */
+html body div.dpos .dpos-reel > footer { display: flex !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: flex-end !important; gap: 6px !important }
+html body div.dpos .dpos-reel > footer > * { height: 30px !important; margin: 0 !important; box-sizing: border-box !important }
+html body div.dpos .dpos-reel > footer > button.dpos-btn:first-child { flex: 1 1 auto !important; min-width: 0 !important; justify-content: center !important; gap: 6px !important; padding: 0 8px !important }
+html body div.dpos .dpos-reel > footer > :not(:first-child) { flex: none !important; width: 30px !important; padding: 0 !important; display: inline-grid !important; place-items: center !important }
+html body div.dpos .dpos-reel > footer > .dpos-trash > svg[viewBox="0 0 24 24"]:not(#_i) { width: 16px !important; height: 16px !important }

@@ -57,6 +57,30 @@ const ICONS = {
   barcode: <path d="M4 5v14M7 5v14M11 5v14M14 5v14M18 5v14M20 5v14" />,
   chevL: <path d="m15 6-6 6 6 6" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  x: <path d="M6 6l12 12M18 6 6 18" />,
+  back: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  tick: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  up: <path d="M12 19V5M6 11l6-6 6 6" />,
+  down: <path d="M12 5v14M6 13l6 6 6-6" />,
+  minus: <path d="M5 12h14" />,
+  alert: <><path d="M12 3.8 2.6 19.5h18.8z" /><path d="M12 10v4.2M12 17v.2" /></>,
+  dot: <circle cx="12" cy="12" r="4" />,
+  x: <path d="M6 6l12 12M18 6 6 18" />,
+  back: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  tick: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  up: <path d="M12 19V5M6 11l6-6 6 6" />,
+  down: <path d="M12 5v14M6 13l6 6 6-6" />,
+  minus: <path d="M5 12h14" />,
+  alert: <><path d="M12 3.8 2.6 19.5h18.8z" /><path d="M12 10v4.2M12 17v.2" /></>,
+  dot: <circle cx="12" cy="12" r="4" />,
+  x: <path d="M6 6l12 12M18 6 6 18" />,
+  back: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  tick: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  up: <path d="M12 19V5M6 11l6-6 6 6" />,
+  down: <path d="M12 5v14M6 13l6 6 6-6" />,
+  minus: <path d="M5 12h14" />,
+  alert: <><path d="M12 3.8 2.6 19.5h18.8z" /><path d="M12 10v4.2M12 17v.2" /></>,
+  dot: <circle cx="12" cy="12" r="4" />,
   save: <><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" /></>,
 };
 export const Icon = ({ n, size = 18 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[n]}</svg>;
@@ -136,7 +160,7 @@ export default function AdminShell({ title, sub, actions, children }) {
             </div>) : null;
         })}
         <div className="dpos-sfoot">
-          <Link to="/" className="dpos-logout dpos-store">← View Store</Link>
+          <Link to="/" className="dpos-logout dpos-store"><Icon n="back" size={18} />View Store</Link>
           <button type="button" className="dpos-logout" onClick={signOut}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>Log out</button>
           <div className="dpos-access"><span>{initial}</span><b>{manager ? 'Admin Access' : 'Staff Access'}</b></div>
         </div>
@@ -144,7 +168,7 @@ export default function AdminShell({ title, sub, actions, children }) {
       <main className="dpos-main" id="main">
         <div className="dpos-top"><button type="button" className="dpos-burger" aria-label="Open menu" aria-expanded={drawer} onClick={() => setDrawer(true)}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>{hidden && <button type="button" className="dpos-side-open" title="Open menu" aria-label="Open menu" onClick={toggleSide}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>}<b className="dpos-top-name">{brand}</b></div>
         <div className="dpos-head dpos-titlebar"><div><h1>{title}</h1>{sub && <p className="sub">{sub}</p>}</div>
-          {actions && <div className="dpos-head-r">{actions}</div>}<div className="dpos-top-r"><Link to="/" className="dpos-view">← View Store</Link><span className="dpos-av" title={user?.email} aria-label={`Signed in as ${user?.email || ''}`}>{initial}</span></div></div>
+          {actions && <div className="dpos-head-r">{actions}</div>}<div className="dpos-top-r"><Link to="/" className="dpos-view"><Icon n="back" size={16} />View Store</Link><span className="dpos-av" title={user?.email} aria-label={`Signed in as ${user?.email || ''}`}>{initial}</span></div></div>
         {children}
         <footer className="dpos-foot">
           <span>© {new Date().getFullYear()} ALL RIGHTS RESERVED. {brand}.</span>

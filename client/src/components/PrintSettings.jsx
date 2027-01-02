@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import CloseX from './CloseX';
 import { PrintIcon } from './PrintIcon';
 
 const KEY = 'dhanya.print';
@@ -18,7 +19,7 @@ export default function PrintSettings({ onPrint, onClose, sheetOnly = false }) {
   return (
     <div className="inv-modal" role="dialog" aria-modal="true" aria-label="Print settings" onMouseDown={e => e.target === e.currentTarget && onClose()}>
       <div className="inv-ps">
-        <div className="inv-ps-head"><b><PrintIcon /> PRINT SETTINGS</b><button type="button" aria-label="Close" onClick={onClose}>✕</button></div>
+        <div className="inv-ps-head"><b><PrintIcon /> PRINT SETTINGS</b><button type="button" aria-label="Close" onClick={onClose}><CloseX /></button></div>
         <div className="inv-ps-body">
           <p className="inv-ps-l">PRINTER TYPE</p>
           <div className="inv-ps-row" style={types.length === 1 ? { gridTemplateColumns: '1fr' } : undefined}>{types.map(([v, l]) => <button key={v} type="button" className={type === v ? 'on' : ''} onClick={() => pick(v)}>{l}</button>)}</div>

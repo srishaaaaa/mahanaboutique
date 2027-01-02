@@ -5,7 +5,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAccess } from '../lib/access';
 import { RATIO, api, uploadImage } from '../lib/api';
 import { useApp } from '../context/App';
-import AdminShell, { TitleActions } from '../components/AdminShell';
+import AdminShell, { Icon, TitleActions } from '../components/AdminShell';
 import { FocusImage } from '../components/ProductPhotos';
 import { Chips, PeriodFilter, inPeriod, istDay, usePeriod } from '../components/PeriodFilter';
 import StaffOnly from '../components/StaffOnly';
@@ -95,7 +95,7 @@ export function AdminSubscribers() {
           {rows && !shown.length ? <p className="muted sub-none">{rows.length ? 'No email matches.' : 'Nobody has subscribed yet.'}</p> : shown.length > 0 && (
             <div className="dpos-tw"><table><thead><tr><th>Email</th><th>Subscribed on</th><th className="r">Remove</th></tr></thead>
               <tbody>{shown.map(s => <tr key={s.id}><td><a href={'mailto:' + s.email}><b>{s.email}</b></a></td><td>{day(s.consented_at)}</td>
-                <td className="r"><span className="dpos-rowact"><button type="button" className="ra del" title="Remove" aria-label={`Remove ${s.email}`} onClick={() => remove(s)}>✕</button></span></td></tr>)}</tbody></table></div>)}
+                <td className="r"><span className="dpos-rowact"><button type="button" className="ra del" title="Remove" aria-label={`Remove ${s.email}`} onClick={() => remove(s)}><Icon n="x" size={16} /></button></span></td></tr>)}</tbody></table></div>)}
         </section>
       </div>
       </AdminShell>

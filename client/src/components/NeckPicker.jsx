@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import CloseX from './CloseX';
 import { api } from '../lib/api';
 
 // Small line drawings of each neckline (60 x 44 box), shown on the option cards.
@@ -87,7 +88,7 @@ export function Sheet({ title, options, value, onCancel, onNext, last, cancelLab
   return (
     <div className="pick-ov" role="dialog" aria-modal="true" aria-label={title} onMouseDown={e => e.target === e.currentTarget && onCancel()}>
       <div className="pick-sheet">
-        <div className="pick-head"><h3>{title}</h3><button type="button" aria-label="Close" onClick={onCancel}>✕</button></div>
+        <div className="pick-head"><h3>{title}</h3><button type="button" aria-label="Close" onClick={onCancel}><CloseX /></button></div>
         <div className="pick-grid">
           {options.map(([label, icon]) => (
             <button key={label} type="button" className={`pick-card ${sel === label && !custom.trim() ? 'on' : ''}`} aria-pressed={sel === label && !custom.trim()} onClick={() => { setSel(sel === label ? '' : label); setCustom('') }}>{icon}<b>{label}</b></button>))}

@@ -63,7 +63,7 @@ function Recipients({ c, shop, onClose, onDone }) {
       {!list ? <p className="muted">Loading…</p> : !list.length ? <p className="muted">No customers with a mobile number yet.</p> : (
         <ul className="cp-rec">{list.map(p => { const done = p.sent || sent[p.phone]; return (
           <li key={p.phone}><span><b>{p.name || 'Customer'}</b><em>{p.phone}</em></span>
-            <span className="cp-rec-act">{done && <span className="cp-rec-ok">✓ Sent</span>}<button type="button" className={`cp-send ${done ? 'done' : ''}`} onClick={() => send(p)}>{done ? 'Send again' : 'Send'}</button></span></li>) })}</ul>)}
+            <span className="cp-rec-act">{done && <span className="cp-rec-ok"><Icon n="tick" size={14} />Sent</span>}<button type="button" className={`cp-send ${done ? 'done' : ''}`} onClick={() => send(p)}>{done ? 'Send again' : 'Send'}</button></span></li>) })}</ul>)}
     </Modal>
   );
 }

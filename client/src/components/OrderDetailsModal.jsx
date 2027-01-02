@@ -1,4 +1,5 @@
 import { inr } from '../lib/format';
+import CloseX from './CloseX';
 import BillSummary from './BillSummary';
 import DoneSheet, { DoneCard, statsFor } from './DoneSheet';
 
@@ -12,7 +13,7 @@ export default function OrderDetailsModal({ no, customer, phone, address, source
   const tag = bill?.advance || sale?.advance ? 'ADVANCE · PAID' : bill && 'deposit' in bill && !('paymentMode' in bill) ? 'ADVANCE' : isGst ? 'GST INVOICE' : 'NON-GST BILL';
   return (
     <DoneSheet label={`Order details ${no || ''}`} title="Order Details" tag={loading ? null : tag} code={no} onClose={onClose}
-      headAction={<button type="button" className="dn-x" aria-label="Close" onClick={onClose}>✕</button>}
+      headAction={<button type="button" className="dn-x" aria-label="Close" onClick={onClose}><CloseX /></button>}
       stats={!loading && bill ? statsFor(sale || bill, { sale }) : !loading && total != null ? [{ label: 'Total', value: total }] : []}>
       {loading ? <p className="muted" style={{ padding: '8px 2px' }}>Loading…</p> : <div className="dn-cols"><div className="dn-col">
         <DoneCard title="CUSTOMER" className="dn-cust">

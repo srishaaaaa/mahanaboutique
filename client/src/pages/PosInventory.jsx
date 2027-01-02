@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import CloseX from '../components/CloseX';
 import { beep, readAlerts } from '../components/PosSettingsParts';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RATIO, api, uploadImage } from '../lib/api';
@@ -47,7 +48,7 @@ function StockModal({ product, variantId, onClose, onDone }) {
         <div><p className="muted small" style={{ letterSpacing: '.1em', fontWeight: 800, margin: '0 0 8px' }}>SELECT ADJUSTMENT TYPE *</p>
           <div className="dpos-types" role="radiogroup" aria-label="Adjustment type">{ADJ.map(([k, l, s, c, ic]) => <button key={k} type="button" role="radio" aria-checked={type === k} className={type === k ? 'on' : ''} onClick={() => setType(k)}><Icon n={ic} size={20} />{l}<small style={{ color: c }}>{s}</small></button>)}</div></div>
         <div className="dpos-box"><p className="muted small" style={{ letterSpacing: '.1em', fontWeight: 800, margin: '0 0 8px' }}>{type === 'reconcile' ? 'COUNTED QUANTITY' : type === 'loss' ? 'QUANTITY TO DEDUCT' : 'QUANTITY TO ADD'} *</p>
-          <div className="dpos-stepper"><button type="button" aria-label="Decrease" onClick={() => setQty(String(Math.max(0, n - 1)))}>−</button><input inputMode="numeric" aria-label="Quantity" value={qty} onChange={e => setQty(e.target.value.replace(/\D/g, ''))} placeholder="0" /><button type="button" aria-label="Increase" onClick={() => setQty(String(n + 1))}>+</button></div>
+          <div className="dpos-stepper"><button type="button" aria-label="Decrease" onClick={() => setQty(String(Math.max(0, n - 1)))}><Icon n="minus" size={16} /></button><input inputMode="numeric" aria-label="Quantity" value={qty} onChange={e => setQty(e.target.value.replace(/\D/g, ''))} placeholder="0" /><button type="button" aria-label="Increase" onClick={() => setQty(String(n + 1))}><Icon n="plus" size={16} /></button></div>
           <div className="dpos-quick"><span>QUICK:</span>{[1, 5, 10, 25, 50, 100].map(q => <button key={q} type="button" onClick={() => setQty(String(n + q))}>+{q}</button>)}</div></div>
         <div className="dpos-box" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}><span>Current: <b>{v?.stock ?? 0}</b> → New stock: <b style={{ color: next < 0 ? '#b3261e' : undefined }}>{next} units</b></span><b>{next - (v?.stock ?? 0)}</b></div>
         <label className="f">Adjustment note (optional)<input value={note} maxLength={100} onChange={e => setNote(e.target.value)} placeholder="e.g. Received new stock shipment" /></label>
@@ -87,7 +88,7 @@ function VariantRow({ productId, v, basePrice, productCost, canCost, onChanged, 
       <td className="r pe-acts">
         {dirty && <button type="button" className="dpos-btn sm" onClick={() => save({ size: r.size.trim(), color: r.color.trim() || 'Default', sku: r.sku.trim(), price: asOver(r.price, basePrice), cost: asOver(r.cost, productCost ?? null), weight: r.weight === '' ? null : +r.weight, lowAlert: r.low === '' ? null : +r.low })}>Save</button>}
         <button type="button" className="dpos-btn ghost sm" title={v.active ? 'Hide this size from the website and billing' : 'Show this size again'} onClick={() => call({ active: !v.active })}>{v.active ? 'Hide' : 'Show'}</button>
-        <button type="button" className="dpos-btn ghost sm" disabled={onlyOne} aria-label={`Delete ${v.size} ${v.color}`} onClick={() => confirm(`Delete size ${v.size} (${v.color})? Past bills keep their own copy.`) && call(null, 'DELETE')}>✕</button>
+        <button type="button" className="dpos-btn ghost sm" disabled={onlyOne} aria-label={`Delete ${v.size} ${v.color}`} onClick={() => confirm(`Delete size ${v.size} (${v.color})? Past bills keep their own copy.`) && call(null, 'DELETE')}><CloseX /></button>
       </td>
     </tr>
   );
@@ -133,7 +134,7 @@ function ProductsStock({ manager, stocker, slot }) {
           <div className="inv-top">
             <p className="inv-count">{list ? `${list.length} products` : '…'}{warn && <span className="inv-warn" title="Restock soon">⚠ {warn}</span>}</p>
           </div>);
-        return <>{slot ? createPortal(top, slot) : top}<TitleActions><button className="dpos-btn ghost inv-alerts" onClick={() => setAlerts(true)}>⚠ Alerts{needs.length > 0 && <b className="dpos-count">{needs.length}</b>}</button>{stocker && <button className="dpos-btn ghost" title="Generate and print barcodes" onClick={() => setBcGen(true)}><Icon n="printer" size={15} />Add barcode</button>}{manager && <button className="dpos-btn" onClick={() => setModal({ t: 'add' })}><Icon n="plus" size={15} />Add product</button>}</TitleActions></>;
+        return <>{slot ? createPortal(top, slot) : top}<TitleActions><button className="dpos-btn ghost inv-alerts" onClick={() => setAlerts(true)}><Icon n="alert" size={16} />Alerts{needs.length > 0 && <b className="dpos-count">{needs.length}</b>}</button>{stocker && <button className="dpos-btn ghost" title="Generate and print barcodes" onClick={() => setBcGen(true)}><Icon n="printer" size={15} />Add barcode</button>}{manager && <button className="dpos-btn" onClick={() => setModal({ t: 'add' })}><Icon n="plus" size={15} />Add product</button>}</TitleActions></>;
       })()}
       <div className="dpos-bar-tools inv-filters">
         <div className="inv-chips" role="radiogroup" aria-label="Stock">{[['all', 'All'], ['best', `Best Sellers (${(list || []).filter(p => p.bestSeller).length})`], ['low', 'Low Stock'], ['out', 'Out of Stock']].map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={stock === k} className={`${stock === k ? 'on' : ''} ${k === 'best' && stock !== k ? 'hl' : ''}`} onClick={() => setStock(k)}>{l}</button>)}</div>
@@ -159,7 +160,7 @@ function ProductsStock({ manager, stocker, slot }) {
           <div className="dpos-prod" key={p.id}>
             <div className="dpos-prow">
               <button className={`chev ${open === p.id ? 'open' : ''}`} aria-expanded={open === p.id} aria-label={open === p.id ? 'Hide details' : 'Show details'} onClick={() => setOpen(open === p.id ? null : p.id)}><Icon n="chevron" size={16} /></button>
-              <div className="nm"><b>{p.name}</b><small>{open === p.id ? '▲ Hide details' : '▼ Open in detail'}{p.variants.length > 1 ? ` · ${p.variants.length} sizes` : ''}{p.status !== 'active' ? ` · ${p.status}` : ''}{p.isSample ? ' · sample' : ''}</small></div>
+              <div className="nm"><b>{p.name}</b><small>{open === p.id ? <><Icon n="up" size={12} />Hide details</> : <><Icon n="chevron" size={12} />Open in detail</>}{p.variants.length > 1 ? ` · ${p.variants.length} sizes` : ''}{p.status !== 'active' ? ` · ${p.status}` : ''}{p.isSample ? ' · sample' : ''}</small></div>
               <span><span className="dpos-pill">Product</span></span>
               <b style={{ textAlign: 'right' }}>{p.stock} {tag(p.stock)}</b>
               <b style={{ textAlign: 'right' }}>{inr(p.price)}</b>
@@ -179,17 +180,17 @@ function ProductsStock({ manager, stocker, slot }) {
                   {[['Selling price', inr(p.price)], ['Category', p.category || '—'], ['GST', `${p.taxRate}%`], ['Status', p.status]].map(([l, v]) => <div key={l}><span className="muted small" style={{ letterSpacing: '.1em', fontWeight: 800, textTransform: 'uppercase' }}>{l}</span><div style={{ fontWeight: 800 }}>{v}</div></div>)}
                 </div>
                 <div>
-                  <div className="dpos-head" style={{ marginBottom: 8 }}><b className="muted small" style={{ letterSpacing: '.1em', textTransform: 'uppercase' }}>Colour options</b>{manager && <button className="dpos-btn sm" onClick={() => setModal({ t: 'colour', p })}>+ Add colour</button>}</div>
+                  <div className="dpos-head" style={{ marginBottom: 8 }}><b className="muted small" style={{ letterSpacing: '.1em', textTransform: 'uppercase' }}>Colour options</b>{manager && <button className="dpos-btn sm" onClick={() => setModal({ t: 'colour', p })}><Icon n="plus" size={16} />Add colour</button>}</div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{colourGroups(p).map(c => (
                     <span key={c.name} className="dpos-pill" style={{ display: 'inline-flex', gap: 8, alignItems: 'center', padding: '7px 12px', fontSize: 11 }}>{c.name} · {c.stock} in stock{c.price !== p.price ? ` · ${inr(c.price)}` : ''}
-                      {manager && colourGroups(p).length > 1 && <button type="button" aria-label={`Remove colour ${c.name}`} style={{ color: '#b3261e', fontWeight: 800 }} onClick={() => removeColour(p, c.name)}>✕</button>}</span>))}</div>
+                      {manager && colourGroups(p).length > 1 && <button type="button" aria-label={`Remove colour ${c.name}`} style={{ color: '#b3261e', fontWeight: 800 }} onClick={() => removeColour(p, c.name)}><CloseX /></button>}</span>))}</div>
                 </div>
                 <div className="dpos-tw"><table><thead><tr><th>Size</th><th>Colour</th><th>SKU</th><th className="r">Stock</th><th /></tr></thead>
                   <tbody>{p.variants.map(v => <tr key={v.id}><td>{v.size}</td><td>{v.color}</td><td className="muted small">{v.sku}</td><td className="r"><b>{v.stock}</b> {tag(v.stock)}</td><td className="r">{stocker && <button className="dpos-btn ghost sm" onClick={() => setModal({ t: 'stock', p, vid: v.id })}>Stock</button>}</td></tr>)}</tbody></table></div>
                 {manager && <form onSubmit={e => addVariant(p, e)} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr)) auto', gap: 8 }}>
                   <input required aria-label="New size" placeholder="New size" value={nv.size} onChange={e => setNv({ ...nv, size: e.target.value })} /><input aria-label="Colour" placeholder="Colour" value={nv.color} onChange={e => setNv({ ...nv, color: e.target.value })} />
                   <input aria-label="SKU" placeholder="SKU (auto)" value={nv.sku} onChange={e => setNv({ ...nv, sku: e.target.value })} /><input aria-label="Opening stock" inputMode="numeric" placeholder="Stock" value={nv.stock} onChange={e => setNv({ ...nv, stock: e.target.value.replace(/\D/g, '') })} />
-                  <button className="dpos-btn sm">+ Add size</button></form>}
+                  <button className="dpos-btn sm"><Icon n="plus" size={16} />Add size</button></form>}
               </div>)}
           </div>))}
       </section>}
@@ -212,7 +213,7 @@ function SuggestPicker({ selfId, picked, setPicked }) {
   const avail = all.filter(p => p.id !== selfId && !picked.some(x => x.id === p.id) && (!q.trim() || p.name.toLowerCase().includes(q.trim().toLowerCase())));
   const row = (p, add) => (
     <li key={p.id}>{p.image ? <img src={p.image} alt="" loading="lazy" /> : <i />}<span><b>{p.name}</b><em>{p.category || 'Uncategorised'}</em></span>
-      <button type="button" aria-label={`${add ? 'Add' : 'Remove'} ${p.name}`} disabled={add && picked.length >= 4} onClick={() => setPicked(add ? [...picked, p] : picked.filter(x => x.id !== p.id))}>{add ? '+' : '✕'}</button></li>);
+      <button type="button" aria-label={`${add ? 'Add' : 'Remove'} ${p.name}`} disabled={add && picked.length >= 4} onClick={() => setPicked(add ? [...picked, p] : picked.filter(x => x.id !== p.id))}>{add ? <Icon n="plus" size={14} /> : <CloseX size={14} />}</button></li>);
   return (
     <section className="pe2-sug">
       <h3>Suggested Products ({picked.length}/4)</h3><p className="pe2-hint">Shown under “Complete the look” on this product’s page</p>
@@ -299,7 +300,7 @@ function ProductEditor({ product: start, categories, onClose, onDone, onPhotos }
   return (
     <div className="dpos-modal" role="dialog" aria-modal="true" aria-label={editing ? 'Edit product' : 'Add product'} onMouseDown={e => e.target === e.currentTarget && onClose()}>
       <form className="dpos-sheet pe2" onSubmit={submit}>
-        <div className="dpos-mhead"><div><b style={{ fontSize: 18 }}>{editing ? 'Edit Product' : 'Add Product'}</b><small>{editing ? product.name : 'New products appear in billing and, when Active, on the website'}</small></div><button type="button" aria-label="Close" onClick={onClose}>✕</button></div>
+        <div className="dpos-mhead"><div><b style={{ fontSize: 18 }}>{editing ? 'Edit Product' : 'Add Product'}</b><small>{editing ? product.name : 'New products appear in billing and, when Active, on the website'}</small></div><button type="button" aria-label="Close" onClick={onClose}><CloseX /></button></div>
         <Err>{err}</Err>
         <div className="pe2-top">
           <div className="pe2-l">
@@ -309,9 +310,9 @@ function ProductEditor({ product: start, categories, onClose, onDone, onPhotos }
         <section className="pe2-media in">
               <div className="pe2-gh"><h3>Photos</h3>{!editing && <button type="button" className="pe2-up" onClick={() => fileIn.current.click()}>Upload</button>}</div>
               {editing ? <ProductPhotos compact product={product} onChanged={() => { reload() }} /> : (
-                <div className="pe2-ph">{files.map((x, i) => <span key={x.url} className="pe2-th"><img src={x.url} alt={`Photo ${i + 1}`} /><button type="button" aria-label="Remove photo" onClick={() => setFiles(fs => fs.filter((_, n) => n !== i))}>✕</button>
+                <div className="pe2-ph">{files.map((x, i) => <span key={x.url} className="pe2-th"><img src={x.url} alt={`Photo ${i + 1}`} /><button type="button" aria-label="Remove photo" onClick={() => setFiles(fs => fs.filter((_, n) => n !== i))}><CloseX /></button>
                   {i === 0 ? <b className="pe2-cover">1 · Main</b> : <button type="button" className="pe2-first" title="Show this photo first" onClick={() => setFiles(fs => [fs[i], ...fs.filter((_, n) => n !== i)])}>{i + 1} · Make main</button>}</span>)}
-                  <button type="button" className="pe2-plus" aria-label="Add photos" onClick={() => fileIn.current.click()}>+</button>
+                  <button type="button" className="pe2-plus" aria-label="Add photos" onClick={() => fileIn.current.click()}><Icon n="plus" size={20} /></button>
                   <input ref={fileIn} type="file" hidden multiple accept="image/*" onChange={e => { pickFiles(e.target.files); e.target.value = '' }} /></div>)}
           </section>
           </div>
@@ -332,7 +333,7 @@ function ProductEditor({ product: start, categories, onClose, onDone, onPhotos }
         </div>
         <section className="pe2-var">
           <div className="pe2-vh"><div><h3>Product Variants</h3><p className="pe2-hint">MANAGE SIZES AND SPECIFIC INVENTORY</p></div>
-            {!editing && <button type="button" className="dpos-btn" onClick={() => setVars(v => [...v, { size: '', color: '', sku: '', price: '', cost: '', weight: '', stock: '', barcode: '', low: '' }])}>+ Add Row</button>}</div>
+            {!editing && <button type="button" className="dpos-btn" onClick={() => setVars(v => [...v, { size: '', color: '', sku: '', price: '', cost: '', weight: '', stock: '', barcode: '', low: '' }])}><Icon n="plus" size={16} />Add Row</button>}</div>
           {editing ? (
             <>
               <div className="acc-scroll"><table className={`dpos-table pe-vars ${hasBc ? '' : 'no-bc'}`}>
@@ -347,7 +348,7 @@ function ProductEditor({ product: start, categories, onClose, onDone, onPhotos }
                   <td><input aria-label="New weight in grams" inputMode="numeric" placeholder="Base" value={nv.weight} onChange={e => setNv({ ...nv, weight: e.target.value.replace(/\D/g, '') })} /></td>
                   <td className="r"><input aria-label="Opening stock" inputMode="numeric" placeholder="0" value={nv.stock} onChange={e => setNv({ ...nv, stock: e.target.value.replace(/\D/g, '') })} /></td>
                   <td><input aria-label="Low-stock alert for the new size" inputMode="numeric" placeholder={f.low === '' ? '3' : String(f.low)} value={nv.low || ''} onChange={e => setNv({ ...nv, low: e.target.value.replace(/\D/g, '') })} /></td>
-                  <td><button type="button" className="dpos-btn sm pe-addbtn" disabled={!nv.size.trim()} onClick={addVariant}>+ Add size</button></td>
+                  <td><button type="button" className="dpos-btn sm pe-addbtn" disabled={!nv.size.trim()} onClick={addVariant}><Icon n="plus" size={16} />Add size</button></td>
                 </tr></tfoot>
               </table></div>
             </>
@@ -363,7 +364,7 @@ function ProductEditor({ product: start, categories, onClose, onDone, onPhotos }
                   <td><input aria-label="Weight in grams" inputMode="numeric" placeholder="Base" value={v.weight} onChange={e => setV(i, { weight: e.target.value.replace(/\D/g, '') })} /></td>
                   <td className="r"><input aria-label="Stock" inputMode="numeric" placeholder="0" value={v.stock} onChange={e => setV(i, { stock: e.target.value.replace(/\D/g, '') })} /></td>
                   <td><input aria-label="Low-stock alert for this size" inputMode="numeric" placeholder={f.low === '' ? '3' : String(f.low)} value={v.low} onChange={e => setV(i, { low: e.target.value.replace(/\D/g, '') })} /></td>
-                  <td className="r pe-acts"><button type="button" className="dpos-btn ghost sm" aria-label="Remove row" disabled={vars.length === 1} onClick={() => setVars(vs => vs.filter((_, n) => n !== i))}>✕</button></td>
+                  <td className="r pe-acts"><button type="button" className="dpos-btn ghost sm" aria-label="Remove row" disabled={vars.length === 1} onClick={() => setVars(vs => vs.filter((_, n) => n !== i))}><CloseX /></button></td>
                 </tr>))}</tbody>
             </table></div>)}
         </section>

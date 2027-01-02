@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import CloseX from '../components/CloseX';
 import { api } from '../lib/api';
 import { inr } from '../lib/format';
 import { useApp } from '../context/App';
@@ -156,7 +157,7 @@ export default function PosExpenses() {
 
       {form && <div className="dpos-modal" role="dialog" aria-modal="true" aria-label={editId ? 'Edit expense' : 'Add expense'} onMouseDown={e => e.target === e.currentTarget && setForm(null)}>
         <form className="dpos-sheet xp-modal" onSubmit={save}>
-          <div className="xp-mh"><span className="xp-mi"><Icon n="wallet" size={18} /></span><b>{editId ? 'Edit expense' : 'Add expense'}</b><button type="button" aria-label="Close" onClick={() => setForm(null)}>✕</button></div>
+          <div className="xp-mh"><span className="xp-mi"><Icon n="wallet" size={18} /></span><b>{editId ? 'Edit expense' : 'Add expense'}</b><button type="button" aria-label="Close" onClick={() => setForm(null)}><CloseX /></button></div>
           <div className="xp-mb">
             <label className="xp-f">WHAT FOR?<input required autoFocus maxLength={120} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="e.g. October shop rent" /></label>
             <div className="xp-g3">
@@ -180,7 +181,7 @@ export default function PosExpenses() {
 
       {manage && <div className="dpos-modal" role="dialog" aria-modal="true" aria-label="Expense categories" onMouseDown={e => e.target === e.currentTarget && setManage(false)}>
         <div className="dpos-sheet xp-modal">
-          <div className="xp-mh"><span className="xp-mi"><Icon n="tag" size={18} /></span><b>Expense categories ({cats.length})</b><button type="button" aria-label="Close" onClick={() => setManage(false)}>✕</button></div>
+          <div className="xp-mh"><span className="xp-mi"><Icon n="tag" size={18} /></span><b>Expense categories ({cats.length})</b><button type="button" aria-label="Close" onClick={() => setManage(false)}><CloseX /></button></div>
           <div className="xp-mb">
             <form className="xp-addcat" onSubmit={addCat}><input required maxLength={60} value={newCat} onChange={e => setNewCat(e.target.value)} placeholder="New category, e.g. Packaging" /><button className="dpos-btn"><Icon n="plus" size={14} />Add</button></form>
             <ul className="xp-catlist">{cats.map(c => <li key={c}><span>{c}</span><button type="button" className="ra del" aria-label={`Remove ${c}`} onClick={() => delCat(c)}><Icon n="trash" size={15} /></button></li>)}</ul>

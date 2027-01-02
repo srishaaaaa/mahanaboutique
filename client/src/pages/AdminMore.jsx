@@ -72,7 +72,7 @@ function PiecesModal({ kind, item, onClose, onDone }) {
               <li key={p.slug} className="adm-pick">
                 <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>{img(p) && <img src={img(p)} alt="" width="36" height="44" style={{ objectFit: 'cover', borderRadius: 6 }} />}<b>{p.name}</b>{p.status && p.status !== 'active' && <small className="muted">({p.status})</small>}</span>
                 <span className="adm-pick-act">
-                  {kind === 'collection' && <><button type="button" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}>↑</button><button type="button" aria-label="Move down" disabled={i === list.length - 1} onClick={() => move(i, 1)}>↓</button></>}
+                  {kind === 'collection' && <><button type="button" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}><Icon n="up" size={14} /></button><button type="button" aria-label="Move down" disabled={i === list.length - 1} onClick={() => move(i, 1)}><Icon n="down" size={14} /></button></>}
                   <button type="button" className="danger" onClick={() => setList(list.filter((_, j) => j !== i))}>Remove</button>
                 </span>
               </li>))}
@@ -185,7 +185,7 @@ export function AdminReels() {
               <header><span>{noun.toUpperCase()} {i + 1}</span>{live && <span className="dpos-live">LIVE</span>}</header>
               <div className="media">{!s ? 'Loading…' : p?.embed ? <iframe src={p.embed} title={`Reel ${i + 1}`} loading="lazy" scrolling="no" allowFullScreen /> : p?.video ? (isEmbed(p.video) ? <iframe src={parseVideo(p.video).embed.replace('autoplay=1', 'autoplay=0')} title={`Reel ${i + 1}`} allowFullScreen /> : <video src={p.video} muted loop playsInline controls preload="metadata" />) : p?.image ? <img src={p.image} alt={p.alt || `${noun} ${i + 1}`} /> : <span>{canAdd ? `Empty — add a ${noun.toLowerCase()}` : `Fill ${noun.toLowerCase()} ${cur.length + 1} first`}</span>}</div>
               <footer>
-                <button className="dpos-btn ghost sm" disabled={busy !== null || !canAdd || !s} onClick={() => pick(kind, i)}>{busy === key ? (prog != null && kind === 'video' ? `Shrinking ${prog}%…` : 'Uploading…') : live ? '↻ Replace' : '+ Upload'}</button>
+                <button className="dpos-btn ghost sm" disabled={busy !== null || !canAdd || !s} onClick={() => pick(kind, i)}>{busy === key ? (prog != null && kind === 'video' ? `Shrinking ${prog}%…` : 'Uploading…') : live ? <><Icon n="refresh" size={14} />Replace</> : <><Icon n="plus" size={14} />Upload</>}</button>
                 {live && <a className="dpos-btn ghost sm" href={p.href || p.video || p.image} target="_blank" rel="noopener noreferrer" aria-label="Preview"><Icon n="eye" size={14} /></a>}
                 {live && <button className="dpos-trash" aria-label={`Remove ${noun.toLowerCase()}`} disabled={busy !== null} onClick={() => remove(kind, i)}><Icon n="trash" size={18} /></button>}
               </footer>

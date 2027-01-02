@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
+import CloseX from './CloseX';
 import { api } from '../lib/api';
 import { inr } from '../lib/format';
 import Modal from './Modal';
+import { Icon } from './AdminShell';
 
 const toPaise = s => { const n = Math.round(parseFloat(String(s || '').replace(/,/g, '')) * 100); return Number.isFinite(n) && n > 0 ? n : 0 };
 const rupees = p => (p / 100).toFixed(2).replace(/\.00$/, '');
@@ -32,8 +34,8 @@ export function ColourModal({ product, onClose, onDone }) {
             <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 8, marginTop: 10 }}>
               <input aria-label="Size" placeholder="Size" value={r.size} onChange={e => setRows(x => x.map((y, n) => n === i ? { ...y, size: e.target.value } : y))} />
               <input aria-label="Opening stock" inputMode="numeric" placeholder="Stock" value={r.stock} onChange={e => setRows(x => x.map((y, n) => n === i ? { ...y, stock: e.target.value.replace(/\D/g, '') } : y))} />
-              <button type="button" className="dpos-btn ghost sm" aria-label="Remove size" disabled={rows.length === 1} onClick={() => setRows(x => x.filter((_, n) => n !== i))}>✕</button></div>))}
-          <button type="button" className="dpos-btn ghost sm" style={{ marginTop: 10 }} onClick={() => setRows(x => [...x, { size: '', stock: '' }])}>+ Add size</button></div>
+              <button type="button" className="dpos-btn ghost sm" aria-label="Remove size" disabled={rows.length === 1} onClick={() => setRows(x => x.filter((_, n) => n !== i))}><CloseX /></button></div>))}
+          <button type="button" className="dpos-btn ghost sm" style={{ marginTop: 10 }} onClick={() => setRows(x => [...x, { size: '', stock: '' }])}><Icon n="plus" size={16} />Add size</button></div>
         <p className="sub">After adding the colour, set each photo’s “Shows for” colour under its photos, so shoppers see that colour’s photos when they pick it.</p>
         <Err>{err}</Err>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}><button type="button" className="dpos-btn ghost" onClick={onClose}>Cancel</button><button className="dpos-btn" disabled={busy}>{busy ? 'Adding…' : 'Add colour'}</button></div>
@@ -83,12 +85,12 @@ export default function ColourPanel({ productId, onChanged }) {
     <section className="dpos-card" style={{ marginBottom: 14 }} aria-label="Colours and sizes">
       <div className="dpos-head" style={{ marginBottom: 10 }}>
         <h2 style={{ marginBottom: 0 }}>Colours &amp; sizes</h2>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button type="button" className="dpos-btn sm" onClick={() => setModal('colour')}>+ Add colour</button><button type="button" className="dpos-btn ghost sm" onClick={() => setModal('size')}>+ Add size</button></div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button type="button" className="dpos-btn sm" onClick={() => setModal('colour')}><Icon n="plus" size={16} />Add colour</button><button type="button" className="dpos-btn ghost sm" onClick={() => setModal('size')}><Icon n="plus" size={16} />Add size</button></div>
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{groups.map(c => (
         <span key={c.name} className="dpos-pill" style={{ display: 'inline-flex', gap: 8, alignItems: 'center', padding: '8px 12px', fontSize: 11 }}>
           {c.name} · {c.sizes.join(', ')} · {c.stock} in stock{c.price !== p.price ? ` · ${inr(c.price)}` : ''}
-          {groups.length > 1 && <button type="button" aria-label={`Remove colour ${c.name}`} style={{ color: '#b3261e', fontWeight: 800 }} onClick={() => remove(c.name)}>✕</button>}</span>))}</div>
+          {groups.length > 1 && <button type="button" aria-label={`Remove colour ${c.name}`} style={{ color: '#b3261e', fontWeight: 800 }} onClick={() => remove(c.name)}><CloseX /></button>}</span>))}</div>
       <Err>{err}</Err>
       {modal === 'colour' && <ColourModal product={p} onClose={() => setModal(null)} onDone={changed} />}
       {modal === 'size' && <SizeModal product={p} onClose={() => setModal(null)} onDone={changed} />}

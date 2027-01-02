@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import CloseX from '../components/CloseX';
 import ExportCsv from '../components/ExportCsv';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAccess } from '../lib/access';
@@ -40,7 +41,7 @@ function WebOrderDetails({ no, onClose }) {
   return (
     <div className="dpos-modal" role="dialog" aria-modal="true" aria-label={`Order ${no}`} onMouseDown={e => e.target === e.currentTarget && onClose()}>
       <div className="dpos-sheet od">
-        <div className="od-head"><div><h2>Order Details</h2><p>{no}</p></div><button type="button" aria-label="Close" onClick={onClose}>✕</button></div>
+        <div className="od-head"><div><h2>Order Details</h2><p>{no}</p></div><button type="button" aria-label="Close" onClick={onClose}><CloseX /></button></div>
         {err && <p className="dpos-err" role="alert" style={{ margin: '14px 22px 0' }}>{err}</p>}
         {!o && !err ? <p className="od-load">Loading…</p> : o && <div className="od-body">
           <div className="od-grid">
