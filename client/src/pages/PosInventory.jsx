@@ -58,7 +58,7 @@ function StockModal({ product, variantId, onClose, onDone }) {
 }
 
 // Everything about one product in one window: details, website text, collections, sizes & colours, and photos.
-function VariantRow({ productId, v, basePrice, productCost, canCost, onChanged, setErr, onlyOne, defLow }) {
+function VariantRow({ productId, v, basePrice, productCost, canCost, onChanged, setErr, onlyOne, defLow, showBc }) {
   // The boxes show the size's actual selling / cost price; a value equal to the product's own is saved as "same as product".
   const ownP = v.priceOverride ?? basePrice, ownC = v.costOverride ?? productCost ?? null;
   const asOver = (val, base) => { const p = val ? toPaise(val) : null; return p == null || p === base ? null : p };
@@ -78,7 +78,7 @@ function VariantRow({ productId, v, basePrice, productCost, canCost, onChanged, 
     <tr className={v.active ? '' : 'muted'}>
       <td><input aria-label="Size" value={r.size} maxLength={40} onChange={e => setR({ ...r, size: e.target.value })} /></td>
       <td><input aria-label="SKU" value={r.sku} maxLength={80} onChange={e => setR({ ...r, sku: e.target.value.toUpperCase() })} /></td>
-      <td><input aria-label="Barcode" className="bc-in" value={r.bc} maxLength={32} placeholder="No barcode" onChange={e => setR({ ...r, bc: e.target.value.toUpperCase() })} /></td>
+      {showBc && <td><input aria-label="Barcode" className="bc-in" value={r.bc} maxLength={32} placeholder="No barcode" onChange={e => setR({ ...r, bc: e.target.value.toUpperCase() })} /></td>}
       {canCost && <td><input aria-label="Cost price in dollars" inputMode="decimal" value={r.cost} placeholder="Cost" onChange={e => setR({ ...r, cost: e.target.value })} /></td>}
       <td><input aria-label="Selling price in dollars" inputMode="decimal" value={r.price} placeholder={dollars(basePrice)} onChange={e => setR({ ...r, price: e.target.value })} /></td>
       <td><input aria-label="Own weight in grams" inputMode="numeric" value={r.weight} placeholder="Base" onChange={e => setR({ ...r, weight: e.target.value.replace(/\D/g, '') })} /></td>
@@ -255,6 +255,7 @@ function ProductEditor({ product: start, categories, onClose, onDone, onPhotos }
   const lowest = k => { const xs = filled.map(v => toPaise(v[k])).filter(x => x > 0); return xs.length ? Math.min(...xs) : 0 };
   // Once a new product has sizes, price, cost, weight and stock belong to each size: the single-product boxes are locked and ignored.
   const sized = !editing && vars.some(v => v.size.trim());
+  const hasBc = editing && (product.variants || []).some(v => v.barcode); // the Barcode column appears once a barcode has been added
   // once any size has its own low-stock alert, the product-level one is greyed out (like price and stock with sizes)
   const perSizeLow = editing ? (product.variants || []).some(v => v.lowAlert != null) : vars.some(v => v.low !== '' && v.low != null);
   const one = sized ? { price: '', cost: '', defStock: '0' } : f;
@@ -334,13 +335,13 @@ function ProductEditor({ product: start, categories, onClose, onDone, onPhotos }
             {!editing && <button type="button" className="dpos-btn" onClick={() => setVars(v => [...v, { size: '', color: '', sku: '', price: '', cost: '', weight: '', stock: '', barcode: '', low: '' }])}>+ Add Row</button>}</div>
           {editing ? (
             <>
-              <div className="acc-scroll"><table className="dpos-table pe-vars">
-                <thead><tr><th>Size &amp; colour</th><th>SKU</th><th>Barcode</th>{start.costPrice !== undefined && <th>Cost $</th>}<th>Selling $</th><th>Weight g</th><th className="r">Stock</th><th>Low alert</th><th /></tr></thead>
-                <tbody>{(product.variants || []).map(v => <VariantRow key={`${v.id}-${v.size}-${v.color}-${v.sku}-${v.barcode}-${v.priceOverride}-${v.costOverride}-${v.active}`} productId={product.id} v={v} basePrice={product.price} productCost={product.costPrice} canCost={start.costPrice !== undefined} onChanged={reload} setErr={setErr} onlyOne={product.variants.length <= 1} defLow={f.low === '' ? 3 : +f.low} />)}</tbody>
+              <div className="acc-scroll"><table className={`dpos-table pe-vars ${hasBc ? '' : 'no-bc'}`}>
+                <thead><tr><th>Size &amp; colour</th><th>SKU</th>{hasBc && <th>Barcode</th>}{start.costPrice !== undefined && <th>Cost $</th>}<th>Selling $</th><th>Weight g</th><th className="r">Stock</th><th>Low alert</th><th /></tr></thead>
+                <tbody>{(product.variants || []).map(v => <VariantRow key={`${v.id}-${v.size}-${v.color}-${v.sku}-${v.barcode}-${v.priceOverride}-${v.costOverride}-${v.active}`} productId={product.id} v={v} basePrice={product.price} productCost={product.costPrice} canCost={start.costPrice !== undefined} onChanged={reload} setErr={setErr} onlyOne={product.variants.length <= 1} defLow={f.low === '' ? 3 : +f.low} showBc={hasBc} />)}</tbody>
                 <tfoot><tr className="pe-addrow">
                   <td><input aria-label="New size and colour" placeholder="e.g. M / Red" value={nv.size} onChange={e => setNv({ ...nv, size: e.target.value })} /></td>
                   <td><input aria-label="New SKU" placeholder="SKU (auto)" value={nv.sku} onChange={e => setNv({ ...nv, sku: e.target.value })} /></td>
-                  <td><input aria-label="New barcode" className="bc-in" maxLength={32} placeholder="Optional" value={nv.barcode || ''} onChange={e => setNv({ ...nv, barcode: e.target.value.toUpperCase() })} /></td>
+                  {hasBc && <td><input aria-label="New barcode" className="bc-in" maxLength={32} placeholder="Optional" value={nv.barcode || ''} onChange={e => setNv({ ...nv, barcode: e.target.value.toUpperCase() })} /></td>}
                   {start.costPrice !== undefined && <td><input aria-label="New cost price" inputMode="decimal" placeholder={product.costPrice ? dollars(product.costPrice) : 'Cost'} value={nv.cost} onChange={e => setNv({ ...nv, cost: e.target.value.replace(/[^\d.]/g, '') })} /></td>}
                   <td><input aria-label="New selling price" inputMode="decimal" placeholder={dollars(product.price)} value={nv.price} onChange={e => setNv({ ...nv, price: e.target.value.replace(/[^\d.]/g, '') })} /></td>
                   <td><input aria-label="New weight in grams" inputMode="numeric" placeholder="Base" value={nv.weight} onChange={e => setNv({ ...nv, weight: e.target.value.replace(/\D/g, '') })} /></td>
@@ -351,13 +352,12 @@ function ProductEditor({ product: start, categories, onClose, onDone, onPhotos }
               </table></div>
             </>
           ) : (
-            <div className="acc-scroll"><table className="dpos-table pe-vars">
-              <thead><tr><th>Size &amp; colour</th><th>SKU</th><th>Barcode</th><th>Cost $</th><th>Selling $</th><th>Weight g</th><th className="r">Stock</th><th>Low alert</th><th /></tr></thead>
+            <div className="acc-scroll"><table className="dpos-table pe-vars no-bc">
+              <thead><tr><th>Size &amp; colour</th><th>SKU</th><th>Cost $</th><th>Selling $</th><th>Weight g</th><th className="r">Stock</th><th>Low alert</th><th /></tr></thead>
               <tbody>{vars.map((v, i) => (
                 <tr key={i}>
                   <td><input aria-label="Size and colour" placeholder="e.g. M / Red" value={v.size} onChange={e => setV(i, { size: e.target.value })} /></td>
                   <td><input aria-label="SKU" placeholder="SKU (auto)" value={v.sku} onChange={e => setV(i, { sku: e.target.value.toUpperCase() })} /></td>
-                  <td><input aria-label="Barcode" className="bc-in" maxLength={32} placeholder="Optional" value={v.barcode} onChange={e => setV(i, { barcode: e.target.value.toUpperCase() })} /></td>
                   <td><input aria-label="Cost price" inputMode="decimal" placeholder="Cost" value={v.cost} onChange={e => setV(i, { cost: e.target.value })} /></td>
                   <td><input aria-label="Selling price" inputMode="decimal" placeholder="Price" required={sized && !!v.size.trim()} value={v.price} onChange={e => setV(i, { price: e.target.value })} /></td>
                   <td><input aria-label="Weight in grams" inputMode="numeric" placeholder="Base" value={v.weight} onChange={e => setV(i, { weight: e.target.value.replace(/\D/g, '') })} /></td>

@@ -94,6 +94,7 @@ html body div.dpos .dpos-titlebar button.bd-add { background: #1c284f !important
   .pe2 .pe-vars thead th { font-size: 10px !important; letter-spacing: .06em !important }
   .pe2 .pe-vars th:nth-child(1) { width: 17% } .pe2 .pe-vars th:nth-child(3) { width: 16% } .pe2 .pe-vars th:nth-child(4) { width: 10% } .pe2 .pe-vars th:nth-child(5) { width: 10% }
   .pe2 .pe-vars th:nth-child(6) { width: 9% } .pe2 .pe-vars th:nth-child(7) { width: 8% } .pe2 .pe-vars th:nth-child(8) { width: 9% } .pe2 .pe-vars th:nth-child(9) { width: auto }
+  /* without the Barcode column */ .pe2 .pe-vars.no-bc th:nth-child(1) { width: 22% } .pe2 .pe-vars.no-bc th:nth-child(3) { width: 12% } .pe2 .pe-vars.no-bc th:nth-child(4) { width: 12% } .pe2 .pe-vars.no-bc th:nth-child(5) { width: 11% } .pe2 .pe-vars.no-bc th:nth-child(6) { width: 9% } .pe2 .pe-vars.no-bc th:nth-child(7) { width: 10% } .pe2 .pe-vars.no-bc th:nth-child(8) { width: auto }
   .pe2 .pe-vars input { padding: 0 8px !important; font-size: 12.5px } .pe2 .pe-vars tfoot .r input { width: 100% !important }
   .pe2 .pe-vars tbody td:last-child .dpos-btn { padding: 0 9px }
 }
